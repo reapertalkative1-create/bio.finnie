@@ -1,0 +1,191 @@
+
+> test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: Online connector HTTP: bearer, password derivation, photo+caption, email, errors
+ok 1 - Online connector HTTP: bearer, password derivation, photo+caption, email, errors
+  ---
+  duration_ms: 422.806046
+  type: 'test'
+  ...
+# Subtest: CV form: removed fields, four steps, two default experience entries and reset
+ok 2 - CV form: removed fields, four steps, two default experience entries and reset
+  ---
+  duration_ms: 7.647766
+  type: 'test'
+  ...
+# Subtest: Canvas rendering: removed legacy fields never appear; education and two experiences remain
+ok 3 - Canvas rendering: removed legacy fields never appear; education and two experiences remain
+  ---
+  duration_ms: 37.895763
+  type: 'test'
+  ...
+# Subtest: Optional free-form skills and locked HR field, including draft restore and image file names
+ok 4 - Optional free-form skills and locked HR field, including draft restore and image file names
+  ---
+  duration_ms: 1.285868
+  type: 'test'
+  ...
+# Subtest: All application pages load shared dialogs before handlers; no native JS popup calls
+ok 5 - All application pages load shared dialogs before handlers; no native JS popup calls
+  ---
+  duration_ms: 25.620439
+  type: 'test'
+  ...
+# Subtest: Recovery UI requires only Gmail then OTP and new password; security button is text-only and Telegram remains available in records
+ok 6 - Recovery UI requires only Gmail then OTP and new password; security button is text-only and Telegram remains available in records
+  ---
+  duration_ms: 0.582189
+  type: 'test'
+  ...
+# Subtest: Browser draft crypto: correct password, wrong password, expiry, no plaintext and clear
+ok 7 - Browser draft crypto: correct password, wrong password, expiry, no plaintext and clear
+  ---
+  duration_ms: 759.821084
+  type: 'test'
+  ...
+# Subtest: Vietnamese filenames, PNG/JPG, default HR, legacy records and safe names
+ok 8 - Vietnamese filenames, PNG/JPG, default HR, legacy records and safe names
+  ---
+  duration_ms: 2.223311
+  type: 'test'
+  ...
+# Subtest: Gmail API HTTPS: dedicated token, RFC MIME, recipient and OTP; no SMTP
+ok 9 - Gmail API HTTPS: dedicated token, RFC MIME, recipient and OTP; no SMTP
+  ---
+  duration_ms: 33.99076
+  type: 'test'
+  ...
+# Subtest: Gmail API fails closed, rejects header injection and preserves old SMTP mode
+ok 10 - Gmail API fails closed, rejects header injection and preserves old SMTP mode
+  ---
+  duration_ms: 1.062297
+  type: 'test'
+  ...
+# Subtest: Apps Script sends OTP to pinned mailbox; redirect GET does not forward token or OTP
+ok 11 - Apps Script sends OTP to pinned mailbox; redirect GET does not forward token or OTP
+  ---
+  duration_ms: 2.338711
+  type: 'test'
+  ...
+# Subtest: Apps Script fails closed for missing secret, mismatched email, invalid response, or untrusted redirects
+ok 12 - Apps Script fails closed for missing secret, mismatched email, invalid response, or untrusted redirects
+  ---
+  duration_ms: 0.910934
+  type: 'test'
+  ...
+# (node:1457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: FIFO: 100/101/102; retry failure, verify hash, idempotent upload, delete
+ok 13 - FIFO: 100/101/102; retry failure, verify hash, idempotent upload, delete
+  ---
+  duration_ms: 107.07781
+  type: 'test'
+  ...
+# Subtest: API: admin/staff, CSRF, required fields, encrypted image, paginated archive, session
+ok 14 - API: admin/staff, CSRF, required fields, encrypted image, paginated archive, session
+  ---
+  duration_ms: 128.841018
+  type: 'test'
+  ...
+# Subtest: Telegram local: auth, saved recipients, single photo+caption, manual resend, fail safely
+ok 15 - Telegram local: auth, saved recipients, single photo+caption, manual resend, fail safely
+  ---
+  duration_ms: 164.848504
+  type: 'test'
+  ...
+# Subtest: Simple account settings require admin session and current password; old recovery routes remain removed
+ok 16 - Simple account settings require admin session and current password; old recovery routes remain removed
+  ---
+  duration_ms: 462.813565
+  type: 'test'
+  ...
+# Subtest: Local Gmail recovery: authorization, verify ownership, encrypted credentials, rate limit, reset single use and remove old 2FA after verified code
+ok 17 - Local Gmail recovery: authorization, verify ownership, encrypted credentials, rate limit, reset single use and remove old 2FA after verified code
+  ---
+  duration_ms: 770.438466
+  type: 'test'
+  ...
+# Subtest: Cloud mode: connector login, staff share upload, archive both images, admin send
+ok 18 - Cloud mode: connector login, staff share upload, archive both images, admin send
+  ---
+  duration_ms: 81.521158
+  type: 'test'
+  ...
+# FINNIE Gmail recovery delivery failed: EMAIL_API_AUTH
+# Subtest: Cloud Gmail only: no username, no enrollment, wrong address and OTP rejected, reset once, sessions revoked
+ok 19 - Cloud Gmail only: no username, no enrollment, wrong address and OTP rejected, reset once, sessions revoked
+  ---
+  duration_ms: 444.78836
+  type: 'test'
+  ...
+# Subtest: Public CV form and anonymous write-only submissions; admin remains protected and guest throttling works
+ok 20 - Public CV form and anonymous write-only submissions; admin remains protected and guest throttling works
+  ---
+  duration_ms: 53.415556
+  type: 'test'
+  ...
+# Subtest: Keepalive epoch slots are exactly 14 minutes across hours/days; disabled by default
+ok 21 - Keepalive epoch slots are exactly 14 minutes across hours/days; disabled by default
+  ---
+  duration_ms: 3.318497
+  type: 'test'
+  ...
+# Subtest: Render bandwidth uses real metric samples, threshold, month reset, missing data, and skips keepalive at exhaustion
+ok 22 - Render bandwidth uses real metric samples, threshold, month reset, missing data, and skips keepalive at exhaustion
+  ---
+  duration_ms: 4.076797
+  type: 'test'
+  ...
+# Subtest: Bridge health requires token, does not touch Telegram, and returns minimal JSON
+ok 23 - Bridge health requires token, does not touch Telegram, and returns minimal JSON
+  ---
+  duration_ms: 42.887651
+  type: 'test'
+  ...
+# Subtest: Remote encrypted session, settings and cooldown survive filesystem loss; authorization and whitelist
+ok 24 - Remote encrypted session, settings and cooldown survive filesystem loss; authorization and whitelist
+  ---
+  duration_ms: 33.682034
+  type: 'test'
+  ...
+# Subtest: Browser setup: automatic dependency install, code, 2FA, save session only, cancellation
+ok 25 - Browser setup: automatic dependency install, code, 2FA, save session only, cancellation
+  ---
+  duration_ms: 8.078231
+  type: 'test'
+  ...
+# Subtest: Login diagnoses Telegram rejection without exposing raw credentials; retry code and save
+ok 26 - Login diagnoses Telegram rejection without exposing raw credentials; retry code and save
+  ---
+  duration_ms: 3.352908
+  type: 'test'
+  ...
+# Subtest: V6.8: encrypted API configuration survives failure, restart and disconnect; no secret returned
+ok 27 - V6.8: encrypted API configuration survives failure, restart and disconnect; no secret returned
+  ---
+  duration_ms: 28.548629
+  type: 'test'
+  ...
+# Subtest: V6.9 QR: saved API without phone, QR rotation, 2FA, cancellation and session persistence
+ok 28 - V6.9 QR: saved API without phone, QR rotation, 2FA, cancellation and session persistence
+  ---
+  duration_ms: 2.611574
+  type: 'test'
+  ...
+# Subtest: V6.9 QR token visible only while active, unknown error retains stage and RPC code
+ok 29 - V6.9 QR token visible only while active, unknown error retains stage and RPC code
+  ---
+  duration_ms: 3.19843
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2612.90051

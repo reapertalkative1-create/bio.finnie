@@ -1,0 +1,1102 @@
+[
+  {
+    "file": "00-nen-nuoc.svg",
+    "label": "Nền nước biển",
+    "animation": "static",
+    "bbox": [
+      0,
+      0,
+      1655,
+      928
+    ]
+  },
+  {
+    "file": "01-mat-nuoc.svg",
+    "label": "Mặt nước và phản quang",
+    "animation": "surface",
+    "bbox": [
+      0,
+      0,
+      1655,
+      165
+    ]
+  },
+  {
+    "file": "02-day-bien.svg",
+    "label": "Đáy biển phủ tuyết",
+    "animation": "static",
+    "bbox": [
+      0,
+      736,
+      1655,
+      928
+    ]
+  },
+  {
+    "file": "03-tia-anh-sang.svg",
+    "label": "Tia ánh sáng bổ sung (vector)",
+    "animation": "rays",
+    "bbox": [
+      0,
+      0,
+      1655,
+      928
+    ]
+  },
+  {
+    "file": "04-bang-tren-phai.svg",
+    "label": "Băng tuyết góc trên phải",
+    "animation": "static",
+    "bbox": [
+      1480,
+      0,
+      1655,
+      119
+    ]
+  },
+  {
+    "file": "05-bang-tren-trai.svg",
+    "label": "Băng tuyết góc trên trái",
+    "animation": "static",
+    "bbox": [
+      0,
+      0,
+      167,
+      132
+    ]
+  },
+  {
+    "file": "06-bong-bong-53.svg",
+    "label": "Bong bóng 53",
+    "animation": "bubble",
+    "bbox": [
+      1563,
+      476,
+      1586,
+      499
+    ]
+  },
+  {
+    "file": "07-bong-bong-52.svg",
+    "label": "Bong bóng 52",
+    "animation": "bubble",
+    "bbox": [
+      1619,
+      370,
+      1642,
+      393
+    ]
+  },
+  {
+    "file": "08-bong-bong-51.svg",
+    "label": "Bong bóng 51",
+    "animation": "bubble",
+    "bbox": [
+      1454,
+      80,
+      1483,
+      109
+    ]
+  },
+  {
+    "file": "09-bong-bong-50.svg",
+    "label": "Bong bóng 50",
+    "animation": "bubble",
+    "bbox": [
+      1498,
+      78,
+      1523,
+      103
+    ]
+  },
+  {
+    "file": "10-bong-bong-49.svg",
+    "label": "Bong bóng 49",
+    "animation": "bubble",
+    "bbox": [
+      1595,
+      402,
+      1630,
+      437
+    ]
+  },
+  {
+    "file": "11-bong-bong-48.svg",
+    "label": "Bong bóng 48",
+    "animation": "bubble",
+    "bbox": [
+      1588,
+      333,
+      1623,
+      368
+    ]
+  },
+  {
+    "file": "12-bong-bong-47.svg",
+    "label": "Bong bóng 47",
+    "animation": "bubble",
+    "bbox": [
+      1606,
+      311,
+      1629,
+      334
+    ]
+  },
+  {
+    "file": "13-bong-bong-46.svg",
+    "label": "Bong bóng 46",
+    "animation": "bubble",
+    "bbox": [
+      1603,
+      191,
+      1628,
+      216
+    ]
+  },
+  {
+    "file": "14-bong-bong-45.svg",
+    "label": "Bong bóng 45",
+    "animation": "bubble",
+    "bbox": [
+      1579,
+      132,
+      1632,
+      185
+    ]
+  },
+  {
+    "file": "15-bong-bong-44.svg",
+    "label": "Bong bóng 44",
+    "animation": "bubble",
+    "bbox": [
+      1541,
+      97,
+      1572,
+      128
+    ]
+  },
+  {
+    "file": "16-bong-bong-43.svg",
+    "label": "Bong bóng 43",
+    "animation": "bubble",
+    "bbox": [
+      1018,
+      685,
+      1053,
+      720
+    ]
+  },
+  {
+    "file": "17-bong-bong-42.svg",
+    "label": "Bong bóng 42",
+    "animation": "bubble",
+    "bbox": [
+      1103,
+      589,
+      1132,
+      618
+    ]
+  },
+  {
+    "file": "18-bong-bong-41.svg",
+    "label": "Bong bóng 41",
+    "animation": "bubble",
+    "bbox": [
+      1197,
+      606,
+      1250,
+      659
+    ]
+  },
+  {
+    "file": "19-bong-bong-40.svg",
+    "label": "Bong bóng 40",
+    "animation": "bubble",
+    "bbox": [
+      1292,
+      594,
+      1327,
+      629
+    ]
+  },
+  {
+    "file": "20-bong-bong-39.svg",
+    "label": "Bong bóng 39",
+    "animation": "bubble",
+    "bbox": [
+      1283,
+      568,
+      1310,
+      595
+    ]
+  },
+  {
+    "file": "21-bong-bong-38.svg",
+    "label": "Bong bóng 38",
+    "animation": "bubble",
+    "bbox": [
+      1257,
+      544,
+      1280,
+      567
+    ]
+  },
+  {
+    "file": "22-bong-bong-37.svg",
+    "label": "Bong bóng 37",
+    "animation": "bubble",
+    "bbox": [
+      1176,
+      504,
+      1209,
+      537
+    ]
+  },
+  {
+    "file": "23-bong-bong-36.svg",
+    "label": "Bong bóng 36",
+    "animation": "bubble",
+    "bbox": [
+      1334,
+      485,
+      1385,
+      536
+    ]
+  },
+  {
+    "file": "24-bong-bong-35.svg",
+    "label": "Bong bóng 35",
+    "animation": "bubble",
+    "bbox": [
+      1158,
+      464,
+      1181,
+      487
+    ]
+  },
+  {
+    "file": "25-bong-bong-34.svg",
+    "label": "Bong bóng 34",
+    "animation": "bubble",
+    "bbox": [
+      1212,
+      341,
+      1241,
+      370
+    ]
+  },
+  {
+    "file": "26-bong-bong-33.svg",
+    "label": "Bong bóng 33",
+    "animation": "bubble",
+    "bbox": [
+      1091,
+      378,
+      1120,
+      407
+    ]
+  },
+  {
+    "file": "27-bong-bong-32.svg",
+    "label": "Bong bóng 32",
+    "animation": "bubble",
+    "bbox": [
+      1222,
+      293,
+      1245,
+      316
+    ]
+  },
+  {
+    "file": "28-bong-bong-31.svg",
+    "label": "Bong bóng 31",
+    "animation": "bubble",
+    "bbox": [
+      1134,
+      294,
+      1183,
+      343
+    ]
+  },
+  {
+    "file": "29-bong-bong-30.svg",
+    "label": "Bong bóng 30",
+    "animation": "bubble",
+    "bbox": [
+      1251,
+      260,
+      1290,
+      299
+    ]
+  },
+  {
+    "file": "30-bong-bong-29.svg",
+    "label": "Bong bóng 29",
+    "animation": "bubble",
+    "bbox": [
+      1201,
+      204,
+      1230,
+      233
+    ]
+  },
+  {
+    "file": "31-bong-bong-28.svg",
+    "label": "Bong bóng 28",
+    "animation": "bubble",
+    "bbox": [
+      1292,
+      115,
+      1327,
+      150
+    ]
+  },
+  {
+    "file": "32-bong-bong-27.svg",
+    "label": "Bong bóng 27",
+    "animation": "bubble",
+    "bbox": [
+      1110,
+      115,
+      1155,
+      160
+    ]
+  },
+  {
+    "file": "33-bong-bong-26.svg",
+    "label": "Bong bóng 26",
+    "animation": "bubble",
+    "bbox": [
+      1091,
+      247,
+      1118,
+      274
+    ]
+  },
+  {
+    "file": "34-bong-bong-25.svg",
+    "label": "Bong bóng 25",
+    "animation": "bubble",
+    "bbox": [
+      1009,
+      132,
+      1036,
+      159
+    ]
+  },
+  {
+    "file": "35-bong-bong-24.svg",
+    "label": "Bong bóng 24",
+    "animation": "bubble",
+    "bbox": [
+      813,
+      205,
+      832,
+      224
+    ]
+  },
+  {
+    "file": "36-bong-bong-23.svg",
+    "label": "Bong bóng 23",
+    "animation": "bubble",
+    "bbox": [
+      751,
+      170,
+      776,
+      195
+    ]
+  },
+  {
+    "file": "37-bong-bong-22.svg",
+    "label": "Bong bóng 22",
+    "animation": "bubble",
+    "bbox": [
+      677,
+      257,
+      704,
+      284
+    ]
+  },
+  {
+    "file": "38-bong-bong-21.svg",
+    "label": "Bong bóng 21",
+    "animation": "bubble",
+    "bbox": [
+      577,
+      217,
+      604,
+      244
+    ]
+  },
+  {
+    "file": "39-bong-bong-20.svg",
+    "label": "Bong bóng 20",
+    "animation": "bubble",
+    "bbox": [
+      526,
+      674,
+      555,
+      703
+    ]
+  },
+  {
+    "file": "40-bong-bong-19.svg",
+    "label": "Bong bóng 19",
+    "animation": "bubble",
+    "bbox": [
+      525,
+      595,
+      566,
+      636
+    ]
+  },
+  {
+    "file": "41-bong-bong-18.svg",
+    "label": "Bong bóng 18",
+    "animation": "bubble",
+    "bbox": [
+      446,
+      142,
+      495,
+      191
+    ]
+  },
+  {
+    "file": "42-bong-bong-17.svg",
+    "label": "Bong bóng 17",
+    "animation": "bubble",
+    "bbox": [
+      467,
+      348,
+      506,
+      387
+    ]
+  },
+  {
+    "file": "43-bong-bong-16.svg",
+    "label": "Bong bóng 16",
+    "animation": "bubble",
+    "bbox": [
+      398,
+      315,
+      427,
+      344
+    ]
+  },
+  {
+    "file": "44-bong-bong-15.svg",
+    "label": "Bong bóng 15",
+    "animation": "bubble",
+    "bbox": [
+      424,
+      267,
+      447,
+      290
+    ]
+  },
+  {
+    "file": "45-bong-bong-14.svg",
+    "label": "Bong bóng 14",
+    "animation": "bubble",
+    "bbox": [
+      409,
+      197,
+      436,
+      224
+    ]
+  },
+  {
+    "file": "46-bong-bong-13.svg",
+    "label": "Bong bóng 13",
+    "animation": "bubble",
+    "bbox": [
+      364,
+      237,
+      411,
+      284
+    ]
+  },
+  {
+    "file": "47-bong-bong-12.svg",
+    "label": "Bong bóng 12",
+    "animation": "bubble",
+    "bbox": [
+      207,
+      678,
+      234,
+      705
+    ]
+  },
+  {
+    "file": "48-bong-bong-11.svg",
+    "label": "Bong bóng 11",
+    "animation": "bubble",
+    "bbox": [
+      332,
+      600,
+      389,
+      657
+    ]
+  },
+  {
+    "file": "49-bong-bong-10.svg",
+    "label": "Bong bóng 10",
+    "animation": "bubble",
+    "bbox": [
+      267,
+      586,
+      300,
+      619
+    ]
+  },
+  {
+    "file": "50-bong-bong-09.svg",
+    "label": "Bong bóng 09",
+    "animation": "bubble",
+    "bbox": [
+      285,
+      555,
+      316,
+      586
+    ]
+  },
+  {
+    "file": "51-bong-bong-08.svg",
+    "label": "Bong bóng 08",
+    "animation": "bubble",
+    "bbox": [
+      192,
+      494,
+      245,
+      547
+    ]
+  },
+  {
+    "file": "52-bong-bong-07.svg",
+    "label": "Bong bóng 07",
+    "animation": "bubble",
+    "bbox": [
+      69,
+      409,
+      92,
+      432
+    ]
+  },
+  {
+    "file": "53-bong-bong-06.svg",
+    "label": "Bong bóng 06",
+    "animation": "bubble",
+    "bbox": [
+      145,
+      401,
+      174,
+      430
+    ]
+  },
+  {
+    "file": "54-bong-bong-05.svg",
+    "label": "Bong bóng 05",
+    "animation": "bubble",
+    "bbox": [
+      30,
+      369,
+      73,
+      412
+    ]
+  },
+  {
+    "file": "55-bong-bong-04.svg",
+    "label": "Bong bóng 04",
+    "animation": "bubble",
+    "bbox": [
+      31,
+      321,
+      56,
+      346
+    ]
+  },
+  {
+    "file": "56-bong-bong-03.svg",
+    "label": "Bong bóng 03",
+    "animation": "bubble",
+    "bbox": [
+      19,
+      278,
+      46,
+      305
+    ]
+  },
+  {
+    "file": "57-bong-bong-02.svg",
+    "label": "Bong bóng 02",
+    "animation": "bubble",
+    "bbox": [
+      81,
+      98,
+      118,
+      135
+    ]
+  },
+  {
+    "file": "58-bong-bong-01.svg",
+    "label": "Bong bóng 01",
+    "animation": "bubble",
+    "bbox": [
+      17,
+      152,
+      68,
+      203
+    ]
+  },
+  {
+    "file": "59-ca-xa-06.svg",
+    "label": "Cá xa 6",
+    "animation": "swim",
+    "bbox": [
+      895,
+      732,
+      948,
+      757
+    ]
+  },
+  {
+    "file": "60-ca-xa-05.svg",
+    "label": "Cá xa 5",
+    "animation": "swim",
+    "bbox": [
+      907,
+      736,
+      968,
+      761
+    ]
+  },
+  {
+    "file": "61-ca-xa-04.svg",
+    "label": "Cá xa 4",
+    "animation": "swim",
+    "bbox": [
+      953,
+      716,
+      1004,
+      739
+    ]
+  },
+  {
+    "file": "62-ca-xa-03.svg",
+    "label": "Cá xa 3",
+    "animation": "swim",
+    "bbox": [
+      934,
+      675,
+      983,
+      698
+    ]
+  },
+  {
+    "file": "63-ca-xa-02.svg",
+    "label": "Cá xa 2",
+    "animation": "swim",
+    "bbox": [
+      553,
+      721,
+      618,
+      748
+    ]
+  },
+  {
+    "file": "64-ca-xa-01.svg",
+    "label": "Cá xa 1",
+    "animation": "swim",
+    "bbox": [
+      594,
+      696,
+      655,
+      725
+    ]
+  },
+  {
+    "file": "65-ca-phai-08.svg",
+    "label": "Cá nhỏ phai 8",
+    "animation": "swimReverse",
+    "bbox": [
+      1259,
+      431,
+      1294,
+      447
+    ]
+  },
+  {
+    "file": "66-ca-phai-07.svg",
+    "label": "Cá nhỏ phai 7",
+    "animation": "swimReverse",
+    "bbox": [
+      1305,
+      435,
+      1357,
+      456
+    ]
+  },
+  {
+    "file": "67-ca-phai-06.svg",
+    "label": "Cá nhỏ phai 6",
+    "animation": "swimReverse",
+    "bbox": [
+      1278,
+      449,
+      1333,
+      472
+    ]
+  },
+  {
+    "file": "68-ca-phai-05.svg",
+    "label": "Cá nhỏ phai 5",
+    "animation": "swimReverse",
+    "bbox": [
+      1210,
+      443,
+      1285,
+      476
+    ]
+  },
+  {
+    "file": "69-ca-phai-04.svg",
+    "label": "Cá nhỏ phai 4",
+    "animation": "swimReverse",
+    "bbox": [
+      1328,
+      406,
+      1399,
+      437
+    ]
+  },
+  {
+    "file": "70-ca-phai-03.svg",
+    "label": "Cá nhỏ phai 3",
+    "animation": "swimReverse",
+    "bbox": [
+      1261,
+      394,
+      1337,
+      427
+    ]
+  },
+  {
+    "file": "71-ca-phai-02.svg",
+    "label": "Cá nhỏ phai 2",
+    "animation": "swimReverse",
+    "bbox": [
+      1381,
+      385,
+      1434,
+      409
+    ]
+  },
+  {
+    "file": "72-ca-phai-01.svg",
+    "label": "Cá nhỏ phai 1",
+    "animation": "swimReverse",
+    "bbox": [
+      1328,
+      364,
+      1386,
+      391
+    ]
+  },
+  {
+    "file": "73-ca-trai-07.svg",
+    "label": "Cá nhỏ trai 7",
+    "animation": "swim",
+    "bbox": [
+      355,
+      455,
+      400,
+      476
+    ]
+  },
+  {
+    "file": "74-ca-trai-06.svg",
+    "label": "Cá nhỏ trai 6",
+    "animation": "swim",
+    "bbox": [
+      284,
+      450,
+      356,
+      479
+    ]
+  },
+  {
+    "file": "75-ca-trai-05.svg",
+    "label": "Cá nhỏ trai 5",
+    "animation": "swim",
+    "bbox": [
+      307,
+      420,
+      356,
+      442
+    ]
+  },
+  {
+    "file": "76-ca-trai-04.svg",
+    "label": "Cá nhỏ trai 4",
+    "animation": "swim",
+    "bbox": [
+      205,
+      421,
+      286,
+      457
+    ]
+  },
+  {
+    "file": "77-ca-trai-03.svg",
+    "label": "Cá nhỏ trai 3",
+    "animation": "swim",
+    "bbox": [
+      273,
+      406,
+      333,
+      431
+    ]
+  },
+  {
+    "file": "78-ca-trai-02.svg",
+    "label": "Cá nhỏ trai 2",
+    "animation": "swim",
+    "bbox": [
+      248,
+      382,
+      279,
+      398
+    ]
+  },
+  {
+    "file": "79-ca-trai-01.svg",
+    "label": "Cá nhỏ trai 1",
+    "animation": "swim",
+    "bbox": [
+      191,
+      384,
+      260,
+      414
+    ]
+  },
+  {
+    "file": "80-tia-cam-xuc-phai.svg",
+    "label": "Tia vàng cạnh loa",
+    "animation": "twinkle",
+    "bbox": [
+      1273,
+      161,
+      1345,
+      231
+    ]
+  },
+  {
+    "file": "81-tia-cam-xuc-trai.svg",
+    "label": "Tia vàng trên cá heo trái",
+    "animation": "twinkle",
+    "bbox": [
+      282,
+      121,
+      346,
+      185
+    ]
+  },
+  {
+    "file": "82-ca-heo-phai.svg",
+    "label": "Cá heo cầm loa bên phải",
+    "animation": "floatReverse",
+    "bbox": [
+      1323,
+      135,
+      1610,
+      414
+    ]
+  },
+  {
+    "file": "83-ca-heo-trai.svg",
+    "label": "Cá heo Noel bên trái",
+    "animation": "float",
+    "bbox": [
+      62,
+      143,
+      309,
+      396
+    ]
+  },
+  {
+    "file": "84-rong-bien-vang.svg",
+    "label": "Rong biển vàng",
+    "animation": "sway",
+    "bbox": [
+      228,
+      671,
+      330,
+      762
+    ]
+  },
+  {
+    "file": "85-rong-bien-phai.svg",
+    "label": "Rong biển phải",
+    "animation": "sway",
+    "bbox": [
+      1570,
+      415,
+      1655,
+      675
+    ]
+  },
+  {
+    "file": "86-rong-bien-trai.svg",
+    "label": "Rong biển trái",
+    "animation": "sway",
+    "bbox": [
+      0,
+      413,
+      163,
+      618
+    ]
+  },
+  {
+    "file": "87-cay-thong-noel.svg",
+    "label": "Cây thông Noel",
+    "animation": "twinkle",
+    "bbox": [
+      1338,
+      392,
+      1644,
+      759
+    ]
+  },
+  {
+    "file": "88-san-ho-phai-nho.svg",
+    "label": "San hô nhỏ phía phải",
+    "animation": "sway",
+    "bbox": [
+      1587,
+      731,
+      1655,
+      805
+    ]
+  },
+  {
+    "file": "89-san-ho-phai.svg",
+    "label": "San hô hồng phải",
+    "animation": "sway",
+    "bbox": [
+      1093,
+      673,
+      1378,
+      825
+    ]
+  },
+  {
+    "file": "90-san-ho-trai-nho.svg",
+    "label": "San hô nhỏ trái",
+    "animation": "sway",
+    "bbox": [
+      368,
+      784,
+      467,
+      857
+    ]
+  },
+  {
+    "file": "91-san-ho-trai.svg",
+    "label": "San hô hồng lớn trái",
+    "animation": "sway",
+    "bbox": [
+      0,
+      564,
+      250,
+      764
+    ]
+  },
+  {
+    "file": "92-san-ho-goc-phai.svg",
+    "label": "San hô tiền cảnh phải",
+    "animation": "sway",
+    "bbox": [
+      1457,
+      796,
+      1655,
+      928
+    ]
+  },
+  {
+    "file": "93-san-ho-goc-trai.svg",
+    "label": "San hô tiền cảnh trái",
+    "animation": "sway",
+    "bbox": [
+      0,
+      797,
+      195,
+      928
+    ]
+  },
+  {
+    "file": "94-qua-phai.svg",
+    "label": "Hộp quà bên phải",
+    "animation": "bob",
+    "bbox": [
+      1452,
+      715,
+      1597,
+      837
+    ]
+  },
+  {
+    "file": "95-qua-trai-sau.svg",
+    "label": "Hộp quà đỏ bên trái",
+    "animation": "bob",
+    "bbox": [
+      92,
+      701,
+      251,
+      836
+    ]
+  },
+  {
+    "file": "96-qua-trai-truoc.svg",
+    "label": "Hộp quà trắng bên trái",
+    "animation": "bob",
+    "bbox": [
+      201,
+      758,
+      332,
+      856
+    ]
+  },
+  {
+    "file": "97-vo-so-hong.svg",
+    "label": "Vỏ sò hồng",
+    "animation": "sway",
+    "bbox": [
+      1348,
+      768,
+      1468,
+      869
+    ]
+  },
+  {
+    "file": "98-sao-bien-phai.svg",
+    "label": "Sao biển phải",
+    "animation": "sway",
+    "bbox": [
+      1270,
+      833,
+      1357,
+      892
+    ]
+  },
+  {
+    "file": "99-sao-bien-trai.svg",
+    "label": "Sao biển trái",
+    "animation": "sway",
+    "bbox": [
+      192,
+      832,
+      294,
+      898
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[Unit]
+Description=FINNIE HR trusted connector
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=finnie
+WorkingDirectory=/opt/finnie
+EnvironmentFile=/etc/finnie/bridge.local.env
+Environment=BRIDGE_DATA_DIR=/var/lib/finnie-bridge
+ExecStart=/usr/bin/node /opt/finnie/scripts/bridge-server.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

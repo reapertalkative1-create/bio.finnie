@@ -1,0 +1,6 @@
+CẬP NHẬT HỌC VẤN BẮT BUỘC
+Nguồn nền: CREATE-CV-FINNIE-PC-MOBILE-FULL.zip
+1/12–5/12: Trường tiểu học; 6/12–9/12: Trường THCS; 10/12–12/12: Trường THPT.
+Bắt buộc chọn trình độ và nhập tên trường không chỉ gồm khoảng trắng. Đại học/Cao đẳng giữ thông tin chi tiết bắt buộc. Đổi nhóm trường sẽ xóa tên trường cũ để tránh nhầm; cùng nhóm vẫn giữ. Tên trường hiển thị trong bản xem trước và ảnh CV. Không thay đổi backend hay cấu hình.
+PATCH: giải nén vào thư mục gốc source (cùng cấp package.json), ghi đè file trùng. Chỉ dùng với bản nền PC/Mobile tương ứng, nếu có sửa đổi khác hãy đối chiếu trước.
+Kiểm thử: npm test 34/34; kiểm tra Chromium offline với source inline và API giả lập: 12 lớp, trường bắt buộc, model preview PC/mobile, Đại học/Cao đẳng mobile. Chưa hoàn tất kiểm thử UI khôi phục nháp/reset; chưa thử thiết bị thật hoặc deploy Cloudflare.

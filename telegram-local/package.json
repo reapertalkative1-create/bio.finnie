@@ -1,0 +1,11 @@
+{
+  "name": "finnie-telegram-local",
+  "private": true,
+  "dependencies": {
+    "teleproto": "1.236.0",
+    "qrcode": "1.5.4"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

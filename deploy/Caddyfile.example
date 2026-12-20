@@ -1,0 +1,4 @@
+# Replace hostname with your own. Install on the Connector host. HTTPS automatic when DNS/firewall are configured.
+connector.example.com {
+    reverse_proxy 127.0.0.1:8788
+}

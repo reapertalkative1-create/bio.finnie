@@ -1,0 +1,39 @@
+import {createBrowserLogin,describeTelegramError} from './telegram-browser.mjs';
+// Local-only optional Telegram integration; no third-party import on ordinary startup.
+import {readFileSync, writeFileSync, renameSync, existsSync, unlinkSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {gzipSync,gunzipSync} from 'node:zlib';
+const require=createRequire(new URL('../telegram-local/package.json',import.meta.url));
+const fail=(status,message)=>Object.assign(new Error(message),{status});
+export function encryptedStore(dir,key,name,persist){
+ const path=resolve(dir,name+'.enc'),k=Buffer.from(key,'hex');
+ if(k.length!==32)throw Error('Invalid local key');
+ const commit=bytes=>{if(bytes===null){if(existsSync(path))unlinkSync(path);return;}const tmp=path+'.'+randomBytes(6).toString('hex')+'.tmp';writeFileSync(tmp,bytes,{mode:0o600,flag:'wx'});renameSync(tmp,path);};
+ const save=bytes=>persist?Promise.resolve().then(()=>persist(name,bytes)).then(()=>commit(bytes)):commit(bytes);
+ return {exists:()=>existsSync(path),read(fallback){if(!existsSync(path))return fallback;const b=readFileSync(path),d=createDecipheriv('aes-256-gcm',k,b.subarray(0,12));d.setAAD(Buffer.from(name));d.setAuthTag(b.subarray(12,28));let clear=Buffer.concat([d.update(b.subarray(28)),d.final()]);if(clear[0]===0x1f&&clear[1]===0x8b)clear=gunzipSync(clear,{maxOutputLength:64*1024*1024});return JSON.parse(clear.toString('utf8'));},write(value){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',k,iv);c.setAAD(Buffer.from(name));const plain=Buffer.from(JSON.stringify(value),'utf8');const ct=Buffer.concat([c.update(persist?gzipSync(plain):plain),c.final()]);return save(Buffer.concat([iv,c.getAuthTag(),ct]));},remove(){return save(null);}};
+}
+export function telegramLibrary(){try{const {TelegramClient}=require('teleproto'),{StringSession}=require('teleproto/sessions');if(typeof TelegramClient!=='function'||typeof StringSession!=='function')throw Error('Invalid library exports');return {TelegramClient,StringSession};}catch(e){throw Object.assign(fail(503,'Không tải được thư viện Telegram. Kiểm tra Node.js, npm và kết nối Internet.'),{safeDiagnostic:true,cause:e});}}
+export function makeClient(config){const {TelegramClient,StringSession}=telegramLibrary();return new TelegramClient(new StringSession(config.session||''),config.apiId,config.apiHash,{connectionRetries:3,requestRetries:2,floodSleepThreshold:0,autoReconnect:false});}
+export function normalizeRecipients(list){if(!Array.isArray(list)||list.length>10)throw fail(400,'Tối đa 10 người nhận đã được phép nhận CV.');const seen=new Set();return list.map(item=>{if(typeof item!=='string'||!/^@?[A-Za-z][A-Za-z0-9_]{3,31}$/.test(item.trim()))throw fail(400,'Username không hợp lệ.');const name='@'+item.trim().replace(/^@/,'').toLowerCase();if(seen.has(name))throw fail(400,'Username bị trùng.');seen.add(name);return name;});}
+async function liveConnect(config){const c=makeClient(config);try{await c.connect();if(!await c.isUserAuthorized())throw Object.assign(fail(503,'Phiên Telegram hết hạn. Kết nối lại trong trang quản trị.'),{sessionInvalid:true});return {async send(username,photo,caption){const file=Buffer.from(photo);file.name="CV.jpg";return c.sendFile(username,{file,mimeType:'image/jpeg',forceDocument:false,caption,parseMode:null,workers:1});},close:()=>c.disconnect()};}catch(e){await c.disconnect().catch(()=>{});throw e;}}
+export const RESEND_COOLDOWN_MS=60_000;
+export function createTelegramService(dir,key,{connect=liveConnect,loginOptions={},now=Date.now,persist}={}){
+ const credentials=encryptedStore(dir,key,'telegram-session',persist),appConfig=encryptedStore(dir,key,'telegram-app-config',persist),store=encryptedStore(dir,key,'telegram-settings',persist);let busy=false;
+ const previous=credentials.read(null);if(!persist&&!appConfig.exists()&&previous?.apiId&&/^[a-f0-9]{32}$/i.test(previous.apiHash||''))appConfig.write({apiId:previous.apiId,apiHash:previous.apiHash,phone:previous.phone||''});
+ const makeQr=async text=>require('qrcode').toDataURL(text,{width:260,margin:4,errorCorrectionLevel:'M'});
+ const library=()=>{const lib=telegramLibrary();require('qrcode');return lib;};
+ const login=createBrowserLogin({makeClient,library,makeQr,credentials,appConfig,...loginOptions});
+ const load=()=>store.read({recipients:[],history:[]});
+ const activeCooldowns=(s,t=now())=>{const entries=new Map();for(const h of s.history){const until=Date.parse(h.finishedAt||h.at)+RESEND_COOLDOWN_MS;if(until>t){const key=h.recordId+":"+h.username;const previous=entries.get(key);if(!previous||previous.until<until)entries.set(key,{recordId:h.recordId,username:h.username,until});}}return [...entries.values()];};
+ const finishWrite=fn=>{if(!persist){fn();return status();}busy=true;return Promise.resolve().then(fn).then(()=>{busy=false;return status();}).finally(()=>{busy=false;});};
+ const status=()=>{const s=load(),c=credentials.read(null),serverNow=now();return {serverNow,cooldowns:activeCooldowns(s,serverNow),configured:!!c,appConfigured:appConfig.exists(),phoneNeeded:appConfig.exists()&&!appConfig.read(null)?.phone,account:c?.account||'',recipients:s.recipients,history:s.history.slice(-20).reverse().map(({recordId,username,status,at})=>({recordId,username,status:status==='pending'?'uncertain':status,at})),busy,login:login.status()};};
+ return {status,startLogin(b){if(busy)throw fail(409,"Đang gửi Telegram.");if(credentials.exists())throw fail(409,'Ngắt phiên hiện tại trước khi kết nối lại.');return login.start(b);},answerLogin(b){return login.answer(b);},cancelLogin(){return login.cancel();},settings(list){if(busy)throw fail(409,'Đang gửi Telegram.');const s=load();s.recipients=normalizeRecipients(list);return finishWrite(()=>store.write(s));},disconnect(){if(busy||login.status().active)throw fail(409,'Đang gửi Telegram.');return finishWrite(()=>credentials.remove());},async send({recordId,recipients,photo,caption}){if(busy||login.status().active)throw fail(409,'Đang gửi Telegram.');const targets=normalizeRecipients(recipients);if(!targets.length)throw fail(400,'Chọn người nhận.');const s=load();if(targets.some(t=>!s.recipients.includes(t)))throw fail(400,'Người nhận chưa có trong danh sách đã lưu.');const cfg=credentials.read(null);if(!cfg)throw fail(503,'Chưa kết nối Telegram.');const blocked=activeCooldowns(s).filter(h=>h.recordId===recordId&&targets.includes(h.username));if(blocked.length)throw fail(429,'Vui lòng chờ '+Math.max(1,...blocked.map(h=>Math.ceil((h.until-now())/1000)))+' giây trước khi gửi lại CV cho '+blocked.map(h=>h.username).join(', ')+'.');busy=true;let client;const results=[];try{
+  // Manual resend only after the persistent per-record/per-recipient cooldown.
+  const remaining=targets;
+  try{client=await connect(cfg);}catch(e){const d=describeTelegramError(e);if(d.code==='SESSION_INVALID'||e?.sessionInvalid)await credentials.remove();throw fail(503,e.status?e.message:d.message+' ('+d.code+')');}
+  for(const username of remaining){const h={recordId,username,status:'pending',at:new Date(now()).toISOString()};s.history.push(h);await store.write(s);try{const message=await client.send(username,photo,caption);if(!message?.id)throw Error('Missing message ID');h.status='sent';h.finishedAt=new Date(now()).toISOString();h.messageId=String(message.id);await store.write(s);results.push({username,status:'sent'});}catch(e){h.status='uncertain';h.finishedAt=new Date(now()).toISOString();await store.write(s);results.push({username,status:'uncertain'});for(const other of remaining.slice(remaining.indexOf(username)+1))results.push({username:other,status:'not_sent'});break;}}
+  return {results};
+ }finally{try{if(client)await client.close();}catch{}busy=false;}}};
+}

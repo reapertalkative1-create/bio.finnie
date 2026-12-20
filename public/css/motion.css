@@ -1,0 +1,36 @@
+/* FINNIE — lightweight transitions, without moving fixed-position calendars or the export dock. */
+@media screen and (prefers-reduced-motion:no-preference){
+  /* Only animate newly visible panels. Never animate hidden controls or move form geometry. */
+  .cv-editor .editor-step[data-motion-step]:not([hidden]){animation:fn-motion-fade .24s cubic-bezier(.2,.8,.2,1) none}
+  .cv-editor .editor-step[data-motion-step="forward"]:not([hidden]) .cv-card-title{animation:fn-motion-forward .24s cubic-bezier(.2,.8,.2,1) none}
+  .cv-editor .editor-step[data-motion-step="backward"]:not([hidden]) .cv-card-title{animation:fn-motion-backward .24s cubic-bezier(.2,.8,.2,1) none}
+  .cv-editor .step-tabs button,.cv-editor .mobile-view-switch button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .cv-editor .draft-menu[open]>.cv-card-body{animation:fn-motion-fade .2s ease-out none}
+  :is(.cv-editor,.admin-page) :is(.select-host,.multiselect-host).open>.select-panel{animation:fn-motion-dropdown .18s cubic-bezier(.2,.8,.2,1) none;transform-origin:top center}
+  :is(.cv-editor,.admin-page) :is(.select-dropdown-wrap,.multi-toggle) svg{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  :is(.cv-editor,.admin-page) .select-host.open .select-dropdown-wrap svg,
+  :is(.cv-editor,.admin-page) .multiselect-host.open .multi-toggle svg{transform:rotate(180deg)}
+  /* Opacity only on the calendar and native dialogs: their fixed-position descendants retain viewport coordinates. */
+  .u431:not([hidden]){animation:fn-motion-fade .16s ease-out none}
+  dialog[open]{animation:fn-motion-fade .22s cubic-bezier(.2,.8,.2,1) none}
+  dialog[open]::backdrop{animation:fn-motion-fade .22s ease-out none}
+  dialog[open] :is(.fn-dialog-head,.sec-head,.cv-edit-head,.tg-dialog-head,.tg-confirm-head,.v5-result-head){animation:fn-motion-rise .24s cubic-bezier(.2,.8,.2,1) none}
+  .admin-login :is(#loginForm,#recoverForm,#recoverDetails,#loginOtpRow):not([hidden]){animation:fn-motion-rise .22s cubic-bezier(.2,.8,.2,1) none}
+  .cv-editor :is(.btn-outline,.btn-export,.step-controls button):not(:disabled):active,
+  .admin-page :is(.btn-outline,.btn-export-sm,.cv-photo-btn):not(:disabled):active,
+  .admin-login :is(.btn-outline,.btn-export-sm):not(:disabled):active{filter:brightness(.94)}
+  @media(max-width:1023px){
+    .cv-editor .splitter[data-motion-view="preview"][data-mobile-view="preview"]>.panel-right{animation:fn-motion-fade .24s cubic-bezier(.2,.8,.2,1) none}
+    .cv-editor .splitter[data-motion-view="edit"][data-mobile-view="edit"]>.panel-left>.panel-inner{animation:fn-motion-fade .24s cubic-bezier(.2,.8,.2,1) none}
+  }
+}
+@keyframes fn-motion-fade{from{opacity:.35}to{opacity:1}}
+@keyframes fn-motion-forward{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fn-motion-backward{from{opacity:.6;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fn-motion-dropdown{from{opacity:.3;transform:translateY(-5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fn-motion-rise{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+/* Respect OS accessibility settings, including the existing toast and button transitions. */
+@media(prefers-reduced-motion:reduce){
+  :is(.cv-editor,.admin-page,.admin-login) :is(.editor-step,.cv-card-title,.panel-inner,.panel-right,.select-panel,.select-trigger,.multiselect-trigger,.multi-toggle svg,.select-dropdown-wrap svg,.u431,.toast,.step-tabs button,.mobile-view-switch button,.btn-export,.btn-export-sm,.btn-outline,.login-card form,#recoverDetails,#loginOtpRow),
+  dialog,dialog::backdrop,dialog :is(.fn-dialog-head,.sec-head,.cv-edit-head,.tg-dialog-head,.tg-confirm-head,.v5-result-head){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

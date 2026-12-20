@@ -1,0 +1,33 @@
+/* Tet is scoped to its own theme. Same header DOM and fixed export dock. */
+body.cv-editor.tet-editor{isolation:isolate;background:linear-gradient(155deg,#9c2030,#6d1325 45%,#162c50);--studio-ink:#5b2530;--studio-line:#e6c99c;--studio-surface:#fffdf5}
+.tet-stage{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -10%,#ffc45d66,transparent 60%),radial-gradient(ellipse at 10% 90%,#ff9b3e45,transparent 50%)}
+.tet-editor .tet-stage{display:block}
+.tet-editor .pu-header,.tet-editor .pu-footer{background:linear-gradient(110deg,#701324,#a62932 50%,#742032);box-shadow:inset 0 -1px #e8bc68}
+.tet-editor .pu-header a.flex>span:last-child>span:first-child{color:#ffedb1}
+.tet-editor .pu-header a.flex>span:last-child>span:last-child{color:#ffe4b3}
+.cv-editor.tet-editor .editor-heading,.cv-editor.tet-editor .editor-step .cv-card,.cv-editor.tet-editor .submit-bar,.cv-editor.tet-editor .preview-bar{background:#fffdf5;border-color:#e7cda1}
+.cv-editor.tet-editor .editor-heading h1,.cv-editor.tet-editor .preview-bar-title{color:#a02230}
+.cv-editor.tet-editor .editor-step .cv-card-title{background:linear-gradient(110deg,#912030,#b32c34);color:#ffedb9;border-color:#dcb66d}
+.cv-editor.tet-editor .studio-indicator,.cv-editor.tet-editor .studio-progress>i{background:linear-gradient(135deg,#bc2431,#932031);border-color:#dca85b}
+.cv-editor.tet-editor .step-tabs button[aria-selected=true],.cv-editor.tet-editor .mobile-view-switch button[aria-pressed=true]{color:#fff4d5}
+.cv-editor.tet-editor .mobile-view-switch button[aria-pressed=true],.cv-editor.tet-editor .btn-export{background:linear-gradient(135deg,#c52c37,#901b2a);color:#fff4d5}
+.cv-editor.tet-editor #christmasMotionToggle,.cv-editor.tet-editor .step-next{background:#fff1cb;color:#862535;border-color:#d6af65}
+.cv-editor.tet-editor .preview-scroll{background:radial-gradient(ellipse at top,#c3454466,transparent 65%),#641d30;border-color:#e4c288}
+.tet-lantern{position:absolute;top:-10px;width:58px;height:78px;border-radius:45%;background:repeating-linear-gradient(90deg,#a60e26 0 7px,#ec4443 9px 14px,#be1730 16px);border:2px solid #eac269;box-shadow:0 0 26px #ffc34677,inset 0 -9px #971327;transform-origin:50% 0}
+.tet-lantern::before,.tet-lantern::after{content:"";position:absolute;left:25%;width:50%;height:8px;background:#ffd77b;border-radius:3px}
+.tet-lantern::before{top:0}.tet-lantern::after{bottom:-9px;box-shadow:0 12px 0 -2px #ffb747,0 22px 0 -3px #ffb747}
+.tet-lantern:first-child{left:2%}.tet-lantern:nth-child(2){right:2%;width:48px;height:66px}
+.tet-petal{position:absolute;top:var(--y);left:var(--x);width:var(--size);height:calc(var(--size)*.75);background:var(--color);border-radius:75% 10% 75% 25%;opacity:.72;box-shadow:0 0 7px #ffe8a74d}
+.tet-firework{position:absolute;left:var(--x);top:var(--y);width:100px;height:100px;background:repeating-conic-gradient(from 12deg,#ffd986 0 1.7deg,transparent 2.5deg 30deg);mask-image:radial-gradient(circle,transparent 20%,#000 26%,#000 52%,transparent 72%);opacity:.18}
+.tet-animated .tet-lantern{animation:tet-sway 5s ease-in-out infinite alternate}
+.tet-animated .tet-petal{animation:tet-fall var(--time) linear var(--delay) infinite}
+.tet-animated .tet-firework{animation:tet-bloom 7s ease-out var(--delay) infinite}
+@keyframes tet-sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes tet-fall{from{transform:translate3d(0,-15vh,0) rotate(0deg);opacity:0}15%{opacity:.8}85%{opacity:.7}to{transform:translate3d(8vw,100vh,0) rotate(240deg);opacity:0}}
+@keyframes tet-bloom{0%,55%,100%{opacity:0;transform:scale(.25)}65%{opacity:.75}90%{opacity:0;transform:scale(1.8)}}
+@media(max-width:640px){.tet-lantern{width:35px;height:48px}.tet-lantern:nth-child(2){width:30px;height:42px}.tet-firework{width:60px;height:60px}.tet-petal:nth-of-type(n+16){display:none}}
+@media(prefers-reduced-motion:reduce){.tet-stage *{animation:none!important}}
+@media print{.tet-stage{display:none!important}}
+
+/* Standalone Tet page: button styling without loading Noel CSS. */
+.tet-editor #christmasMotionToggle{border:1px solid #d6af65;border-radius:7px;padding:5px 9px;font-size:.72rem;font-weight:800;white-space:nowrap;cursor:pointer}.tet-editor #christmasMotionToggle[hidden]{display:none!important}@media print{.tet-editor #christmasMotionToggle{display:none!important}}

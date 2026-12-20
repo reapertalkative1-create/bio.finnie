@@ -1,0 +1,3 @@
+FINNIE HR — CREATE-CV
+Chạy thử Windows: MO_TOOL_LOCAL.cmd. Node.js >=22.13. Tài khoản local lần đầu finn / finn123. Xem README-LOCAL.md.
+Triển khai online: đọc DEPLOY.md, cấu hình D1/R2, Google Drive và Node Connector riêng, chạy npm test và npm run preflight. Không upload khóa hoặc dữ liệu ứng viên lên GitHub. Chưa deploy thật; phải hoàn thành UAT staging bằng dữ liệu giả.

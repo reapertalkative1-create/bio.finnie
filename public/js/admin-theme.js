@@ -1,0 +1,12 @@
+(function(){'use strict';
+ const root=document.getElementById('cvThemeManager');if(!root)return;
+ const $=s=>root.querySelector(s),buttons=[...root.querySelectorAll('[data-theme-choice]')],save=$('[data-save]'),status=$('[role=status]'),original=$('[data-original-preview]');
+ let config=null,selected='default',busy=false,available=new Set(['default']);
+ const names={default:'FINNIE Mặc định',christmas:'FINNIE Giáng sinh',tet:'FINNIE Tết'};
+ const sample={values:{fullname:'NGUYỄN VĂN A',position:'HR',birthdate:'01/01/2000',country:'Việt Nam',degree:'12/12',school:'THPT MẪU',introducer:'FINNIE',phone:'••••••••',address:'Hà Nội'},experiences:[{companyName:'CÔNG TY MẪU',positionAgo:'HR',fromMonth:'Tháng 1',fromYear:'2024',toYear:'2025',toMonth:'Tháng 12',desPositionAgo:'Quản lý hồ sơ, hỗ trợ tuyển dụng và phối hợp với các bộ phận.'}],languages:[]};
+ function ui(){for(const b of buttons){b.setAttribute('aria-pressed',String(b.dataset.themeChoice===selected));b.disabled=busy||!config||!available.has(b.dataset.themeChoice);}$('[data-active]').textContent=config?'Đang sử dụng: '+(names[config.active]||'Mẫu tùy chỉnh trước đây'):'Đang tải mẫu…';save.disabled=busy||!config||!available.has(selected)||config.active===selected;}
+ async function task(fn){if(busy)return;busy=true;ui();try{await fn();}catch(e){status.textContent=e.message;}finally{busy=false;ui();}}
+ for(const b of buttons)b.onclick=()=>{selected=b.dataset.themeChoice;status.textContent='';ui();};
+ save.onclick=()=>task(async()=>{const next={...config,active:selected};await window.FinnieCVTheme.prepare(next);config=await window.FinnieAPI.request('/api/cv-theme',{method:'PUT',body:JSON.stringify(next)});await window.FinnieCVTheme.apply(config);status.textContent='Đã áp dụng '+names[config.active]+' cho CV mới.';});
+ task(async()=>{config=await window.FinnieAPI.request('/api/cv-theme');selected=Object.hasOwn(names,config.active)?config.active:'default';await window.FinnieImageCV.fontsReady;window.FinnieImageCV.render(buttons[0].querySelector('canvas'),sample,null,1,false,{active:'default',image:null});await Promise.all(['christmas','tet'].map(async id=>{const b=buttons.find(b=>b.dataset.themeChoice===id),img=b.querySelector('img'),placeholder=b.querySelector('[data-placeholder]');try{const t=await window.FinnieCVTheme.prepare({...config,active:id});img.src=t.image.src;img.hidden=false;placeholder.hidden=true;available.add(id);}catch(e){placeholder.textContent='Không tải được '+names[id]+'. Hãy tải lại trang.';status.textContent=e.message;}}));});
+})();

@@ -1,0 +1,11 @@
+FINNIE — KIỂM THỬ BỔ SUNG RENDER
+
+19/19 kiểm thử Node.js: PASS (15 kiểm thử gốc và 4 bổ sung).
+Kiểm tra cú pháp src/, scripts/, tests/, public/js/: PASS.
+- Lịch 14 phút qua đầu giờ/ngày; tắt lịch khi không cấu hình.
+- Dữ liệu metrics giả lập theo tháng, cộng nhiều service, cảnh báo 5 GB, reset tháng; dừng ping khi xác nhận hết băng thông.
+- Health endpoint yêu cầu token, không kết nối Telegram.
+- Kho trạng thái mã hóa: khôi phục sau mất thư mục local, danh sách người nhận, phiên, lịch sử, giới hạn gửi lại 60 giây, xóa phiên; xác thực và giới hạn đường dẫn/kích thước.
+- Giữ nguyên 15 bài kiểm thử cũ.
+
+Chưa kiểm chứng trên Render, Cloudflare, Telegram, Gmail và Render API bằng tài khoản thật. Test mới dùng mock network/R2; không gửi tin thật hoặc CV thật. Chưa đo thời gian cold-start, CPU Workers hoặc độ trễ cảnh báo trên tài khoản thực tế. SMTP gốc không hoạt động trên Render Free do chặn cổng 465; giữ nguyên theo yêu cầu không thay chức năng.

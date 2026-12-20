@@ -1,0 +1,7 @@
+SỬA LỖI Ô TÊN TRƯỜNG KHÔNG HIỆN
+Nền: CREATE-CV-FINNIE-HOC-VAN-TRUONG-FULL.zip.
+Ô tên trường luôn hiện trong HTML; bắt buộc nhập. Chọn lớp để đổi nhãn Tiểu học / THCS / THPT. Đại học/Cao đẳng vẫn có trường, năm, chuyên ngành, xếp loại.
+Cập nhật cache-busting cho app, renderer và CSS. Không thay DB, Worker, Telegram, Drive, Gmail hoặc credentials.
+PATCH: giải nén vào thư mục gốc (cùng cấp package.json) cho phép ghi đè. Có thể dùng riêng 5 file public/index.html, public/js/app.js, public/js/image-export.js, public/css/style.css và tests liên quan nếu cần.
+Chạy npm test; nếu dùng GitHub auto-deploy, commit và push các file cập nhật rồi chờ trạng thái deployment thành công. Nếu deploy thủ công, npm run deploy với cấu hình hiện có. Sau đó Ctrl+F5 (máy tính) hoặc thử tab riêng tư trên điện thoại.
+35/35 node tests pass. Chromium kiểm tra trực tiếp HTML/CSS/JS qua nội dung nạp vào trang, API mô phỏng, bỏ Tailwind runtime và ảnh trang trí khi test; không kiểm tra production/điện thoại thật.

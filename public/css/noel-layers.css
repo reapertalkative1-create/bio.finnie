@@ -1,0 +1,26 @@
+/* Layered Christmas stage; all decorative nodes are outside the form and export canvas. */
+.christmas-ocean.has-noel-art{background:#07598e}
+.christmas-ocean.has-noel-art>i{display:none}
+.noel-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.noel-art{position:absolute;display:block;object-fit:fill;pointer-events:none;transform-origin:50% 95%;animation-duration:var(--time,8s);animation-delay:var(--delay,0s);animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-fill-mode:both}
+.noel-art.surface{animation-name:noel-surface;transform-origin:center top}.noel-art.rays{animation-name:noel-rays;mix-blend-mode:screen;transform-origin:center top}.noel-art.float{animation-name:noel-float;transform-origin:center}.noel-art.floatReverse{animation-name:noel-float;animation-direction:reverse;transform-origin:center}.noel-art.swim,.noel-art.swimReverse{animation-name:noel-swim;transform-origin:center}.noel-art.swimReverse{animation-direction:reverse}.noel-art.bubble{animation-name:noel-bubble;animation-timing-function:linear;transform-origin:center}.noel-art.sway{animation-name:noel-sway}.noel-art.bob{animation-name:noel-bob}.noel-art.twinkle{animation-name:noel-twinkle}.noel-art.tree{animation-name:noel-tree}
+.noel-star{position:absolute;pointer-events:none;width:var(--s,13px);height:var(--s,13px);transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 10%,#fff3b0 24%,#ffc44a90 42%,transparent 71%);filter:drop-shadow(0 0 5px #ffe39c);animation:noel-light var(--time,3s) var(--delay,0s) ease-in-out infinite}
+.noel-star::after{content:"";position:absolute;inset:0;background:#fff3b8;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%)}
+.noel-snow{position:absolute;width:var(--s,3px);height:var(--s,3px);background:#e2faff;border-radius:50%;opacity:.6;animation:noel-snow var(--time,15s) var(--delay,0s) linear infinite}
+@keyframes noel-surface{0%,100%{opacity:.94;transform:scaleX(1.01)}50%{opacity:1;transform:scaleX(1.035) translateX(.5%)}}
+@keyframes noel-rays{0%,100%{opacity:.45;transform:skewX(-2deg)}50%{opacity:.86;transform:skewX(2deg)}}
+@keyframes noel-float{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(3%,-5%,0) rotate(2deg)}}
+@keyframes noel-swim{0%,100%{transform:translate3d(-12%,0,0)}50%{transform:translate3d(24%,-12%,0)}}
+@keyframes noel-bubble{0%{opacity:0;transform:translate3d(0,24px,0) scale(.85)}15%{opacity:.85}82%{opacity:.8}100%{opacity:0;transform:translate3d(14px,-90px,0) scale(1.1)}}
+@keyframes noel-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.7deg)}}
+@keyframes noel-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2%)}}
+@keyframes noel-twinkle{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes noel-tree{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
+@keyframes noel-light{0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.55)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}}
+@keyframes noel-snow{0%{opacity:0;transform:translate3d(0,-25px,0)}20%{opacity:.75}80%{opacity:.55}100%{opacity:0;transform:translate3d(26px,110px,0)}}
+.christmas-ocean[data-paused] .noel-stage *{animation-play-state:paused!important}
+@media screen and (min-width:1024px){.cv-editor.christmas-editor .workspace{max-width:1140px;margin-inline:auto}.cv-editor.christmas-editor .pu-header>.mx-auto{max-width:1140px}}
+@media screen and (min-width:1500px){.cv-editor.christmas-editor .workspace,.cv-editor.christmas-editor .pu-header>.mx-auto{max-width:66vw}}
+@media(max-width:700px){.noel-stage{width:max(100vw,177.78vh);left:50%;right:auto;transform:translateX(-50%)}.noel-art.bubble:nth-of-type(even),.noel-snow:nth-of-type(even){display:none}.noel-art.rays{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.noel-stage *{animation:none!important}.noel-star{opacity:.6}.noel-snow{display:none}}
+@media print{.noel-stage{display:none!important}}

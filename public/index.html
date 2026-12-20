@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi" class="cv-editor-page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CREATE-CV FINNIE</title>
+<meta name="description" content="Tạo CV ứng tuyển FINNIE HR nhanh chóng, xuất ảnh PNG hoặc JPG tự co giãn theo nội dung, hỗ trợ tối đa 4K, tối ưu để xuất ảnh ổn định hơn.">
+<link rel="icon" type="image/svg+xml" href="assets/finn-mascot.svg">
+<link rel="stylesheet" href="css/fonts.css?rev=mobile-touch">
+<script src="assets/vendor/tailwind.js"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-pu-50:  #f0faff;
+    --color-pu-100: #dcf3ff;
+    --color-pu-200: #b9e7fe;
+    --color-pu-300: #7fd5fd;
+    --color-pu-400: #4cc2fa;
+    --color-pu-500: #30b0f8;
+    --color-pu-600: #1897e0;
+    --color-pu-700: #1279b8;
+    --color-pu-800: #156193;
+    --color-pu-900: #175175;
+    --color-navy-700: #123a5a;
+    --color-navy-800: #0d2b44;
+    --color-navy-900: #0a1e33;
+    --color-navy-950: #061423;
+    --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+</style>
+<link rel="stylesheet" href="css/style.css?rev=description-150-compact-dock">
+<link rel="stylesheet" href="css/dialog.css?rev=mobile-touch">
+<link rel="stylesheet" href="css/calendar.css?rev=studio-mobile">
+<link rel="stylesheet" href="css/motion.css?rev=1">
+<link rel="stylesheet" href="css/studio.css?rev=compact-dock-1">
+<link rel="stylesheet" href="css/portrait-editor.css?rev=069">
+<link rel="stylesheet" href="css/christmas-motion.css?rev=seasonal-tet-1">
+<link rel="stylesheet" href="css/noel-layers.css?rev=art-1">
+<link rel="stylesheet" href="css/tet-motion.css?rev=page-route-1">
+</head>
+<body class="cv-editor bg-slate-100 text-slate-700 antialiased">
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-chevron" viewBox="0 0 14 14"><path d="M7.01744 10.398C6.91269 10.3985 6.8089 10.378 6.71215 10.3379C6.61541 10.2977 6.52766 10.2386 6.45405 10.1641L1.13907 4.84913C1.03306 4.69404 0.985221 4.5065 1.00399 4.31958C1.02276 4.13266 1.10693 3.95838 1.24166 3.82747C1.37639 3.69655 1.55301 3.61742 1.74039 3.60402C1.92777 3.59062 2.11386 3.64382 2.26584 3.75424L7.01744 8.47394L11.769 3.75424C11.9189 3.65709 12.097 3.61306 12.2748 3.62921C12.4527 3.64535 12.6199 3.72073 12.7498 3.84328C12.8797 3.96582 12.9647 4.12842 12.9912 4.30502C13.0177 4.48162 12.9841 4.662 12.8958 4.81724L7.58083 10.1322C7.50996 10.2125 7.42344 10.2775 7.32656 10.3232C7.22968 10.3689 7.12449 10.3944 7.01744 10.398Z" fill="currentColor"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 14 14"><path d="M10.7838 1.51351H9.83783V0.567568C9.83783 0.417039 9.77804 0.272676 9.6716 0.166237C9.56516 0.0597971 9.42079 0 9.27027 0C9.11974 0 8.97538 0.0597971 8.86894 0.166237C8.7625 0.272676 8.7027 0.417039 8.7027 0.567568V1.51351H5.29729V0.567568C5.29729 0.417039 5.2375 0.272676 5.13106 0.166237C5.02462 0.0597971 4.88025 0 4.72973 0C4.5792 0 4.43484 0.0597971 4.3284 0.166237C4.22196 0.272676 4.16216 0.417039 4.16216 0.567568V1.51351H3.21621C2.66428 1.51351 2.13494 1.73277 1.74467 2.12305C1.35439 2.51333 1.13513 3.04266 1.13513 3.59459V11.9189C1.13513 12.4709 1.35439 13.0002 1.74467 13.3905C2.13494 13.7807 2.66428 14 3.21621 14H10.7838C11.3357 14 11.865 13.7807 12.2553 13.3905C12.6456 13.0002 12.8649 12.4709 12.8649 11.9189V3.59459C12.8649 3.04266 12.6456 2.51333 12.2553 2.12305C11.865 1.73277 11.3357 1.51351 10.7838 1.51351ZM3.21621 2.64865H4.16216V3.59459C4.16216 3.74512 4.22196 3.88949 4.3284 3.99593C4.43484 4.10237 4.5792 4.16216 4.72973 4.16216C4.88025 4.16216 5.02462 4.10237 5.13106 3.99593C5.2375 3.88949 5.29729 3.74512 5.29729 3.59459V2.64865H8.7027V3.59459C8.7027 3.74512 8.7625 3.88949 8.86894 3.99593C8.97538 4.10237 9.11974 4.16216 9.27027 4.16216C9.42079 4.16216 9.56516 4.10237 9.6716 3.99593C9.77804 3.88949 9.83783 3.74512 9.83783 3.59459V2.64865H10.7838C11.0347 2.64865 11.2753 2.74831 11.4527 2.92571C11.6301 3.10311 11.7297 3.34371 11.7297 3.59459V5.67568H2.27027V3.59459C2.27027 3.34371 2.36993 3.10311 2.54733 2.92571C2.72473 2.74831 2.96533 2.64865 3.21621 2.64865ZM10.7838 12.8649H3.21621C2.96533 12.8649 2.72473 12.7652 2.54733 12.5878C2.36993 12.4104 2.27027 12.1698 2.27027 11.9189V6.91081H11.7297V11.9189C11.7297 12.1698 11.6301 12.4104 11.4527 12.5878C11.2753 12.7652 11.0347 12.8649 10.7838 12.8649Z" fill="currentColor"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a4 4 0 0 0-4 4v1H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4m-2 5V6a2 2 0 1 1 4 0v1zm1 4.5a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 0 1 0-3.5M8.5 18a3.5 3.5 0 0 1 7 0z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M17 1.01L7 1a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-1.99M17 19H7V5h10zm-5 3a1 1 0 1 1 0-2a1 1 0 0 1 0 2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4l-8 5l-8-5V6l8 5l8-5z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path fill="currentColor" d="M9 2L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2zm3 15a5 5 0 1 1 0-10a5 5 0 0 1 0 10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5zm14-9h-4V3H9v8H5l7 7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10a5 5 0 0 0 0 10m0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5"/></symbol>
+</svg>
+
+<header class="pu-header sticky top-0 z-40">
+  <div class="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-3 px-4 sm:px-6">
+    <a href="/" aria-label="Trang chủ FINNIE HR" class="flex items-center gap-2.5">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+        <img src="assets/finn-mascot.svg" alt="" class="h-8 w-8 object-contain">
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="text-lg font-black tracking-wide text-white">FINNIE HR</span>
+        <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-pu-300">CREATE-CV</span>
+      </span>
+    </a>
+    <div class="ml-auto flex items-center gap-2"><button type="button" id="christmasMotionToggle" aria-pressed="true" hidden>Hiệu ứng: Bật</button><a id="adminLink" href="/admin" class="v5-nav">Admin</a><button type="button" id="logoutBtn" class="v5-nav" hidden>Đăng xuất</button>
+      <span class="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-pu-100 ring-1 ring-white/15 sm:inline-flex">
+        <svg class="h-3.5 w-3.5"><use href="#i-user"></use></svg>
+        Ứng tuyển trực tuyến
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="workspace mx-auto w-full">
+
+<div class="mobile-view-switch" role="group" aria-label="Chế độ hiển thị"><button type="button" id="editViewBtn" aria-pressed="true">Nhập thông tin</button><button type="button" id="previewViewBtn" aria-pressed="false">Xem trước CV</button></div>
+  <div class="splitter" id="splitter" data-mobile-view="edit">
+    <section class="panel panel-left" id="panelLeft">
+      <div class="editor-heading"><div><h1>Tạo hồ sơ ứng tuyển</h1><p id="stepStatus">Bước 1 / 4 · Cá nhân</p><p class="editor-save-note">Xuất ảnh sẽ lưu hồ sơ tại FINNIE HR.</p></div><button type="button" class="btn-outline new-cv" id="newCvBtn">+ Tạo CV mới</button></div><nav class="step-tabs" role="tablist" aria-label="Các nhóm thông tin CV"><button type="button" role="tab" id="tab-0" aria-controls="step-0" aria-selected="true" tabindex="0" data-step="0"><span>01</span>Cá nhân</button><button type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="false" tabindex="-1" data-step="1"><span>02</span>Địa chỉ</button><button type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step="2"><span>03</span>Học vấn & kỹ năng</button><button type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step="3"><span>04</span>Kinh nghiệm & HR</button></nav>
+      <div class="panel-inner">
+        <form class="form" id="cvForm" novalidate autocomplete="off">
+<details class="draft-menu"><summary>Bản nháp trên thiết bị <span>Tuỳ chọn</span></summary>
+            <div class="cv-card-body"><p class="draft-note">Lưu trực tiếp trên trình duyệt này trong 24 giờ, không cần mật khẩu. Không nên lưu trên thiết bị dùng chung.</p>
+              <p id="draftStatus" class="draft-note" role="status"></p><div class="draft-actions"><button type="button" class="btn-outline" id="saveDraftBtn">Lưu bản nháp</button><button type="button" class="btn-outline" id="restoreDraftBtn">Khôi phục</button><button type="button" class="btn-ghost-danger" id="clearDraftBtn">Xoá bản nháp</button></div>
+            </div></details>
+<section class="editor-step" id="step-0" role="tabpanel" aria-labelledby="tab-0"><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Ảnh chân dung <span class="edu-required" aria-hidden="true">*</span></h2>
+            <div class="cv-card-body">
+              <div class="avatar-field" role="group" aria-label="Ảnh chân dung (bắt buộc)">
+                <input type="file" id="avatarInput" accept="image/*" hidden>
+                <div id="avatarPreviewWrap" class="avatar-preview hidden">
+                  <img id="avatarPreview" alt="Ảnh chân dung">
+                  <div class="avatar-actions">
+                    <button type="button" class="btn-ghost" id="changeAvatarBtn">
+                      <svg class="ico"><use href="#i-camera"></use></svg> Đổi ảnh
+                    </button>
+                    <button type="button" class="btn-ghost u069-launch" id="editAvatarBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3v15h15M3 6h15v15"/></svg>Chỉnh ảnh</button><button type="button" class="btn-ghost-danger" id="removeAvatarBtn">Xoá ảnh</button>
+                  </div>
+                </div>
+                <div class="center" id="avatarEmpty">
+                  <button type="button" class="btn-outline" id="addAvatarBtn" aria-label="Thêm ảnh chân dung (bắt buộc)">
+                    <svg class="ico"><use href="#i-camera"></use></svg> Thêm ảnh 4x6
+                  </button>
+                </div>
+                <div class="avatar-paste-controls">
+                  <button type="button" class="btn-outline avatar-paste-btn" id="pasteAvatarBtn" aria-describedby="avatarPasteHint">Dán ảnh (Ctrl + V)</button>
+                  <p id="avatarPasteHint">Copy ảnh rồi nhấn Ctrl + V tại tab Cá nhân. Trên Mac dùng ⌘ + V.</p>
+                </div>
+              </div>
+            </div>
+          </div><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Thông tin ứng viên</h2>
+            <div class="cv-card-body">
+              <p class="education-note required-note">Các trường có dấu <span class="edu-required">*</span> bắt buộc trước khi xuất CV.</p>
+              <div class="stack compact-fields">
+                <div class="field">
+                  <label class="label" for="fullname">HỌ VÀ TÊN <span class="edu-required" aria-hidden="true">*</span></label>
+                  <input type="text" class="cv-input" id="fullname" autocapitalize="characters" required name="fullname" placeholder="Nhập đầy đủ họ tên">
+                </div>
+                <div class="field">
+                  <label class="label" for="position">VỊ TRÍ ỨNG TUYỂN <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="select-host" data-select="position" data-required="true" data-placeholder="Nhập hoặc tìm vị trí ứng tuyển"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="birthdate">Ngày sinh <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="datepicker">
+                    <input type="text" class="cv-input" id="birthdate" required name="birthdate" placeholder="DD/MM/YYYY" inputmode="numeric" autocomplete="off">
+                    <button type="button" class="datepicker-btn" aria-label="Chọn ngày">
+                      <svg class="ico sm"><use href="#i-calendar"></use></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="field">
+                  <p class="label" id="genderLabel">Giới tính <span class="edu-required" aria-hidden="true">*</span></p>
+                  <div class="radio-row" role="radiogroup" aria-labelledby="genderLabel" aria-required="true">
+                    <label class="radio"><input type="radio" required name="gender" value="Nữ"><span class="radio-box"></span>Nữ</label>
+                    <label class="radio"><input type="radio" required name="gender" value="Nam"><span class="radio-box"></span>Nam</label>
+                    <label class="radio"><input type="radio" required name="gender" value="Khác"><span class="radio-box"></span>Khác</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="country">Quốc tịch <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="select-host" data-select="country" data-required="true" data-placeholder="Chọn quốc gia" data-clearable="true"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="folk">Dân tộc <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="select-host" data-select="folk" data-required="true" data-placeholder="Chọn dân tộc" data-clearable="true"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="phone">Số điện thoại <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="inputgroup">
+                    <span class="addon"><svg class="ico"><use href="#i-phone"></use></svg></span>
+                    <input type="text" class="cv-input" id="phone" required name="phone" inputmode="tel" placeholder="Nhập số di động">
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="email">Email / Telegram <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="inputgroup">
+                    <span class="addon"><svg class="ico"><use href="#i-mail"></use></svg></span>
+                    <input type="text" class="cv-input" id="email" required name="email" inputmode="email" placeholder="Email hoặc @username Telegram" autocapitalize="none" spellcheck="false">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div></section>
+<section class="editor-step" id="step-1" role="tabpanel" aria-labelledby="tab-1" hidden><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Địa chỉ</h2>
+            <div class="cv-card-body">
+              <div class="stack compact-fields">
+                <div class="field address-city">
+                  <p class="draft-note">Danh mục sử dụng địa giới cũ. Chọn Tỉnh / Thành phố là bắt buộc.</p>
+                  <label class="label">Tỉnh / Thành phố <span class="edu-required" aria-hidden="true">*</span></label>
+                  <div class="select-host" data-select="city" data-required="true" data-placeholder="Chọn tỉnh thành" data-clearable="true"></div>
+                </div>
+                <div class="field">
+                  <label class="label">Quận / Huyện</label>
+                  <div class="select-host" data-select="district" data-placeholder="Chọn quận huyện" data-clearable="true" data-disabled="true"></div>
+                </div>
+                <div class="field">
+                  <label class="label">Phường / Xã</label>
+                  <div class="select-host" data-select="ward" data-placeholder="Chọn phường xã" data-clearable="true" data-disabled="true"></div>
+                </div>
+              </div>
+            </div>
+          </div></section>
+<section class="editor-step" id="step-2" role="tabpanel" aria-labelledby="tab-2" hidden><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Học vấn</h2>
+            <div class="cv-card-body">
+              <div class="stack compact-fields">
+                <div class="field">
+                  <label class="label" id="degreeLabel" for="degree">Trình độ học vấn <span class="edu-required">*</span></label>
+                  <select class="cv-input degree-native" id="degree" name="degree" data-select="degree" required>
+                    <option value="">Chọn trình độ học vấn</option>
+                    <option value="Đại học">Đại học</option>
+                    <option value="Cao đẳng">Cao đẳng</option>
+                    <option value="12/12">12/12</option>
+                    <option value="11/12">11/12</option>
+                    <option value="10/12">10/12</option>
+                    <option value="9/12">9/12</option>
+                    <option value="8/12">8/12</option>
+                    <option value="7/12">7/12</option>
+                    <option value="6/12">6/12</option>
+                    <option value="5/12">5/12</option>
+                    <option value="4/12">4/12</option>
+                    <option value="3/12">3/12</option>
+                    <option value="2/12">2/12</option>
+                    <option value="1/12">1/12</option>
+                  </select>
+                </div>
+                <div class="education-details" id="educationDetails">
+                <p class="education-note" id="educationNote">Bắt buộc nhập tên trường theo trình độ học vấn.</p>
+                <div class="grid-2" data-advanced-education hidden>
+                  <div class="field">
+                    <label class="label label-xs">Từ năm <span class="edu-required">*</span></label>
+                    <div class="select-host" data-select="fromYear" data-placeholder="Chọn năm"></div>
+                  </div>
+                  <div class="field">
+                    <label class="label label-xs">Đến năm <span class="edu-required">*</span></label>
+                    <div class="select-host" data-select="toYear" data-placeholder="Chọn năm" data-disabled="true"></div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="school"><span id="schoolLabel">Trường học</span> <span class="edu-required">*</span></label>
+                  <input type="text" class="cv-input" id="school" name="school" placeholder="Nhập tên trường học" required>
+                </div>
+                <div class="field" data-advanced-education hidden>
+                  <label class="label" for="major">Chuyên ngành <span class="edu-required">*</span></label>
+                  <input type="text" class="cv-input" id="major" name="major" placeholder="Chuyên ngành học">
+                </div>
+                <div class="field" data-advanced-education hidden>
+                  <label class="label">Xếp loại tốt nghiệp <span class="edu-required">*</span></label>
+                  <div class="select-host" data-select="classification" data-placeholder="Chọn xếp loại"></div>
+                </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="languages">Ngoại ngữ</label>
+                  <div class="multiselect-host" data-multi="languages" data-placeholder="Chọn ngoại ngữ (có thể bỏ trống)"></div>
+                </div>
+              </div>
+            </div>
+          </div><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Kĩ năng bổ sung</h2>
+            <div class="cv-card-body">
+              <div class="field">
+                <label class="label" for="additionalSkills">Kĩ năng bổ sung (không bắt buộc)</label>
+                <textarea class="cv-input" id="additionalSkills" name="additionalSkills" maxlength="700" placeholder="Ví dụ: Giao tiếp tốt, làm việc nhóm, tin học...&#10;Có thể nhập nhiều dòng hoặc để trống."></textarea>
+              </div>
+            </div>
+          </div></section>
+<section class="editor-step" id="step-3" role="tabpanel" aria-labelledby="tab-3" hidden><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Kinh nghiệm làm việc <span class="edu-required" aria-hidden="true">*</span></h2>
+            <div class="cv-card-body">
+              <p class="education-note required-note">Bắt buộc điền đầy đủ 2 kinh nghiệm đầu tiên. Có thể thêm công ty; chỉ xóa được từ kinh nghiệm thứ 3 trở đi.</p>
+              <div id="experienceList" class="stack"></div>
+              <div class="center mt-3">
+                <button class="btn-outline" type="button" id="addExpBtn">
+                  <svg class="ico"><use href="#i-plus"></use></svg> Thêm công ty
+                </button>
+              </div>
+            </div>
+          </div><div class="cv-card">
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Nhân sự phụ trách (HR)</h2>
+            <div class="cv-card-body">
+              <div class="field">
+                <label class="label" for="introducer">Nhân sự phụ trách</label>
+                <input type="text" class="cv-input hr-fixed" id="introducer" name="introducer" value="FINNIE" readonly aria-readonly="true">
+              </div>
+              <p class="commitment">Tất cả thông tin trên đều là sự thật. Nếu thông tin bị sai lệch hoặc giả mạo, tôi xin chịu hoàn toàn trách nhiệm của công ty.</p>
+            </div>
+          </div></section>
+        </form>
+      </div>
+
+      <div class="submit-bar">
+        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><div class="submit-bar-inner">
+          <div class="step-controls"><button type="button" class="step-prev" id="prevStepBtn" disabled>‹ Quay lại</button><button type="button" class="step-next" id="nextStepBtn">Tiếp theo ›</button></div>
+          <button class="btn-export" type="button" id="submitBtn">
+            <svg class="ico"><use href="#i-download"></use></svg>
+            <span>Xuất ảnh</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="gutter" id="gutter" role="separator" aria-label="Điều chỉnh kích thước">
+      <div class="gutter-handle"></div>
+    </div>
+
+    <section class="panel panel-right" id="panelRight">
+      <div class="preview-bar">
+        <span class="preview-bar-title">Xem trước CV</span>
+        <div class="preview-actions"><span class="preview-bar-badge">Ảnh chia sẻ · Đã che liên hệ</span><button type="button" id="previewFitBtn" aria-pressed="false" title="Đổi chế độ thu phóng CV">Vừa chiều rộng</button></div>
+      </div>
+      <div class="preview-scroll">
+        <div class="paper-wrap" id="paperWrap">
+          <canvas id="capture-cv" class="cv-paper cv-image-paper" width="1024" height="1280" role="img" aria-label="Xem trước ảnh CV ứng tuyển FINNIE"></canvas>
+          <img id="previewAvatar" hidden alt="" aria-hidden="true">
+
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pu-footer">
+  <div class="mx-auto flex w-full max-w-[1600px] flex-col items-center justify-between gap-3 px-4 py-6 sm:flex-row sm:px-6">
+    <div class="flex items-center gap-2.5">
+      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
+        <img src="assets/finn-mascot.svg" alt="" class="h-7 w-7 object-contain">
+      </span>
+      <div class="leading-tight">
+        <p class="text-sm font-black tracking-wide text-white">FINNIE HR</p>
+        <p class="text-[11px] text-pu-300">Hệ thống tạo CV ứng tuyển</p>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400">© <span id="copyrightYear">2026</span> FINNIE HR. Hồ sơ lưu tại máy chủ HR.</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+<dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a><p class="mobile-save-help">Nếu điện thoại không tải được, nhấn giữ ảnh phía trên để lưu ảnh vào máy.</p>
+</dialog>
+
+<dialog id="portraitEditor" class="u069" aria-labelledby="portraitEditorTitle"><div class="u069-body"><header class="u069-top"><span class="u069-me"><img alt="Ảnh hiện tại"></span><div><b id="portraitEditorTitle">CHỈNH ẢNH CHÂN DUNG</b><small>Căn ảnh vào khung CV</small></div><button type="button" class="u069-close" aria-label="Đóng">×</button></header><div class="u069-crop" tabindex="0" role="group" aria-label="Căn ảnh bằng cách kéo, phím mũi tên hoặc phím cộng trừ"><img class="u069-img" alt="" draggable="false"><span class="u069-ring" aria-hidden="true"><span class="u069-grid"></span></span></div><p class="u069-hint">Kéo ảnh để căn chỉnh · Cuộn hoặc dùng thanh thu phóng</p><div class="u069-tools"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4M6 8h4"/></svg><input class="u069-z" type="range" min="100" max="300" value="100" aria-label="Thu phóng ảnh"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4M6 8h4M8 6v4"/></svg><button class="u069-rot" type="button" aria-label="Xoay ảnh 90 độ" title="Xoay 90°"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14.5 9A5.5 5.5 0 1 1 9 3.5h3M10.5 1.5L12.5 3.5 10.5 5.5"/></svg></button></div><div class="u069-meta"><span class="u069-percent">100%</span><span class="u069-angle">0°</span><button class="u069-reset" type="button">Đặt lại</button></div><p class="u069-status" role="status"></p><div class="u069-acts"><button class="u069-b ghost" type="button">Hủy</button><button class="u069-b main" type="button">Áp dụng ảnh</button></div><small class="u069-note">Ảnh gốc không bị thay đổi.</small></div></dialog>
+<script src="js/dialog.js?rev=mobile-touch"></script>
+<script src="js/api.js?rev=mobile-touch"></script>
+<script src="js/data.js?rev=positions-new"></script>
+<script src="js/provinces.js?rev=mobile-touch"></script>
+<script src="assets/template/art-data.js"></script>
+<script src="js/filename.js?rev=mobile-touch"></script>
+<script src="js/cv-theme.js?rev=tet-alpha-3"></script>
+<script src="js/christmas-original.js?rev=education-fit-13"></script>
+<script src="js/tet-original.js?rev=education-fit-6"></script>
+<script src="js/image-export.js?rev=admin-theme-lock-2"></script>
+<script src="js/draft.js?rev=original-photo"></script>
+
+<script src="js/portrait.js?rev=original-photo"></script>
+<script src="js/portrait-editor.js?rev=069"></script>
+<script src="js/text-format.js?rev=description-100"></script>
+<script src="js/calendar.js?rev=431-icon"></script>
+<script src="js/multiselect.js?rev=1"></script>
+<script src="js/app.js?rev=page-route-1"></script>
+<script src="js/layout.js?rev=mobile-export-dock-motion"></script>
+<script src="js/studio.js?rev=1"></script>
+<script src="js/christmas-motion.js?rev=seasonal-tet-1"></script>
+<script src="js/noel-layers.js?rev=art-1"></script>
+<script src="js/tet-motion.js?rev=1"></script>
+</body>
+</html>

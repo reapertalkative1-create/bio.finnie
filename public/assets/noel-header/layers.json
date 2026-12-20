@@ -1,0 +1,1345 @@
+{
+  "width": 2560,
+  "height": 139,
+  "layers": [
+    {
+      "file": "layers/00-nen-header.svg",
+      "name": "nen-header",
+      "x": 0,
+      "y": 0,
+      "w": 2560,
+      "h": 139,
+      "animation": "none",
+      "origin": [
+        1280.0,
+        69.5
+      ]
+    },
+    {
+      "file": "layers/01-hat-lap-lanh-45.svg",
+      "name": "hat-lap-lanh-45",
+      "x": 1593,
+      "y": 51,
+      "w": 7,
+      "h": 4,
+      "animation": "twinkle",
+      "origin": [
+        1596.5,
+        53.0
+      ]
+    },
+    {
+      "file": "layers/02-hat-lap-lanh-44.svg",
+      "name": "hat-lap-lanh-44",
+      "x": 905,
+      "y": 51,
+      "w": 6,
+      "h": 2,
+      "animation": "twinkle",
+      "origin": [
+        908.0,
+        52.0
+      ]
+    },
+    {
+      "file": "layers/03-hat-lap-lanh-43.svg",
+      "name": "hat-lap-lanh-43",
+      "x": 862,
+      "y": 46,
+      "w": 14,
+      "h": 15,
+      "animation": "twinkle",
+      "origin": [
+        869.0,
+        53.5
+      ]
+    },
+    {
+      "file": "layers/04-hat-lap-lanh-42.svg",
+      "name": "hat-lap-lanh-42",
+      "x": 1557,
+      "y": 38,
+      "w": 15,
+      "h": 15,
+      "animation": "twinkle",
+      "origin": [
+        1564.5,
+        45.5
+      ]
+    },
+    {
+      "file": "layers/05-hat-lap-lanh-41.svg",
+      "name": "hat-lap-lanh-41",
+      "x": 0,
+      "y": 45,
+      "w": 15,
+      "h": 13,
+      "animation": "twinkle",
+      "origin": [
+        7.5,
+        51.5
+      ]
+    },
+    {
+      "file": "layers/06-hat-lap-lanh-40.svg",
+      "name": "hat-lap-lanh-40",
+      "x": 1720,
+      "y": 41,
+      "w": 7,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        1723.5,
+        44.0
+      ]
+    },
+    {
+      "file": "layers/07-hat-lap-lanh-39.svg",
+      "name": "hat-lap-lanh-39",
+      "x": 1592,
+      "y": 40,
+      "w": 9,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        1596.5,
+        43.5
+      ]
+    },
+    {
+      "file": "layers/08-hat-lap-lanh-38.svg",
+      "name": "hat-lap-lanh-38",
+      "x": 1072,
+      "y": 41,
+      "w": 14,
+      "h": 14,
+      "animation": "twinkle",
+      "origin": [
+        1079.0,
+        48.0
+      ]
+    },
+    {
+      "file": "layers/09-hat-lap-lanh-37.svg",
+      "name": "hat-lap-lanh-37",
+      "x": 904,
+      "y": 40,
+      "w": 10,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        909.0,
+        43.5
+      ]
+    },
+    {
+      "file": "layers/10-hat-lap-lanh-36.svg",
+      "name": "hat-lap-lanh-36",
+      "x": 1739,
+      "y": 38,
+      "w": 9,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        1743.5,
+        41.5
+      ]
+    },
+    {
+      "file": "layers/11-hat-lap-lanh-35.svg",
+      "name": "hat-lap-lanh-35",
+      "x": 1458,
+      "y": 41,
+      "w": 15,
+      "h": 13,
+      "animation": "twinkle",
+      "origin": [
+        1465.5,
+        47.5
+      ]
+    },
+    {
+      "file": "layers/12-hat-lap-lanh-34.svg",
+      "name": "hat-lap-lanh-34",
+      "x": 1110,
+      "y": 33,
+      "w": 11,
+      "h": 13,
+      "animation": "twinkle",
+      "origin": [
+        1115.5,
+        39.5
+      ]
+    },
+    {
+      "file": "layers/13-hat-lap-lanh-33.svg",
+      "name": "hat-lap-lanh-33",
+      "x": 1021,
+      "y": 39,
+      "w": 7,
+      "h": 2,
+      "animation": "twinkle",
+      "origin": [
+        1024.5,
+        40.0
+      ]
+    },
+    {
+      "file": "layers/14-hat-lap-lanh-32.svg",
+      "name": "hat-lap-lanh-32",
+      "x": 768,
+      "y": 37,
+      "w": 9,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        772.5,
+        40.0
+      ]
+    },
+    {
+      "file": "layers/15-hat-lap-lanh-31.svg",
+      "name": "hat-lap-lanh-31",
+      "x": 1427,
+      "y": 37,
+      "w": 7,
+      "h": 4,
+      "animation": "twinkle",
+      "origin": [
+        1430.5,
+        39.0
+      ]
+    },
+    {
+      "file": "layers/16-hat-lap-lanh-30.svg",
+      "name": "hat-lap-lanh-30",
+      "x": 1609,
+      "y": 33,
+      "w": 6,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        1612.0,
+        35.5
+      ]
+    },
+    {
+      "file": "layers/17-hat-lap-lanh-29.svg",
+      "name": "hat-lap-lanh-29",
+      "x": 1022,
+      "y": 31,
+      "w": 7,
+      "h": 4,
+      "animation": "twinkle",
+      "origin": [
+        1025.5,
+        33.0
+      ]
+    },
+    {
+      "file": "layers/18-hat-lap-lanh-28.svg",
+      "name": "hat-lap-lanh-28",
+      "x": 2048,
+      "y": 30,
+      "w": 6,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        2051.0,
+        33.0
+      ]
+    },
+    {
+      "file": "layers/19-hat-lap-lanh-27.svg",
+      "name": "hat-lap-lanh-27",
+      "x": 1490,
+      "y": 25,
+      "w": 17,
+      "h": 19,
+      "animation": "twinkle",
+      "origin": [
+        1498.5,
+        34.5
+      ]
+    },
+    {
+      "file": "layers/20-hat-lap-lanh-26.svg",
+      "name": "hat-lap-lanh-26",
+      "x": 1607,
+      "y": 28,
+      "w": 7,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        1610.5,
+        31.5
+      ]
+    },
+    {
+      "file": "layers/21-hat-lap-lanh-25.svg",
+      "name": "hat-lap-lanh-25",
+      "x": 816,
+      "y": 27,
+      "w": 8,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        820.0,
+        30.0
+      ]
+    },
+    {
+      "file": "layers/22-hat-lap-lanh-24.svg",
+      "name": "hat-lap-lanh-24",
+      "x": 2308,
+      "y": 26,
+      "w": 6,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        2311.0,
+        29.0
+      ]
+    },
+    {
+      "file": "layers/23-hat-lap-lanh-23.svg",
+      "name": "hat-lap-lanh-23",
+      "x": 1714,
+      "y": 25,
+      "w": 7,
+      "h": 4,
+      "animation": "twinkle",
+      "origin": [
+        1717.5,
+        27.0
+      ]
+    },
+    {
+      "file": "layers/24-hat-lap-lanh-22.svg",
+      "name": "hat-lap-lanh-22",
+      "x": 2368,
+      "y": 24,
+      "w": 8,
+      "h": 8,
+      "animation": "twinkle",
+      "origin": [
+        2372.0,
+        28.0
+      ]
+    },
+    {
+      "file": "layers/25-hat-lap-lanh-21.svg",
+      "name": "hat-lap-lanh-21",
+      "x": 796,
+      "y": 20,
+      "w": 20,
+      "h": 14,
+      "animation": "twinkle",
+      "origin": [
+        806.0,
+        27.0
+      ]
+    },
+    {
+      "file": "layers/26-hat-lap-lanh-20.svg",
+      "name": "hat-lap-lanh-20",
+      "x": 2328,
+      "y": 23,
+      "w": 12,
+      "h": 13,
+      "animation": "twinkle",
+      "origin": [
+        2334.0,
+        29.5
+      ]
+    },
+    {
+      "file": "layers/27-hat-lap-lanh-19.svg",
+      "name": "hat-lap-lanh-19",
+      "x": 1770,
+      "y": 19,
+      "w": 10,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        1775.0,
+        22.5
+      ]
+    },
+    {
+      "file": "layers/28-hat-lap-lanh-18.svg",
+      "name": "hat-lap-lanh-18",
+      "x": 1205,
+      "y": 20,
+      "w": 10,
+      "h": 12,
+      "animation": "twinkle",
+      "origin": [
+        1210.0,
+        26.0
+      ]
+    },
+    {
+      "file": "layers/29-hat-lap-lanh-17.svg",
+      "name": "hat-lap-lanh-17",
+      "x": 684,
+      "y": 17,
+      "w": 14,
+      "h": 15,
+      "animation": "twinkle",
+      "origin": [
+        691.0,
+        24.5
+      ]
+    },
+    {
+      "file": "layers/30-hat-lap-lanh-16.svg",
+      "name": "hat-lap-lanh-16",
+      "x": 729,
+      "y": 16,
+      "w": 16,
+      "h": 13,
+      "animation": "twinkle",
+      "origin": [
+        737.0,
+        22.5
+      ]
+    },
+    {
+      "file": "layers/31-hat-lap-lanh-15.svg",
+      "name": "hat-lap-lanh-15",
+      "x": 1675,
+      "y": 19,
+      "w": 7,
+      "h": 7,
+      "animation": "twinkle",
+      "origin": [
+        1678.5,
+        22.5
+      ]
+    },
+    {
+      "file": "layers/32-hat-lap-lanh-14.svg",
+      "name": "hat-lap-lanh-14",
+      "x": 1667,
+      "y": 18,
+      "w": 6,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        1670.0,
+        21.0
+      ]
+    },
+    {
+      "file": "layers/33-hat-lap-lanh-13.svg",
+      "name": "hat-lap-lanh-13",
+      "x": 1628,
+      "y": 18,
+      "w": 10,
+      "h": 10,
+      "animation": "twinkle",
+      "origin": [
+        1633.0,
+        23.0
+      ]
+    },
+    {
+      "file": "layers/34-hat-lap-lanh-12.svg",
+      "name": "hat-lap-lanh-12",
+      "x": 444,
+      "y": 18,
+      "w": 6,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        447.0,
+        20.5
+      ]
+    },
+    {
+      "file": "layers/35-hat-lap-lanh-11.svg",
+      "name": "hat-lap-lanh-11",
+      "x": 958,
+      "y": 15,
+      "w": 7,
+      "h": 8,
+      "animation": "twinkle",
+      "origin": [
+        961.5,
+        19.0
+      ]
+    },
+    {
+      "file": "layers/36-hat-lap-lanh-10.svg",
+      "name": "hat-lap-lanh-10",
+      "x": 2041,
+      "y": 14,
+      "w": 6,
+      "h": 6,
+      "animation": "twinkle",
+      "origin": [
+        2044.0,
+        17.0
+      ]
+    },
+    {
+      "file": "layers/37-hat-lap-lanh-09.svg",
+      "name": "hat-lap-lanh-09",
+      "x": 1463,
+      "y": 14,
+      "w": 6,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        1466.0,
+        16.5
+      ]
+    },
+    {
+      "file": "layers/38-hat-lap-lanh-08.svg",
+      "name": "hat-lap-lanh-08",
+      "x": 1334,
+      "y": 14,
+      "w": 8,
+      "h": 8,
+      "animation": "twinkle",
+      "origin": [
+        1338.0,
+        18.0
+      ]
+    },
+    {
+      "file": "layers/39-hat-lap-lanh-07.svg",
+      "name": "hat-lap-lanh-07",
+      "x": 1327,
+      "y": 12,
+      "w": 9,
+      "h": 11,
+      "animation": "twinkle",
+      "origin": [
+        1331.5,
+        17.5
+      ]
+    },
+    {
+      "file": "layers/40-hat-lap-lanh-06.svg",
+      "name": "hat-lap-lanh-06",
+      "x": 1278,
+      "y": 13,
+      "w": 6,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        1281.0,
+        15.5
+      ]
+    },
+    {
+      "file": "layers/41-hat-lap-lanh-05.svg",
+      "name": "hat-lap-lanh-05",
+      "x": 1261,
+      "y": 11,
+      "w": 11,
+      "h": 9,
+      "animation": "twinkle",
+      "origin": [
+        1266.5,
+        15.5
+      ]
+    },
+    {
+      "file": "layers/42-hat-lap-lanh-04.svg",
+      "name": "hat-lap-lanh-04",
+      "x": 1200,
+      "y": 12,
+      "w": 10,
+      "h": 10,
+      "animation": "twinkle",
+      "origin": [
+        1205.0,
+        17.0
+      ]
+    },
+    {
+      "file": "layers/43-hat-lap-lanh-03.svg",
+      "name": "hat-lap-lanh-03",
+      "x": 1076,
+      "y": 14,
+      "w": 7,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        1079.5,
+        16.5
+      ]
+    },
+    {
+      "file": "layers/44-hat-lap-lanh-02.svg",
+      "name": "hat-lap-lanh-02",
+      "x": 934,
+      "y": 13,
+      "w": 7,
+      "h": 4,
+      "animation": "twinkle",
+      "origin": [
+        937.5,
+        15.0
+      ]
+    },
+    {
+      "file": "layers/45-hat-lap-lanh-01.svg",
+      "name": "hat-lap-lanh-01",
+      "x": 262,
+      "y": 13,
+      "w": 13,
+      "h": 5,
+      "animation": "twinkle",
+      "origin": [
+        268.5,
+        15.5
+      ]
+    },
+    {
+      "file": "layers/46-vien-neon-duoi.svg",
+      "name": "vien-neon-duoi",
+      "x": 0,
+      "y": 128,
+      "w": 2560,
+      "h": 11,
+      "animation": "pulse",
+      "origin": [
+        1280.0,
+        133.5
+      ]
+    },
+    {
+      "file": "layers/47-bang-tuyet-phai.svg",
+      "name": "bang-tuyet-phai",
+      "x": 1920,
+      "y": 0,
+      "w": 640,
+      "h": 112,
+      "animation": "none",
+      "origin": [
+        2240.0,
+        56.0
+      ]
+    },
+    {
+      "file": "layers/48-bang-tuyet-trai.svg",
+      "name": "bang-tuyet-trai",
+      "x": 0,
+      "y": 0,
+      "w": 579,
+      "h": 107,
+      "animation": "none",
+      "origin": [
+        289.5,
+        53.5
+      ]
+    },
+    {
+      "file": "layers/49-day-den.svg",
+      "name": "day-den",
+      "x": 600,
+      "y": 0,
+      "w": 1336,
+      "h": 52,
+      "animation": "none",
+      "origin": [
+        1268.0,
+        26.0
+      ]
+    },
+    {
+      "file": "layers/50-bong-tuyet-anh-sao-14.svg",
+      "name": "bong-tuyet-anh-sao-14",
+      "x": 1537,
+      "y": 32,
+      "w": 17,
+      "h": 17,
+      "animation": "twinkle",
+      "origin": [
+        1545.5,
+        40.5
+      ]
+    },
+    {
+      "file": "layers/51-bong-tuyet-anh-sao-13.svg",
+      "name": "bong-tuyet-anh-sao-13",
+      "x": 844,
+      "y": 41,
+      "w": 20,
+      "h": 20,
+      "animation": "twinkle",
+      "origin": [
+        854.0,
+        51.0
+      ]
+    },
+    {
+      "file": "layers/52-bong-tuyet-anh-sao-12.svg",
+      "name": "bong-tuyet-anh-sao-12",
+      "x": 2013,
+      "y": 111,
+      "w": 20,
+      "h": 12,
+      "animation": "twinkle",
+      "origin": [
+        2023.0,
+        117.0
+      ]
+    },
+    {
+      "file": "layers/53-bong-tuyet-anh-sao-11.svg",
+      "name": "bong-tuyet-anh-sao-11",
+      "x": 2345,
+      "y": 113,
+      "w": 25,
+      "h": 22,
+      "animation": "twinkle",
+      "origin": [
+        2357.5,
+        124.0
+      ]
+    },
+    {
+      "file": "layers/54-bong-tuyet-anh-sao-10.svg",
+      "name": "bong-tuyet-anh-sao-10",
+      "x": 2196,
+      "y": 113,
+      "w": 28,
+      "h": 24,
+      "animation": "twinkle",
+      "origin": [
+        2210.0,
+        125.0
+      ]
+    },
+    {
+      "file": "layers/55-bong-tuyet-anh-sao-09.svg",
+      "name": "bong-tuyet-anh-sao-09",
+      "x": 595,
+      "y": 94,
+      "w": 43,
+      "h": 43,
+      "animation": "twinkle",
+      "origin": [
+        616.5,
+        115.5
+      ]
+    },
+    {
+      "file": "layers/56-bong-tuyet-anh-sao-08.svg",
+      "name": "bong-tuyet-anh-sao-08",
+      "x": 148,
+      "y": 83,
+      "w": 44,
+      "h": 44,
+      "animation": "twinkle",
+      "origin": [
+        170.0,
+        105.0
+      ]
+    },
+    {
+      "file": "layers/57-bong-tuyet-anh-sao-07.svg",
+      "name": "bong-tuyet-anh-sao-07",
+      "x": 1777,
+      "y": 84,
+      "w": 47,
+      "h": 47,
+      "animation": "twinkle",
+      "origin": [
+        1800.5,
+        107.5
+      ]
+    },
+    {
+      "file": "layers/58-bong-tuyet-anh-sao-06.svg",
+      "name": "bong-tuyet-anh-sao-06",
+      "x": 1504,
+      "y": 99,
+      "w": 33,
+      "h": 33,
+      "animation": "twinkle",
+      "origin": [
+        1520.5,
+        115.5
+      ]
+    },
+    {
+      "file": "layers/59-bong-tuyet-anh-sao-05.svg",
+      "name": "bong-tuyet-anh-sao-05",
+      "x": 812,
+      "y": 94,
+      "w": 36,
+      "h": 35,
+      "animation": "twinkle",
+      "origin": [
+        830.0,
+        111.5
+      ]
+    },
+    {
+      "file": "layers/60-bong-tuyet-anh-sao-04.svg",
+      "name": "bong-tuyet-anh-sao-04",
+      "x": 632,
+      "y": 52,
+      "w": 62,
+      "h": 63,
+      "animation": "twinkle",
+      "origin": [
+        663.0,
+        83.5
+      ]
+    },
+    {
+      "file": "layers/61-bong-tuyet-anh-sao-03.svg",
+      "name": "bong-tuyet-anh-sao-03",
+      "x": 180,
+      "y": 23,
+      "w": 22,
+      "h": 22,
+      "animation": "twinkle",
+      "origin": [
+        191.0,
+        34.0
+      ]
+    },
+    {
+      "file": "layers/62-bong-tuyet-anh-sao-02.svg",
+      "name": "bong-tuyet-anh-sao-02",
+      "x": 1564,
+      "y": 13,
+      "w": 36,
+      "h": 36,
+      "animation": "twinkle",
+      "origin": [
+        1582.0,
+        31.0
+      ]
+    },
+    {
+      "file": "layers/63-bong-tuyet-anh-sao-01.svg",
+      "name": "bong-tuyet-anh-sao-01",
+      "x": 919,
+      "y": 17,
+      "w": 38,
+      "h": 39,
+      "animation": "twinkle",
+      "origin": [
+        938.0,
+        36.5
+      ]
+    },
+    {
+      "file": "layers/64-bong-den-15.svg",
+      "name": "bong-den-15",
+      "x": 1883,
+      "y": 0,
+      "w": 33,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        1899.5,
+        15.0
+      ]
+    },
+    {
+      "file": "layers/65-bong-den-14.svg",
+      "name": "bong-den-14",
+      "x": 1837,
+      "y": 20,
+      "w": 23,
+      "h": 19,
+      "animation": "blink",
+      "origin": [
+        1848.5,
+        29.5
+      ]
+    },
+    {
+      "file": "layers/66-bong-den-13.svg",
+      "name": "bong-den-13",
+      "x": 1785,
+      "y": 24,
+      "w": 31,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        1800.5,
+        39.0
+      ]
+    },
+    {
+      "file": "layers/67-bong-den-12.svg",
+      "name": "bong-den-12",
+      "x": 1687,
+      "y": 31,
+      "w": 27,
+      "h": 27,
+      "animation": "blink",
+      "origin": [
+        1700.5,
+        44.5
+      ]
+    },
+    {
+      "file": "layers/68-bong-den-11.svg",
+      "name": "bong-den-11",
+      "x": 1637,
+      "y": 39,
+      "w": 33,
+      "h": 33,
+      "animation": "blink",
+      "origin": [
+        1653.5,
+        55.5
+      ]
+    },
+    {
+      "file": "layers/69-bong-den-10.svg",
+      "name": "bong-den-10",
+      "x": 1496,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "animation": "blink",
+      "origin": [
+        1510.0,
+        51.0
+      ]
+    },
+    {
+      "file": "layers/70-bong-den-09.svg",
+      "name": "bong-den-09",
+      "x": 1401,
+      "y": 38,
+      "w": 33,
+      "h": 33,
+      "animation": "blink",
+      "origin": [
+        1417.5,
+        54.5
+      ]
+    },
+    {
+      "file": "layers/71-bong-den-08.svg",
+      "name": "bong-den-08",
+      "x": 1112,
+      "y": 39,
+      "w": 30,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        1127.0,
+        54.0
+      ]
+    },
+    {
+      "file": "layers/72-bong-den-07.svg",
+      "name": "bong-den-07",
+      "x": 1016,
+      "y": 40,
+      "w": 22,
+      "h": 22,
+      "animation": "blink",
+      "origin": [
+        1027.0,
+        51.0
+      ]
+    },
+    {
+      "file": "layers/73-bong-den-06.svg",
+      "name": "bong-den-06",
+      "x": 955,
+      "y": 45,
+      "w": 33,
+      "h": 34,
+      "animation": "blink",
+      "origin": [
+        971.5,
+        62.0
+      ]
+    },
+    {
+      "file": "layers/74-bong-den-05.svg",
+      "name": "bong-den-05",
+      "x": 801,
+      "y": 31,
+      "w": 31,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        816.5,
+        46.0
+      ]
+    },
+    {
+      "file": "layers/75-bong-den-04.svg",
+      "name": "bong-den-04",
+      "x": 708,
+      "y": 23,
+      "w": 30,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        723.0,
+        38.0
+      ]
+    },
+    {
+      "file": "layers/76-bong-den-03.svg",
+      "name": "bong-den-03",
+      "x": 660,
+      "y": 20,
+      "w": 30,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        675.0,
+        35.0
+      ]
+    },
+    {
+      "file": "layers/77-bong-den-02.svg",
+      "name": "bong-den-02",
+      "x": 611,
+      "y": 8,
+      "w": 30,
+      "h": 30,
+      "animation": "blink",
+      "origin": [
+        626.0,
+        23.0
+      ]
+    },
+    {
+      "file": "layers/78-bong-den-01.svg",
+      "name": "bong-den-01",
+      "x": 577,
+      "y": 0,
+      "w": 25,
+      "h": 17,
+      "animation": "blink",
+      "origin": [
+        589.5,
+        8.5
+      ]
+    },
+    {
+      "file": "layers/79-vong-la-thong-trung-tam.svg",
+      "name": "vong-la-thong-trung-tam",
+      "x": 1099,
+      "y": 0,
+      "w": 342,
+      "h": 139,
+      "animation": "none",
+      "origin": [
+        1270.0,
+        69.5
+      ]
+    },
+    {
+      "file": "layers/80-chuong-vang-phai.svg",
+      "name": "chuong-vang-phai",
+      "x": 1270,
+      "y": 51,
+      "w": 72,
+      "h": 80,
+      "animation": "sway",
+      "origin": [
+        1289.33,
+        50.79
+      ]
+    },
+    {
+      "file": "layers/81-chuong-vang-trai.svg",
+      "name": "chuong-vang-trai",
+      "x": 1201,
+      "y": 53,
+      "w": 76,
+      "h": 76,
+      "animation": "sway",
+      "origin": [
+        1258.67,
+        50.79
+      ]
+    },
+    {
+      "file": "layers/82-no-do-trung-tam.svg",
+      "name": "no-do-trung-tam",
+      "x": 1213,
+      "y": 4,
+      "w": 117,
+      "h": 69,
+      "animation": "sway",
+      "origin": [
+        1274.67,
+        29.4
+      ]
+    },
+    {
+      "file": "layers/83-sao-treo-02.svg",
+      "name": "sao-treo-02",
+      "x": 1557,
+      "y": 55,
+      "w": 76,
+      "h": 78,
+      "animation": "sway",
+      "origin": [
+        1596.0,
+        54.8
+      ]
+    },
+    {
+      "file": "layers/84-sao-treo-01.svg",
+      "name": "sao-treo-01",
+      "x": 869,
+      "y": 53,
+      "w": 76,
+      "h": 79,
+      "animation": "sway",
+      "origin": [
+        908.0,
+        53.46
+      ]
+    },
+    {
+      "file": "layers/85-qua-chau-04.svg",
+      "name": "qua-chau-04",
+      "x": 1717,
+      "y": 45,
+      "w": 55,
+      "h": 63,
+      "animation": "sway",
+      "origin": [
+        1744.0,
+        46.78
+      ]
+    },
+    {
+      "file": "layers/86-qua-chau-03.svg",
+      "name": "qua-chau-03",
+      "x": 1439,
+      "y": 53,
+      "w": 54,
+      "h": 63,
+      "animation": "sway",
+      "origin": [
+        1465.33,
+        54.8
+      ]
+    },
+    {
+      "file": "layers/87-qua-chau-02.svg",
+      "name": "qua-chau-02",
+      "x": 1052,
+      "y": 53,
+      "w": 54,
+      "h": 63,
+      "animation": "sway",
+      "origin": [
+        1078.67,
+        54.8
+      ]
+    },
+    {
+      "file": "layers/88-qua-chau-01.svg",
+      "name": "qua-chau-01",
+      "x": 745,
+      "y": 43,
+      "w": 55,
+      "h": 62,
+      "animation": "sway",
+      "origin": [
+        772.0,
+        44.11
+      ]
+    },
+    {
+      "file": "layers/89-no-do-04.svg",
+      "name": "no-do-04",
+      "x": 1717,
+      "y": 3,
+      "w": 56,
+      "h": 43,
+      "animation": "sway",
+      "origin": [
+        1744.0,
+        10.69
+      ]
+    },
+    {
+      "file": "layers/90-no-do-03.svg",
+      "name": "no-do-03",
+      "x": 1439,
+      "y": 11,
+      "w": 55,
+      "h": 43,
+      "animation": "sway",
+      "origin": [
+        1465.33,
+        18.71
+      ]
+    },
+    {
+      "file": "layers/91-no-do-02.svg",
+      "name": "no-do-02",
+      "x": 1052,
+      "y": 11,
+      "w": 56,
+      "h": 43,
+      "animation": "sway",
+      "origin": [
+        1078.67,
+        18.71
+      ]
+    },
+    {
+      "file": "layers/92-no-do-01.svg",
+      "name": "no-do-01",
+      "x": 745,
+      "y": 4,
+      "w": 56,
+      "h": 44,
+      "animation": "sway",
+      "origin": [
+        772.0,
+        12.03
+      ]
+    },
+    {
+      "file": "layers/93-nut-dang-xuat.svg",
+      "name": "nut-dang-xuat",
+      "x": 2200,
+      "y": 39,
+      "w": 186,
+      "h": 74,
+      "animation": "none",
+      "origin": [
+        2293.0,
+        76.0
+      ]
+    },
+    {
+      "file": "layers/94-nut-admin.svg",
+      "name": "nut-admin",
+      "x": 2045,
+      "y": 39,
+      "w": 153,
+      "h": 74,
+      "animation": "none",
+      "origin": [
+        2121.5,
+        76.0
+      ]
+    },
+    {
+      "file": "layers/95-nut-hieu-ung.svg",
+      "name": "nut-hieu-ung",
+      "x": 1840,
+      "y": 39,
+      "w": 204,
+      "h": 72,
+      "animation": "none",
+      "origin": [
+        1942.0,
+        75.0
+      ]
+    },
+    {
+      "file": "layers/96-sao-logo-02.svg",
+      "name": "sao-logo-02",
+      "x": 541,
+      "y": 90,
+      "w": 25,
+      "h": 25,
+      "animation": "pulse",
+      "origin": [
+        553.5,
+        102.5
+      ]
+    },
+    {
+      "file": "layers/97-sao-logo-01.svg",
+      "name": "sao-logo-01",
+      "x": 372,
+      "y": 90,
+      "w": 25,
+      "h": 25,
+      "animation": "pulse",
+      "origin": [
+        384.5,
+        102.5
+      ]
+    },
+    {
+      "file": "layers/98-chu-create-cv.svg",
+      "name": "chu-create-cv",
+      "x": 404,
+      "y": 91,
+      "w": 134,
+      "h": 24,
+      "animation": "none",
+      "origin": [
+        471.0,
+        103.0
+      ]
+    },
+    {
+      "file": "layers/99-chu-finnie-hr.svg",
+      "name": "chu-finnie-hr",
+      "x": 371,
+      "y": 47,
+      "w": 199,
+      "h": 40,
+      "animation": "none",
+      "origin": [
+        470.5,
+        67.0
+      ]
+    },
+    {
+      "file": "layers/100-vuong-mien.svg",
+      "name": "vuong-mien",
+      "x": 441,
+      "y": 8,
+      "w": 60,
+      "h": 38,
+      "animation": "pulse",
+      "origin": [
+        471.0,
+        27.0
+      ]
+    },
+    {
+      "file": "layers/101-tia-vang-logo.svg",
+      "name": "tia-vang-logo",
+      "x": 319,
+      "y": 31,
+      "w": 31,
+      "h": 31,
+      "animation": "pulse",
+      "origin": [
+        334.5,
+        46.5
+      ]
+    },
+    {
+      "file": "layers/102-ca-heo-logo.svg",
+      "name": "ca-heo-logo",
+      "x": 207,
+      "y": 16,
+      "w": 151,
+      "h": 111,
+      "animation": "float",
+      "origin": [
+        282.5,
+        71.5
+      ]
+    }
+  ]
+}

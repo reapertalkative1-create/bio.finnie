@@ -1,0 +1,29 @@
+{
+  "name": "finnie-hr-v6-hybrid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/*.test.mjs",
+    "secrets": "node scripts/setup-secrets.mjs",
+    "drive": "node scripts/google-drive.mjs",
+    "gmail:setup": "node scripts/setup-gmail.mjs",
+    "local:setup": "node scripts/setup-local.mjs",
+    "local:db": "wrangler d1 migrations apply finnie-hr-local --local --config local/wrangler.toml --persist-to .wrangler/local-state",
+    "local": "node --disable-warning=ExperimentalWarning scripts/fast-local.mjs",
+    "local:wrangler": "wrangler dev --local --config local/wrangler.toml --persist-to .wrangler/local-state --ip 127.0.0.1 --port 8787",
+    "bridge": "node scripts/bridge-server.mjs",
+    "bridge:setup": "node scripts/setup-bridge.mjs",
+    "render:setup": "node scripts/setup-render.mjs",
+    "bridge:local": "node --env-file=bridge.local.env scripts/bridge-server.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "bridge:install": "npm install --prefix telegram-local --omit=dev --ignore-scripts --no-audit --no-fund"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

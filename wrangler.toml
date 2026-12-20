@@ -1,0 +1,27 @@
+name = "bio-finnie"
+main = "src/unified-worker.mjs"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["fetch_redirect_error"]
+workers_dev = true
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = true
+[vars]
+RECENT_LIMIT = "100"
+MAX_R2_BYTES = "1000000000"
+RENDER_KEEPALIVE = "1"
+BRIDGE_REMOTE_STATE = "1"
+GMAIL_API_ENABLED = "1"
+FINNIE_MAIL_PROVIDER = "apps-script"
+[[d1_databases]]
+binding = "DB"
+database_name = "finnie-hr-v6"
+database_id = "7e76f994-1a95-4820-809e-622333445918"
+migrations_dir = "migrations"
+[[r2_buckets]]
+binding = "CV_BUCKET"
+bucket_name = "finnie-hr-v6-private"
+[triggers]
+crons = ["*/5 * * * *", "* * * * *"]

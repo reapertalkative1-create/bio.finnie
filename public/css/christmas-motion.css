@@ -1,0 +1,107 @@
+/* Christmas underwater preview: decoration only, never drawn into the exported CV. */
+#christmasMotionToggle{border:1px solid #a5d5f0;background:#eaf7ff;color:#125c8e;border-radius:7px;padding:5px 9px;font-size:.72rem;font-weight:800;white-space:nowrap;cursor:pointer}
+#christmasMotionToggle[aria-pressed=false]{background:#fff;color:#526b80;border-color:#cbd5e1}
+#christmasMotionToggle[hidden],.christmas-motion[hidden]{display:none!important}
+.cv-editor .preview-scroll.christmas-water{background:#e1f3ff;background-image:radial-gradient(ellipse at 50% 0%,#c7edff 0%,transparent 70%),linear-gradient(155deg,#edf8ff,#c7e5f9)}
+.christmas-motion{position:absolute;z-index:2;overflow:hidden;pointer-events:none;user-select:none;border-radius:16px;isolation:isolate;contain:paint}
+.christmas-motion i{position:absolute;display:block;pointer-events:none}
+.cm-bubble{width:var(--size);height:var(--size);left:var(--x);top:var(--y);border:1px solid #dbfaffb8;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fff9 0%,#c7efff44 15%,transparent 45%,#93ddff66 88%);box-shadow:inset 0 -1px 2px #c5f5ff7a,0 0 5px #72d5ff55;animation:cm-rise var(--duration) linear var(--delay) infinite}
+.cm-snow{left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#f3fbff;box-shadow:0 0 5px #dcf7ff;animation:cm-drift var(--duration) linear var(--delay) infinite}
+.cm-glint{left:var(--x);top:var(--y);width:var(--size);height:var(--size);color:var(--glow);background:currentColor;clip-path:polygon(50% 0%,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 39%);animation:cm-glint var(--duration) ease-in-out var(--delay) infinite}
+.cm-rays{inset:0 0 auto;height:100px;max-height:16%;background:repeating-conic-gradient(from 156deg at 48% -40%,transparent 0deg 8deg,#e6fbff26 12deg 16deg,transparent 22deg 30deg);mask-image:linear-gradient(#000,transparent);animation:cm-rays 14s ease-in-out infinite alternate;mix-blend-mode:screen}
+.cm-halo{inset:0;border-radius:inherit;box-shadow:inset 0 0 12px #83d9ff9c,inset 0 0 3px #e7faff;animation:cm-halo 6s ease-in-out infinite}
+@keyframes cm-rise{0%{transform:translate3d(0,25px,0) scale(.7);opacity:0}16%{opacity:.82}70%{opacity:.64}100%{transform:translate3d(var(--sway),-115px,0) scale(1.14);opacity:0}}
+@keyframes cm-drift{0%{transform:translate3d(0,-22px,0);opacity:0}22%{opacity:.75}76%{opacity:.58}100%{transform:translate3d(var(--sway),72px,0);opacity:0}}
+@keyframes cm-glint{0%,100%{transform:scale(.35) rotate(0);opacity:.12}50%{transform:scale(1.12) rotate(30deg);opacity:.92}}
+@keyframes cm-rays{from{transform:translateX(-3%) scaleX(1.06);opacity:.35}to{transform:translateX(3%) scaleX(1.14);opacity:.72}}
+@keyframes cm-halo{0%,100%{opacity:.25}50%{opacity:.78}}
+.christmas-motion[data-paused] i{animation-play-state:paused}
+@media(max-width:640px){.christmas-motion{border-radius:10px}.cm-rays{height:65px}#christmasMotionToggle{font-size:11px;padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.christmas-motion{display:none!important}}
+@media print{.christmas-motion,#christmasMotionToggle{display:none!important}}
+
+/* Full-page holiday theme. Scoped to the active Christmas template. */
+@media screen{
+body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gold:#f9d48b;--studio-ink:#123b5a;--studio-line:#a8d3e6;--studio-surface:#f7fcff;background:linear-gradient(165deg,#1c9fc9 0%,#0a577e 44%,#062d50 100%);color:var(--noel-ink);isolation:isolate}
+.christmas-ocean{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:strict;background:radial-gradient(ellipse at 48% -10%,#d7faffb5 0%,#70dfff55 20%,transparent 54%),radial-gradient(ellipse at 8% 65%,#069dbf65,transparent 48%),linear-gradient(180deg,#1b9ec8,#0b6089 48%,#072f54 100%)}
+.christmas-ocean[hidden]{display:none!important}
+.christmas-ocean i{position:absolute;display:block;pointer-events:none}
+.co-rays{inset:-18% -15% 22%;background:repeating-conic-gradient(from 137deg at 50% 0%,transparent 0deg 8deg,#bdfbff22 10deg 13deg,transparent 17deg 23deg);mask-image:linear-gradient(#000 4%,transparent 94%);transform-origin:50% 0;animation:co-rays 22s ease-in-out infinite alternate}
+.co-caustics{inset:0 0 48%;opacity:.28;background:radial-gradient(ellipse at 20% 20%,transparent 34%,#e6ffff3d 38%,transparent 44%) 0 0/180px 110px,radial-gradient(ellipse at 70% 80%,transparent 38%,#b2fbff38 42%,transparent 48%) 70px 20px/210px 130px;mask-image:linear-gradient(#000,transparent);animation:co-caustic 19s ease-in-out infinite alternate}
+.co-floor{inset:auto 0 0;height:24%;opacity:.8;background:radial-gradient(ellipse at 5% 115%,#092b4a 0 24%,transparent 25%),radial-gradient(ellipse at 98% 120%,#092b4a 0 28%,transparent 29%),radial-gradient(ellipse at 50% 130%,#0b4561 0 40%,transparent 41%);border-bottom:6px solid #082c4b}
+.co-floor::before,.co-floor::after{content:"";position:absolute;bottom:0;width:95px;height:100%;background:#1c8492;clip-path:polygon(0 100%,9% 64%,3% 32%,24% 54%,32% 100%,36% 42%,27% 0,47% 24%,53% 77%,64% 100%,60% 65%,78% 40%,91% 16%,84% 61%,72% 100%,91% 80%,100% 65%,98% 100%);transform-origin:bottom;animation:co-kelp 7s ease-in-out infinite alternate}
+.co-floor::before{left:0}.co-floor::after{right:0;background:#216a83;animation-delay:-3s}
+.co-bubble{left:var(--x);top:var(--y);width:var(--size);height:var(--size);border:1px solid #dcfaff9c;border-radius:50%;background:radial-gradient(circle at 27% 25%,#fff9 0%,#bdf3ff44 19%,transparent 47%,#85e2ff77 92%);box-shadow:0 0 8px #b4efff40;animation:co-rise var(--duration) linear var(--delay) infinite}
+.co-snow{left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:#edfaff;border-radius:50%;box-shadow:0 0 6px #ddfaff;animation:co-fall var(--duration) linear var(--delay) infinite}
+.co-fish{left:-15%;top:var(--y);width:var(--size);height:calc(var(--size)*.5);background:#9ae5f28c;clip-path:polygon(0 12%,22% 36%,37% 10%,67% 3%,88% 22%,100% 50%,88% 78%,67% 97%,37% 90%,22% 64%,0 88%);animation:co-swim var(--duration) linear var(--delay) infinite}
+.co-star{left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:#ffe7a5;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);animation:cm-glint var(--duration) ease-in-out var(--delay) infinite}
+@keyframes co-rays{from{transform:rotate(-5deg);opacity:.52}to{transform:rotate(6deg);opacity:.9}}
+@keyframes co-caustic{from{transform:translate3d(-2%,0,0) scale(1.04)}to{transform:translate3d(2%,3%,0) scale(1.12)}}
+@keyframes co-rise{0%{transform:translate3d(0,26vh,0) scale(.75);opacity:0}14%{opacity:.76}80%{opacity:.65}100%{transform:translate3d(var(--sway),-40vh,0) scale(1.2);opacity:0}}
+@keyframes co-fall{0%{transform:translate3d(0,-15vh,0);opacity:0}20%{opacity:.72}80%{opacity:.5}100%{transform:translate3d(var(--sway),32vh,0);opacity:0}}
+@keyframes co-swim{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.5}86%{opacity:.5}100%{transform:translate3d(130vw,18px,0);opacity:0}}
+@keyframes co-kelp{from{transform:skewX(-5deg)}to{transform:skewX(8deg)}}
+.christmas-ocean[data-paused] i,.christmas-ocean[data-paused] i::before,.christmas-ocean[data-paused] i::after{animation-play-state:paused}
+/* Christmas header: colors only; keep the original FINNIE layout. */
+.cv-editor.christmas-editor .pu-header{
+  background:linear-gradient(110deg,#123b32 0%,#205144 48%,#6b2639 100%);
+  box-shadow:inset 0 -1px #d9b66f,0 5px 22px #092f4b28;
+}
+.cv-editor.christmas-editor .pu-header .v5-nav{
+  background:#ffffff0d;
+  border-color:#e7d3a94d;
+  color:#fff6e6;
+}
+.cv-editor.christmas-editor .pu-header .v5-nav:hover{
+  background:#ffffff20;
+  border-color:#e7d3a9;
+}
+.cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:first-child{color:#ffe8ac;text-shadow:0 1px 2px #653f16}
+.cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:last-child{color:#e0ecdf}
+.cv-editor.christmas-editor .editor-heading,.cv-editor.christmas-editor .draft-menu,.cv-editor.christmas-editor .editor-step .cv-card,.cv-editor.christmas-editor .submit-bar,.cv-editor.christmas-editor .preview-bar{background:#f7fcff;border-color:#b5dfec;box-shadow:0 5px 18px #062e4c29}
+.cv-editor.christmas-editor .editor-heading{border-top:2px solid #e4bd72}
+.cv-editor.christmas-editor .editor-heading h1{color:#982b3e}
+.cv-editor.christmas-editor .studio-kicker{color:#115b7a}
+.cv-editor.christmas-editor .editor-heading p,.cv-editor.christmas-editor .draft-note,.cv-editor.christmas-editor .export-hint,.cv-editor.christmas-editor .studio-upload-note{color:#44647b}
+.cv-editor.christmas-editor .studio-progress{background:#d7ebf3}
+.cv-editor.christmas-editor .studio-progress>i{background:linear-gradient(90deg,#a8263d,#df6b52,#e9b657)}
+.cv-editor.christmas-editor .step-tabs{background:#e8f5fa;border-color:#b5dfec}
+.cv-editor.christmas-editor .step-tabs button{color:#24536a}
+.cv-editor.christmas-editor .step-tabs button span{background:#d4e9f1;color:#174e6b}
+.cv-editor.christmas-editor .step-tabs button[aria-selected=true]{color:#fff1d2;background:#a62b3d;border-color:#b97851}
+.cv-editor.christmas-editor .step-tabs.studio-ready button[aria-selected=true]{background:transparent;border-color:transparent}
+.cv-editor.christmas-editor .step-tabs button[aria-selected=true] span{background:#ffe3a1;color:#772337}
+.cv-editor.christmas-editor .studio-indicator{background:linear-gradient(135deg,#b93446,#8b2033);border-color:#d2a05f;box-shadow:0 3px 8px #6e17252a}
+.cv-editor.christmas-editor .editor-step .cv-card-title{background:linear-gradient(110deg,#105474,#0b3c60);color:#ffe3a1;border-color:#d8b774;letter-spacing:.035em}
+.cv-editor.christmas-editor .cv-card-dot{background:#ffe09b;box-shadow:0 0 0 3px #ffe09b25,0 0 8px #ffe09b80}
+.cv-editor.christmas-editor .cv-card-title .edu-required{color:#ffb9ad}
+.cv-editor.christmas-editor .editor-step .label{color:#163f5b}
+.cv-editor.christmas-editor .edu-required{color:#a62137}
+.cv-editor.christmas-editor #cvForm .cv-input,.cv-editor.christmas-editor #cvForm .select-trigger,.cv-editor.christmas-editor #cvForm .multiselect-trigger,.cv-editor.christmas-editor #cvForm .position-trigger{background:#f4fbff;border-color:#b4d2e0;color:#123b5a}
+.cv-editor.christmas-editor #cvForm .cv-input.has-content:not(:disabled):not([readonly]),.cv-editor.christmas-editor #cvForm .position-trigger.has-content,.cv-editor.christmas-editor #cvForm .select-host.has-value:not(.disabled)>.select-trigger{background:#e5f4fa;border-color:#80b8ce}
+.cv-editor.christmas-editor #cvForm .cv-input:focus,.cv-editor.christmas-editor #cvForm .position-trigger:focus-within{background:#fff;border-color:#bf9552;box-shadow:0 0 0 3px #d5a84e33}
+.cv-editor.christmas-editor #cvForm input::placeholder,.cv-editor.christmas-editor #cvForm textarea::placeholder,.cv-editor.christmas-editor #cvForm .placeholder{color:#68849a}
+.cv-editor.christmas-editor .position-trigger input{color:#123b5a}
+.cv-editor.christmas-editor .radio,.cv-editor.christmas-editor .datepicker-btn,.cv-editor.christmas-editor .inputgroup .addon{background:#eaf5fa;border-color:#b8d4e1;color:#19516d}
+.cv-editor.christmas-editor .radio:has(input:checked){background:#fce9e8;border-color:#be6d73;color:#8a2737}
+.cv-editor.christmas-editor #avatarEmpty{background:radial-gradient(ellipse at 50% 0%,#fff9e6,transparent 70%),linear-gradient(145deg,#edfaff,#d8eff7);border-color:#a9c8d7}
+.cv-editor.christmas-editor #avatarEmpty.studio-drag{background:#e2f5fb;border-color:#b98d48}
+.cv-editor.christmas-editor .studio-upload-icon{background:#d7eef6;color:#115f7e}
+.cv-editor.christmas-editor #addAvatarBtn,.cv-editor.christmas-editor .new-cv,.cv-editor.christmas-editor .step-controls .step-next{background:#fff5dc;border-color:#dbb879;color:#87313b}
+.cv-editor.christmas-editor .avatar-paste-btn,.cv-editor.christmas-editor .exp-heading{color:#963044}
+.cv-editor.christmas-editor .exp-item{background:#f2faff;border-color:#bfdde8}
+.cv-editor.christmas-editor .preview-bar-title{color:#9e2639}
+.cv-editor.christmas-editor .preview-scroll.christmas-water{background:radial-gradient(ellipse at 50% 0%,#b9ebfa55,transparent 65%),#0e597c;border-color:#9bd3e8}
+.cv-editor.christmas-editor .image-export-options select{background:#eaf6fb;border-color:#b5d3df;color:#123b5a}
+.cv-editor.christmas-editor .btn-export{background:linear-gradient(130deg,#b73245,#8f1e34);border:1px solid #c48653;color:#fff3d5;box-shadow:0 4px 12px #8b22333d}
+.cv-editor.christmas-editor .btn-export:hover:not(:disabled){background:linear-gradient(130deg,#c43b4d,#a3263b)}
+.cv-editor.christmas-editor .mobile-view-switch{background:#e8f5fa;border-color:#a8d3e6}
+.cv-editor.christmas-editor .mobile-view-switch button[aria-pressed=true]{background:#a52b3e;color:#fff3d5}
+.cv-editor.christmas-editor .pu-footer{background:#082f51;border-top:1px solid #cfa967}
+.cv-editor.christmas-editor .toast:not(.error){background:#0a4d6a;border-color:#b8dbe5;color:#fff3d5}
+.cv-editor.christmas-editor #christmasMotionToggle{background:#fff0cf;color:#772638;border-color:#e3b66d;min-height:32px}
+.cv-editor.christmas-editor #christmasMotionToggle[aria-pressed=false]{background:#123f5a;color:#e0f3fb;border-color:#77b1cb}
+@media(max-width:640px){.co-floor{height:17%}.co-floor::before,.co-floor::after{width:52px}.cv-editor.christmas-editor #christmasMotionToggle{font-size:10px;padding:5px 6px;white-space:normal;max-width:72px;line-height:1.15}}
+@media(prefers-reduced-motion:reduce){.christmas-ocean i,.christmas-ocean i::before,.christmas-ocean i::after{animation:none!important}.christmas-ocean .co-bubble,.christmas-ocean .co-snow,.christmas-ocean .co-fish,.christmas-ocean .co-star{display:none}}
+}
+@media print{.christmas-ocean{display:none!important}}

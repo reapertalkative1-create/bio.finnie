@@ -1,0 +1,106 @@
+
+> test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: Online connector HTTP: bearer, password derivation, photo+caption, email, errors
+ok 1 - Online connector HTTP: bearer, password derivation, photo+caption, email, errors
+  ---
+  duration_ms: 351.633341
+  type: 'test'
+  ...
+# Subtest: All application pages load shared dialogs before handlers; no native JS popup calls
+ok 2 - All application pages load shared dialogs before handlers; no native JS popup calls
+  ---
+  duration_ms: 11.830991
+  type: 'test'
+  ...
+# Subtest: Browser draft crypto: correct password, wrong password, expiry, no plaintext and clear
+ok 3 - Browser draft crypto: correct password, wrong password, expiry, no plaintext and clear
+  ---
+  duration_ms: 605.262638
+  type: 'test'
+  ...
+# Subtest: Vietnamese filenames, PNG/JPG, default HR, legacy records and safe names
+ok 4 - Vietnamese filenames, PNG/JPG, default HR, legacy records and safe names
+  ---
+  duration_ms: 1.654855
+  type: 'test'
+  ...
+# (node:14343) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: FIFO: 100/101/102; retry failure, verify hash, idempotent upload, delete
+ok 5 - FIFO: 100/101/102; retry failure, verify hash, idempotent upload, delete
+  ---
+  duration_ms: 107.50266
+  type: 'test'
+  ...
+# Subtest: API: admin/staff, CSRF, required fields, encrypted image, paginated archive, session
+ok 6 - API: admin/staff, CSRF, required fields, encrypted image, paginated archive, session
+  ---
+  duration_ms: 138.777769
+  type: 'test'
+  ...
+# Subtest: Telegram local: auth, saved recipients, single photo+caption, manual resend, fail safely
+ok 7 - Telegram local: auth, saved recipients, single photo+caption, manual resend, fail safely
+  ---
+  duration_ms: 140.513292
+  type: 'test'
+  ...
+# Subtest: Security: change credentials, revoke sessions, TOTP enrollment, login and one-time recovery
+ok 8 - Security: change credentials, revoke sessions, TOTP enrollment, login and one-time recovery
+  ---
+  duration_ms: 1973.121813
+  type: 'test'
+  ...
+# Subtest: Local Gmail recovery: authorization, verify ownership, encrypted credentials, rate limit, reset single use and preserve 2FA
+ok 9 - Local Gmail recovery: authorization, verify ownership, encrypted credentials, rate limit, reset single use and preserve 2FA
+  ---
+  duration_ms: 762.138695
+  type: 'test'
+  ...
+# Subtest: Cloud mode: connector login, staff share upload, archive both images, admin send and Gmail setup
+ok 10 - Cloud mode: connector login, staff share upload, archive both images, admin send and Gmail setup
+  ---
+  duration_ms: 660.405692
+  type: 'test'
+  ...
+# Subtest: Browser setup: automatic dependency install, code, 2FA, save session only, cancellation
+ok 11 - Browser setup: automatic dependency install, code, 2FA, save session only, cancellation
+  ---
+  duration_ms: 6.422213
+  type: 'test'
+  ...
+# Subtest: Login diagnoses Telegram rejection without exposing raw credentials; retry code and save
+ok 12 - Login diagnoses Telegram rejection without exposing raw credentials; retry code and save
+  ---
+  duration_ms: 3.76776
+  type: 'test'
+  ...
+# Subtest: V6.8: encrypted API configuration survives failure, restart and disconnect; no secret returned
+ok 13 - V6.8: encrypted API configuration survives failure, restart and disconnect; no secret returned
+  ---
+  duration_ms: 10.26949
+  type: 'test'
+  ...
+# Subtest: V6.9 QR: saved API without phone, QR rotation, 2FA, cancellation and session persistence
+ok 14 - V6.9 QR: saved API without phone, QR rotation, 2FA, cancellation and session persistence
+  ---
+  duration_ms: 1.90714
+  type: 'test'
+  ...
+# Subtest: V6.9 QR token visible only while active, unknown error retains stage and RPC code
+ok 15 - V6.9 QR token visible only while active, unknown error retains stage and RPC code
+  ---
+  duration_ms: 2.43774
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3977.518332

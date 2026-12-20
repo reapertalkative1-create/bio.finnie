@@ -1,0 +1,7 @@
+Cập nhật kĩ năng bổ sung và nhân sự phụ trách
+- Thay Word/Excel bằng textarea Kĩ năng bổ sung, không bắt buộc, tối đa 700 ký tự, hỗ trợ nhiều dòng. Bỏ khối kỹ năng/ngoại ngữ nếu cả hai đều trống.
+- HR cố định FINNIE trong form, model, ảnh xuất, tên file xuất và metadata khi lưu hồ sơ mới (Worker/Local). Bản nháp cũ chuyển Word/Excel thành nội dung tự do và không khôi phục tên HR cũ. Không sửa hồ sơ/ảnh đã lưu từ trước.
+- API lưu ảnh do client tạo như kiến trúc cũ; tên HR trong metadata bị cưỡng chế ở backend, không xác thực nội dung pixel ảnh tải trực tiếp qua API.
+- Giữ nguyên cấu hình triển khai, bảo mật, Gmail, Telegram, Render, D1, R2 và Drive.
+- npm test trên Node 22.16.0: 29/29 PASS (kiểm thử tự động gồm canvas giả lập và API local). Chưa thử website thật; Chromium từ chối điều hướng thử nghiệm (ERR_BLOCKED_BY_ADMINISTRATOR), chưa có ảnh chụp giao diện thực tế.
+- PATCH: giải nén đè vào source bản bố cục CV trước đó, sau đó cập nhật GitHub; không upload secrets. FULL: source hoàn chỉnh, không chứa secrets.
