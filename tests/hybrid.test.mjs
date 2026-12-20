@@ -125,3 +125,90 @@ test('Editable CV: encrypted complete model, admin-only, Drive archive, atomic e
  assert.equal((await req(path,{method:'DELETE',headers:{Cookie:admin}})).status,200);await maintain(f.env,{max:10});assert.equal(f.db.prepare('SELECT COUNT(*) n FROM cv_revisions WHERE record_id=?').get(id).n,0);assert.equal((await req(path+'/edit',{headers:{Cookie:admin}})).status,404);
  }finally{f.close();}
 });
+
+test('Admin with an existing 600000-round verifier can log in when Web Crypto caps PBKDF2',async t=>{
+ const {pbkdf2Sync}=await import('node:crypto');
+ const f=fixture();
+ t.after(()=>f.close());
+ const pw='Mật khẩu thử 🐬',salt='0123456789abcdef'.repeat(2);
+ const reference=(p,s)=>'600000:'+s+':'+pbkdf2Sync(p,Buffer.from(s,'hex'),600000,32,'sha256').toString('hex');
+ const stored=reference(pw,salt);
+ f.db.prepare("INSERT INTO admin_security(id,username,verifier,updated_at) VALUES(1,'demo',?,?)").run(stored,new Date().toISOString());
+ const account=()=>f.db.prepare('SELECT * FROM admin_security WHERE id=1').get();
+ const original=account();
+ const post=(path,body,cookie)=>worker.fetch(new Request('https://finnie.test/api/'+path,{
+  method:'POST',headers:{'X-Finnie-Request':'1','Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},
+  body:JSON.stringify(body)
+ }),f.env,{});
+ const login=password=>post('login',{user:'demo',password});
+ const deriveBits=crypto.subtle.deriveBits.bind(crypto.subtle);
+ const cap=t.mock.method(crypto.subtle,'deriveBits',async (algorithm,...args)=>{
+  if(algorithm.name==='PBKDF2'&&algorithm.iterations>100000)
+   throw new DOMException('PBKDF2 iteration limit','NotSupportedError');
+  return deriveBits(algorithm,...args);
+ });
+ const ok=await login(pw);
+ assert.equal(ok.status,200);
+ const cookie=ok.headers.get('set-cookie').split(';')[0];
+ const wrong=await login(pw+'!');
+ assert.equal(wrong.status,401);
+ assert.equal(wrong.headers.has('set-cookie'),false);
+ assert.deepEqual(account(),original);
+ assert.equal(f.r2.size,0);
+ const newPassword='Thử đổi mật khẩu 🐬';
+ assert.equal((await post('security/change',{username:'demo',currentPassword:pw,newPassword},cookie)).status,200);
+ const next=account().verifier;
+ assert.equal(next,reference(newPassword,next.split(':')[1]));
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,0);
+ assert.deepEqual(cap.mock.calls.map(c=>c.arguments[0].iterations),[600000,600000,600000,600000]);
+});
+
+test('PBKDF2 propagates unexpected Web Crypto failures',async t=>{
+ const failure=new DOMException('operation failed','OperationError');
+ t.mock.method(crypto.subtle,'deriveBits',async()=>{throw failure;});
+ await assert.rejects(passwordHash('demo','cd'.repeat(16),600000),e=>e===failure);
+});
+
+test('Admin hash matches Node even if both native PBKDF2 implementations cap iterations',async t=>{
+ const {default:nodeCrypto}=await import('node:crypto');
+ const salt='ba'.repeat(16),password='Đăng nhập 🐬';
+ const expected=nodeCrypto.pbkdf2Sync(password,Buffer.from(salt,'hex'),600000,32,'sha256').toString('hex');
+ t.mock.method(crypto.subtle,'deriveBits',async()=>{throw new DOMException('PBKDF2 iteration limit','NotSupportedError');});
+ const native=t.mock.method(nodeCrypto,'pbkdf2',(_p,_s,_n,_length,_digest,cb)=>{
+  cb(new Error('Pbkdf2 failed: iteration counts above 100000 are not supported (requested 600000).'));
+ });
+ assert.equal(await passwordHash(password,salt,600000),expected);
+ assert.equal(native.mock.callCount(),1);
+});
+
+test('Admin login prefers the authenticated Node connector and never retries a rejected token locally',async t=>{
+ const {createServer}=await import('node:http');
+ const {createBridgeHandler}=await import('../scripts/bridge-server.mjs');
+ const {pbkdf2Sync}=await import('node:crypto');
+ const f=fixture(),token='d'.repeat(64),pw='Thử Connector 🐬',salt='ab'.repeat(16);
+ t.after(()=>f.close());
+ const verifier='600000:'+salt+':'+pbkdf2Sync(pw,Buffer.from(salt,'hex'),600000,32,'sha256').toString('hex');
+ f.db.prepare("INSERT INTO admin_security(id,username,verifier,updated_at) VALUES(1,'demo',?,?)").run(verifier,new Date().toISOString());
+ const server=createServer(createBridgeHandler({token}));
+ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ Object.assign(f.env,{BRIDGE_URL:'https://connector.example.test',BRIDGE_TOKEN:token});
+ const requests=[];
+ globalThis.fetch=async(url,opts)=>{
+  requests.push([url.href,opts.redirect,JSON.parse(opts.body).iterations]);
+  return origFetch('http://127.0.0.1:'+server.address().port+url.pathname,opts);
+ };
+ const local=t.mock.method(crypto.subtle,'deriveBits');
+ const login=()=>worker.fetch(new Request('https://finnie.test/api/login',{
+  method:'POST',headers:{'X-Finnie-Request':'1','Content-Type':'application/json'},
+  body:JSON.stringify({user:'demo',password:pw})
+ }),f.env,{});
+ assert.equal((await login()).status,200);
+ f.env.BRIDGE_TOKEN='f'.repeat(64);
+ const rejected=await login();
+ assert.equal(rejected.status,503);
+ assert.equal(rejected.headers.has('set-cookie'),false);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,1);
+ assert.equal(local.mock.callCount(),0);
+ assert.deepEqual(requests,Array(2).fill(['https://connector.example.test/internal/security/hash','error',600000]));
+});

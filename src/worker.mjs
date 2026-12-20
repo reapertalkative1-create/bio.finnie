@@ -40,7 +40,17 @@ async function seal(e,bytes,aad){const iv=crypto.getRandomValues(new Uint8Array(
 async function unseal(e,bytes,aad){const b=new Uint8Array(bytes);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode(aad)},await key(e),b.slice(12));}
 async function session(req,e){const t=req.headers.get('Cookie')?.match(/(?:^|;\s*)finnie_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(!t)return null;const token=await hashString(t);const s=await one(e,'SELECT role FROM sessions WHERE token=? AND expires>?',token,Date.now());return s?{...s,token}:null;}
 async function auth(req,e,admin=false){const s=await session(req,e);if(!s)throw error(401,'Phiên đăng nhập hết hạn.');if(admin&&s.role!=='admin')throw error(403,'Chỉ quản trị viên được truy cập.');return s;}
-async function passwordHash(password,salt,iterations=100000){const k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations},k,256));}
+async function passwordHash(password,salt,iterations=100000){
+ const bytes=enc.encode(password),saltBytes=unhex(salt);
+ try{
+  const k=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:saltBytes,iterations},k,256));
+ }catch(ex){
+  if(ex.name!=='NotSupportedError'||iterations!==600000)throw ex;
+  const {fallbackPbkdf2}=await import('./password-fallback.mjs');
+  return hex(await fallbackPbkdf2(bytes,saltBytes,iterations));
+ }
+}
 function equal(a,b){if(a.length!==b.length)return false;let c=0;for(let i=0;i<a.length;i++)c|=a.charCodeAt(i)^b.charCodeAt(i);return c===0;}
 async function bounded(req,max){if(Number(req.headers.get('Content-Length'))>max)throw error(413,'Dữ liệu quá lớn.');const reader=req.body?.getReader();if(!reader)throw error(400,'Thiếu nội dung.');const chunks=[];let size=0;try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();throw error(413,'Dữ liệu quá lớn.');}chunks.push(value);}}finally{reader.releaseLock();}return new Response(new Blob(chunks),{headers:{'Content-Type':req.headers.get('Content-Type')||'application/octet-stream'}});}
 const security=createSecurity({one,run,all,stmt,error,json,cookie,session,auth,hashString,passwordHash,seal,unseal,bounded,equal,localFast,TTL});

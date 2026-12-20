@@ -23,6 +23,19 @@ Không xóa, tạo lại hoặc reset D1/R2. Kiểm tra tài nguyên còn tồn 
 
 **Quan trọng:** Nếu Worker cũ đã bị xóa thì secrets của Worker không tự chuyển sang Worker mới. Cần khôi phục đúng **DATA_KEY cũ** (khóa giải mã hồ sơ), các verifier tài khoản và secrets tích hợp đã lưu trước đó. Không tạo DATA_KEY mới cho dữ liệu cũ. Không đưa secrets vào GitHub hoặc chia sẻ trong chat.
 
+## Đăng nhập Admin với PBKDF2 600.000 vòng
+
+Giữ nguyên tài khoản và mật khẩu đã lưu trong D1. Bản sửa này không cần migration, đặt lại mật khẩu hay đổi `DATA_KEY`. PBKDF2 dùng SHA-256, salt 16 byte và kết quả 32 byte như trước.
+
+Với Workers Free, hãy dùng Connector Node.js do bạn quản lý để tránh vượt [giới hạn CPU](https://developers.cloudflare.com/workers/platform/limits/). Trong **Settings → Variables and Secrets** của Worker `bio-finnie`, kiểm tra hai secret dùng khi chạy.
+
+- `BRIDGE_URL` là địa chỉ HTTPS gốc của dịch vụ Connector trên Render. Chỉ dùng dịch vụ của bạn vì Worker gửi mật khẩu đến đó để tính PBKDF2.
+- `BRIDGE_TOKEN` là token 64 ký tự hex trùng với giá trị hiện có trên Render. Giữ kín token này.
+
+Nếu dùng lưu trạng thái từ xa, `BRIDGE_STATE_URL` ở Render trỏ về Worker và không thay thế `BRIDGE_URL`. Xem [hướng dẫn Render](RENDER-SETUP.md).
+
+Worker ưu tiên Connector đã cấu hình. Khi Connector trả lỗi, Worker từ chối yêu cầu. Nếu thiếu cấu hình Connector, Worker dùng Web Crypto. Khi Web Crypto từ chối 600.000 vòng, Worker thử `node:crypto`, sau đó dùng `@noble/hashes` nếu cả hai API cùng giới hạn. Tính trong Worker cần đủ CPU. Các bước này giữ nguyên số vòng của bản ghi.
+
 ## Chạy local
 
 Yêu cầu Node.js >= 22.13.
