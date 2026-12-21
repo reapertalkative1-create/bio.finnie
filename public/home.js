@@ -44,6 +44,11 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       body.append(el('strong','',sample?'Công việc tham khảo':'Nhiệm vụ cụ thể'),list);
     }
     if(job.tags) body.append(el('p','','Kỹ năng phù hợp gồm '+job.tags+'.'));
+    if(job.jd) {
+      const reader = el('div','vacancy-jd');
+      FinnieJD.render(job.jd,reader);
+      body.append(reader);
+    }
     if(sample) body.append(el('p','','Đây là nội dung minh họa, chưa xác nhận tuyển dụng thực tế. Hãy liên hệ FINNIE HR để biết thêm thông tin chính thức.'));
     dialog.showModal();
     dialog.scrollTop = 0;

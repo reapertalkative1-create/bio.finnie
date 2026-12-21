@@ -53,9 +53,11 @@ function fixture(t) {
     assert.equal(response.status,200);
     return (await response.json()).items;
   }
-  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế'}={}) {
+  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',jd,review}={}) {
     const form = new FormData();
     for(const [key,value] of Object.entries({title,category:'Sáng tạo',description:'Mô tả',status})) form.set(key,value);
+    if(jd!==undefined) form.set('jd',jd);
+    if(review!==undefined) form.set('review',review);
     if(file) form.set('media',file);
     if(remove) form.set('remove','1');
     return get(api+(id?'/'+id:''),role,{'X-Finnie-Request':'1','If-Match':String(version)},id?'PUT':'POST',form);
@@ -124,4 +126,25 @@ test('Reject invalid content and media before storing a job, and never restore d
   for(const j of await list(true)) assert.equal((await del(j.id,j.version)).status,200);
   assert.deepEqual(await list(true),[]);
   assert.deepEqual(await list(),[]);
+});
+test('Long JD tables stay editable and admin review notes never appear in either public endpoint',async t=>{
+  const {get,save,list}=fixture(t);
+  const jd='## Phúc lợi\n| Mức | Thưởng |\n| 1 | 200 |\n'+'Nội dung dài. '.repeat(600);
+  const review='Private note';
+  const {id}=await (await save({jd,review})).json();
+  assert.equal((await list(true)).find(j=>j.id===id).review,review);
+  assert.equal((await get('/api/jobs/'+id)).status,404);
+  // Older clients omit both fields. An unrelated edit must not erase either one.
+  assert.equal((await save({id,status:'published'})).status,200);
+  for(const entry of [(await list())[0],await (await get('/api/jobs/'+id)).json()]){
+    assert.equal(entry.jd,jd.trim());
+    assert(!('review' in entry));
+    assert(!JSON.stringify(entry).includes(review));
+  }
+  assert.equal((await save({id,version:2,jd:'a'.repeat(30001)})).status,400);
+  assert.equal((await save({id,version:2,review:'b'.repeat(2001)})).status,400);
+  assert.equal((await save({id,version:2,jd:'',review:''})).status,200);
+  const cleared=await (await get(api+'/'+id,'admin')).json();
+  assert.equal(cleared.review,'');
+  assert.equal(cleared.jd,'');
 });

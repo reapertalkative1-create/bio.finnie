@@ -36,13 +36,17 @@ async function ready(db, admin) {
 function view(row,admin) {
   const {id,status,updated,version,asset,mime,bytes}=row;
   const prefix=admin?'/api/admin/jobs/':'/api/jobs/';
-  return {id,...JSON.parse(row.content),status,updated,version,
+  const {review,...content}=JSON.parse(row.content);
+  if(admin)content.review=review||'';
+  return {id,...content,status,updated,version,
     media:asset?{url:prefix+id+'/media?v='+version,type:mime,bytes}:null};
 }
-function validate(form,error) {
+function validate(form,error,current) {
   const content={};
-  for (const [name,max] of Object.entries({title:120,category:70,location:150,salary:100,mode:60,tags:250,description:6000,tasks:5000})) {
-    const value=form.get(name)??'';
+  const prior=current?JSON.parse(current.content):{};
+  for (const [name,max] of Object.entries({title:120,category:70,location:150,salary:100,mode:60,tags:250,description:6000,tasks:5000,jd:30000,review:2000})) {
+    const raw=form.get(name)??(['jd','review'].includes(name)?prior[name]||'':'');
+    const value=typeof raw==='string'?raw.replace(/\r\n?/g,'\n'):raw;
     if(typeof value!=='string'||value.length>max)throw error(400,'Nội dung tuyển dụng không hợp lệ hoặc quá dài.');
     content[name]=value.trim();
   }
@@ -125,10 +129,10 @@ export async function jobRoute(req,e,helpers) {
     return json({ok:true});
   }
   if(!/^multipart\/form-data;/i.test(req.headers.get('Content-Type')||''))throw error(415,'Cần dữ liệu biểu mẫu.');
-  const payload=await bounded(req,maxSize+128*1024);
+  const payload=await bounded(req,maxSize+256*1024);
   let form;
   try{form=await payload.formData()}catch{throw error(400,'Biểu mẫu không hợp lệ.')}
-  const content=validate(form,error),status=form.get('status');
+  const content=validate(form,error,current),status=form.get('status');
   if(!['draft','published'].includes(status))throw error(400,'Chọn lưu nháp hoặc đăng tin.');
   const file=form.get('media');
   const retain=current&&form.get('remove')!=='1';

@@ -36,6 +36,12 @@
     }
     const name = el('div');
     name.append(el('strong',job.title),el('small',[job.category,job.mode].filter(Boolean).join(' · ')));
+    if(job.jd) {
+      const view = el('button',job.review?'Xem JD · Có ghi chú':'Xem JD','jd-open');
+      view.type='button';
+      view.onclick=()=>{compose(job); showJD(true,true);};
+      name.append(view);
+    }
     summary.append(icon, name);
     const place = el('div','', 'post-place');
     place.append(el('span',job.location || 'Chưa có địa điểm'), el('small',job.salary || 'Thỏa thuận'));
@@ -103,8 +109,47 @@
     $('detach').hidden = !media;
     $('pickFile').querySelector('span').textContent = media ? 'Thay tệp' : 'Chọn tệp';
   }
+  function showJD(reading,scroll) {
+    $('jdWriting').hidden = reading;
+    $('jdPreview').hidden = !reading;
+    $('toggleJD').textContent = reading?'Sửa nội dung JD':'Xem trước JD';
+    $('toggleJD').setAttribute('aria-pressed',String(reading));
+    if(reading) FinnieJD.render($('jdText').value.trim() || 'Chưa nhập nội dung JD.', $('jdPreview'));
+    if(scroll) form.querySelector('.jd-panel').scrollIntoView({block:'start'});
+  }
+  const wordHint = $('wordStatus').textContent;
+  let importing = false;
+  $('toggleJD').onclick = () => showJD($('jdPreview').hidden,true);
+  $('readWord').onclick = () => $('wordFile').click();
+  $('wordFile').onchange = async e => {
+    const doc = e.target.files[0];
+    e.target.value = '';
+    if(!doc || importing || saving) return;
+    if($('jdText').value.trim() && !await FinnieDialog.confirm({title:'Thay nội dung JD?',message:'Chữ và bảng từ tệp mới sẽ thay JD chi tiết. Các trường khác vẫn được giữ.',acceptText:'Thay JD'})) return;
+    importing = true;
+    $('postError').textContent = '';
+    $('wordStatus').textContent = 'Đang đọc tài liệu…';
+    $('readWord').disabled = $('closePost').disabled = $('jdText').readOnly = true;
+    try {
+      const {text,title} = await FinnieWord.read(doc);
+      $('jdText').value = text;
+      const position = form.elements.namedItem('title');
+      if(!position.value.trim() && title.length<=position.maxLength) position.value=title;
+      $('wordStatus').textContent = doc.name+' · '+text.length.toLocaleString('vi-VN')+' ký tự. Kiểm tra nội dung trước khi lưu.';
+      showJD(true,true);
+    } catch (err) {
+      $('wordStatus').textContent = wordHint;
+      $('postError').textContent = err.message;
+    } finally {
+      importing = false;
+      $('readWord').disabled = $('closePost').disabled = $('jdText').readOnly = false;
+    }
+  };
   function compose(job) {
     form.reset();
+    showJD(false,false);
+    $('wordStatus').textContent = wordHint;
+    $('jdPreview').replaceChildren();
     current = job;
     file = null;
     removed = false;
@@ -133,14 +178,16 @@
   $('pickFile').onclick = () => $('upload').click();
   $('detach').onclick = () => { file = null; removed = true; preview(); };
   $('closePost').onclick = () => editor.close();
-  editor.oncancel = e => { if(saving) e.preventDefault(); };
+  editor.oncancel = e => { if(saving || importing) e.preventDefault(); };
   editor.onclose = () => { release(); file = null; };
   form.onsubmit = async e => {
     e.preventDefault();
-    if(saving) return;
+    if(saving || importing) return;
     const body = new FormData(form), status = e.submitter?.value || 'draft';
     if(status === 'draft' && current?.status === 'published' &&
        !await FinnieDialog.confirm({title:'Gỡ tin khỏi Trang chủ?',message:'Tin và tệp đính kèm sẽ được giữ trong Bản nháp.',acceptText:'Gỡ về nháp'})) return;
+    if(status==='published' && body.get('review').trim() &&
+       !await FinnieDialog.confirm({title:'Kiểm tra ghi chú trước khi đăng',message:body.get('review'),acceptText:'Đã kiểm tra, đăng tin'})) return;
     body.set('status',status);
     if(file) body.set('media',file);
     else if(removed) body.set('remove','1');

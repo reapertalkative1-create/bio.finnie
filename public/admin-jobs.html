@@ -4,7 +4,8 @@
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/dialog.css">
-<link rel="stylesheet" href="/css/desk.css?rev=1"></head>
+<link rel="stylesheet" href="/css/desk.css?rev=1">
+<link rel="stylesheet" href="/css/jd.css?rev=1"></head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
   <nav class="desk-switch" aria-label="Không gian quản trị">
@@ -42,6 +43,11 @@
  <form id="posting">
   <header class="post-header"><h2 id="editTitle">Thêm tin tuyển dụng</h2><button type="button" class="plain" id="closePost" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div class="post-scroll">
+   <div class="word-tools">
+    <button type="button" id="readWord">Nhập JD từ Word</button>
+    <input id="wordFile" type="file" accept=".docx" hidden>
+    <small id="wordStatus" role="status">Đọc chữ và bảng từ .docx tối đa 10 MB. Ảnh và video thêm riêng.</small>
+   </div>
    <div class="post-inputs">
     <label class="full">Vị trí tuyển dụng *<input name="title" maxlength="120" required placeholder="Ví dụ: Chuyên viên tuyển dụng"></label>
     <label>Bộ phận *<input name="category" list="departments" maxlength="70" required placeholder="Chọn hoặc nhập mới"></label>
@@ -50,7 +56,7 @@
     <label>Mức lương<input name="salary" maxlength="100" placeholder="Thỏa thuận"></label>
     <label>Hình thức<input name="mode" list="modes" maxlength="60" placeholder="Toàn thời gian"></label>
     <datalist id="modes"><option>Toàn thời gian</option><option>Bán thời gian</option><option>Từ xa</option><option>Kết hợp</option><option>Thực tập</option></datalist>
-    <label class="full">Mô tả công việc *<textarea name="description" maxlength="6000" rows="5" required placeholder="Công việc, yêu cầu và quyền lợi"></textarea></label>
+    <label class="full">Mô tả công việc *<textarea name="description" maxlength="6000" rows="5" required placeholder="Giới thiệu ngắn trên thẻ việc làm"></textarea></label>
     <label class="full">Nhiệm vụ cụ thể<textarea name="tasks" maxlength="5000" rows="3" placeholder="Mỗi nhiệm vụ một dòng"></textarea></label>
     <label class="full">Kỹ năng<input name="tags" maxlength="250" placeholder="Ví dụ: Giao tiếp, Tin học văn phòng"></label>
    </div>
@@ -62,11 +68,23 @@
     <small>JPG, PNG, WebP tối đa 6 MB. MP4, WebM tối đa 16 MB. Tệp sẽ hiển thị công khai khi đăng tin.</small>
     <p id="fileName"></p>
    </aside>
+   <section class="jd-panel">
+    <div class="jd-tools"><label for="jdText">JD chi tiết</label><button id="toggleJD" type="button" aria-pressed="false">Xem trước JD</button></div>
+    <div id="jdWriting">
+     <p>Nhập từ Word hoặc dán nội dung. Dùng ## trước tiêu đề và dấu | để phân cách các ô trong bảng.</p>
+     <textarea id="jdText" name="jd" maxlength="30000" rows="12" placeholder="## Yêu cầu công việc&#10;## Thời gian làm việc&#10;## Lương và phúc lợi"></textarea>
+    </div>
+    <div id="jdPreview" hidden></div>
+    <label class="review-label" for="reviewNotes">Ghi chú nội bộ <small>Chỉ Admin xem được</small></label>
+    <textarea id="reviewNotes" name="review" rows="3" maxlength="2000" placeholder="Ghi lại nội dung cần xác nhận trước khi đăng"></textarea>
+   </section>
   </div>
   <footer><p id="postError" role="alert"></p><button type="submit" value="draft" id="draft">Lưu nháp</button><button type="submit" value="published" class="desk-primary" id="publish">Đăng tin</button></footer>
  </form>
 </dialog>
 <script src="/js/dialog.js?rev=mobile-touch"></script>
 <script src="/js/api.js?rev=mobile-touch"></script>
-<script src="/js/admin-jobs.js"></script>
+<script src="/js/jd-reader.js?rev=1"></script>
+<script src="/js/jd-word.js?rev=1"></script>
+<script src="/js/admin-jobs.js?rev=jd-1"></script>
 </body></html>

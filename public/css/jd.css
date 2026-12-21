@@ -1,0 +1,47 @@
+.word-tools,.jd-panel{grid-column:1/-1;min-width:0}
+.word-tools,.jd-tools,.review-label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.word-tools{border:1px dashed #aed4eb;border-radius:13px;padding:12px 15px;background:#f2faff}
+.word-tools small{flex:1 1 210px;min-width:0;color:#496579;overflow-wrap:anywhere}
+#posting #readWord,#posting #toggleJD{background:#e1f4ff;color:#066494;border-color:#bee2f5;min-height:37px}
+.job-desk .jd-open{color:#036ca6;padding:4px 0;background:none;font-size:13px;font-weight:800;border:0}
+.job-desk .jd-open:hover{text-decoration:underline}
+.jd-panel{border-top:1px solid #dbe6ef;padding-top:18px}
+.jd-tools{justify-content:space-between;margin-bottom:10px}
+.jd-tools label,.review-label{font-weight:850}
+.jd-panel p,.jd-panel small{font-size:13px;color:#577087}
+.jd-panel textarea{width:100%;padding:14px;font:inherit;font-size:15px;line-height:1.6;border-radius:12px;border:1px solid #cddce8;resize:vertical}
+.jd-panel textarea:focus{outline:3px solid #c8eeff;border-color:#289cc7}
+.review-label{margin:18px 0 8px}
+.review-label small{font-size:12px;font-weight:700;background:#fff0ce;padding:3px 8px;color:#83550d;border-radius:7px}
+#reviewNotes{background:#fffdf6;border-color:#ebdfc3}
+#jdPreview,.vacancy-jd{--jd-fg:#203d57;--jd-brand:#086594;--jd-line:#dce7f0;--jd-surface:#eef8ff;--jd-bg:white;min-width:0}
+#jdPreview{border-radius:13px;border:1px solid #dce7f0;padding:16px 22px}
+.vacancy-jd{--jd-fg:#d3e7f6;--jd-brand:#78eff3;--jd-line:#315570;--jd-surface:#123c55;--jd-bg:#0d2c46;margin-top:22px;border-top:1px solid var(--jd-line);padding-top:10px}
+.jd-reader{font-size:15px;line-height:1.7;color:var(--jd-fg);overflow-wrap:anywhere}
+.jd-reader p,.jd-reader li{font-size:inherit;color:inherit;margin:7px 0}
+.jd-reader ul{padding-left:21px;margin:8px 0}
+.jd-reader li::marker{color:var(--jd-brand)}
+.jd-reader h3{font-size:17px;line-height:1.45;color:var(--jd-brand);padding:12px 14px;background:var(--jd-surface);border-left:3px solid var(--jd-brand);border-radius:3px 10px 10px 3px;margin:22px 0 12px;scroll-margin-top:70px}
+.jd-reader h4{font-size:15px;line-height:1.5;color:var(--jd-brand);margin:18px 0 6px}
+.jd-reader .jd-jump{position:sticky;z-index:1;top:0;width:100%;max-width:100%;min-width:0;background:var(--jd-bg);color:var(--jd-brand);padding:11px 14px;border:1px solid var(--jd-line);border-radius:11px;font:800 14px/1.4 'Nunito Sans',sans-serif;text-overflow:ellipsis}
+#job-dialog:has(.vacancy-jd){max-width:min(800px,calc(100% - 22px))}
+#job-dialog .jd-jump{top:36px}
+#job-dialog .jd-reader h3{scroll-margin-top:145px}
+.jd-table{overflow:auto;max-width:100%;margin:12px 0 20px;border:1px solid var(--jd-line);border-radius:12px}
+.jd-table table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45;overflow-wrap:normal}
+.jd-table th,.jd-table td{text-align:left;padding:11px 13px;min-width:80px}
+.jd-table th{color:var(--jd-brand);background:var(--jd-surface);font-size:13px}
+.jd-table td{border-top:1px solid var(--jd-line)}
+.jd-table tr:nth-child(odd) td{background:var(--jd-surface)}
+@media(max-width:650px){
+ #job-dialog:has(.vacancy-jd){padding:16px}
+ #job-dialog:has(.vacancy-jd) .dialog-top{top:-16px}
+ #job-dialog .jd-jump{top:43px}
+ .jd-panel textarea{font-size:16px}
+ #jdPreview{padding:12px}
+ .jd-reader h3{font-size:16px}
+ .jd-table th,.jd-table td{padding:8px 6px;min-width:58px;font-size:12px}
+}
+.jd-reader .jd-jump{box-shadow:0 -14px 0 6px var(--jd-bg),0 4px 0 var(--jd-bg)}
+#job-dialog .dialog-top{box-shadow:0 9px 0 #0d2c46}
+#job-dialog .dialog-top .eyebrow{overflow:hidden;display:block;white-space:nowrap;text-overflow:ellipsis}
