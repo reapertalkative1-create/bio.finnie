@@ -61,7 +61,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     }
   }) : null;
   function card(j) {
-    const article = el('article','job-card'), top = el('div','job-top');
+    const article = el('article','job-card');
     if(j.media) {
       const cover = el('button','vacancy-open');
       cover.setAttribute('aria-label','Xem tệp của '+j.title);
@@ -70,9 +70,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       cover.onclick = () => show(j);
       article.append(cover);
     }
-    const symbol = ['↗','◎','♧','⌘','◈','♙'][Number(j.id.split('-')[1])];
-    top.append(el('span','job-icon',j.status==='sample'?symbol:'↗'),el('span','type',j.category));
-    article.append(top,el('h3','',j.title));
+    article.append(el('span','type',j.category),el('h3','',j.title));
     if(j.location || j.mode) article.append(el('div','vacancy-info',[j.location,j.mode].filter(Boolean).join(' · ')));
     const tags = el('div','job-meta');
     for(const tag of split(j.tags,',').slice(0,4)) tags.append(el('span','',tag));
@@ -94,7 +92,8 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       article.append(text);
       excerptSizer?.observe(text);
     } else if(summary) article.append(el('p','vacancy-text',summary));
-    article.append(tags,bottom);
+    if(tags.childElementCount) article.append(tags);
+    article.append(bottom);
     return article;
   }
   // Keep the unfiltered row height even when the tallest card is filtered out.

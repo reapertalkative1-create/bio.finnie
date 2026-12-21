@@ -3,8 +3,7 @@
 #job-grid .job-bottom{margin-top:auto;align-items:flex-end}
 #job-grid .job-card,#job-dialog{min-width:0;overflow-wrap:anywhere}
 #category{min-width:0;text-overflow:ellipsis;max-width:100%}
-.job-card .job-icon{flex-shrink:0}
-.job-card .type{white-space:normal;text-align:right}
+.job-card .type{align-self:flex-start;max-width:100%;white-space:normal;text-align:left}
 .vacancy-open{position:relative;display:block;background:#061d32;border:0;padding:0;width:100%;margin-bottom:16px;border-radius:12px;overflow:hidden}
 .vacancy-open span{position:absolute;inset:auto auto 10px 10px;background:#041d31dc;border-radius:18px;padding:6px 14px;font-size:13px;color:white}
 .vacancy-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
