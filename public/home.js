@@ -97,6 +97,26 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     article.append(tags,bottom);
     return article;
   }
+  // Keep the unfiltered row height even when the tallest card is filtered out.
+  let measuredWidth = 0;
+  function sizeFilteredRows(filtered) {
+    if(!filtered) {
+      measuredWidth = 0;
+      grid.style.gridAutoRows = '';
+      return;
+    }
+    const width = grid.clientWidth;
+    if(width === measuredWidth) return;
+    grid.style.gridAutoRows = '';
+    if(!grid.firstElementChild?.classList.contains('job-card') || grid.childElementCount !== jobs.length)
+      grid.replaceChildren(...jobs.map(card));
+    const height = grid.firstElementChild.getBoundingClientRect().height;
+    grid.style.gridAutoRows = `minmax(${height}px, 1fr)`;
+    measuredWidth = width;
+  }
+  if(typeof ResizeObserver === 'function') new ResizeObserver(() => {
+    if(measuredWidth && grid.clientWidth !== measuredWidth) render();
+  }).observe(grid);
   function render() {
     if(!jobs) return;
     const keyword = norm(q.value.trim());
@@ -104,6 +124,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     const sample = jobs.some(j=>j.status==='sample');
     $('jobBadge').hidden = !sample;
     $('count').textContent = results.length+(sample?' vị trí minh họa':' vị trí');
+    sizeFilteredRows(results.length > 0 && results.length < jobs.length);
     excerptSizer?.disconnect();
     grid.replaceChildren(...results.map(card));
     if(!results.length) grid.append(el('div','empty',jobs.length?'Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.':'Hiện chưa có vị trí đang tuyển. Bạn có thể liên hệ FINNIE HR để hỏi về đợt tuyển tiếp theo.'));
