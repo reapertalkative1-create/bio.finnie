@@ -46,7 +46,7 @@
    <div class="word-tools">
     <button type="button" id="readWord">Nhập JD từ Word</button>
     <input id="wordFile" type="file" accept=".docx" hidden>
-    <small id="wordStatus" role="status">Đọc chữ và bảng từ .docx tối đa 10 MB. Ảnh và video thêm riêng.</small>
+    <small id="wordStatus" role="status">Chữ và bảng trong JD sẽ hiện trên thẻ việc làm khi đăng. Chọn .docx tối đa 10 MB.</small>
    </div>
    <div class="post-inputs">
     <label class="full">Vị trí tuyển dụng *<input name="title" maxlength="120" required placeholder="Ví dụ: Chuyên viên tuyển dụng"></label>
@@ -56,7 +56,7 @@
     <label>Mức lương<input name="salary" maxlength="100" placeholder="Thỏa thuận"></label>
     <label>Hình thức<input name="mode" list="modes" maxlength="60" placeholder="Toàn thời gian"></label>
     <datalist id="modes"><option>Toàn thời gian</option><option>Bán thời gian</option><option>Từ xa</option><option>Kết hợp</option><option>Thực tập</option></datalist>
-    <label class="full">Mô tả công việc *<textarea name="description" maxlength="6000" rows="5" required placeholder="Giới thiệu ngắn trên thẻ việc làm"></textarea></label>
+    <label class="full">Mô tả công việc<textarea name="description" maxlength="6000" rows="4" placeholder="Có thể để trống nếu đã nhập JD. Nội dung Word sẽ hiện ngay trên thẻ việc làm."></textarea></label>
     <label class="full">Nhiệm vụ cụ thể<textarea name="tasks" maxlength="5000" rows="3" placeholder="Mỗi nhiệm vụ một dòng"></textarea></label>
     <label class="full">Kỹ năng<input name="tags" maxlength="250" placeholder="Ví dụ: Giao tiếp, Tin học văn phòng"></label>
    </div>
@@ -86,5 +86,5 @@
 <script src="/js/api.js?rev=mobile-touch"></script>
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
-<script src="/js/admin-jobs.js?rev=jd-1"></script>
+<script src="/js/admin-jobs.js?rev=jd-cards-2"></script>
 </body></html>

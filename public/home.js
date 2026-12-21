@@ -29,6 +29,14 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     node.src = job.media.url;
     return node;
   }
+  function addDescription(job,body) {
+    if(job.description) body.append(el('p','vacancy-text',job.description));
+    if(job.tasks) {
+      const list = el('ul');
+      for(const task of split(job.tasks,'\n')) list.append(el('li','',task));
+      body.append(el('strong','',job.status==='sample'?'Công việc tham khảo':'Nhiệm vụ cụ thể'),list);
+    }
+  }
   function show(job) {
     const sample = job.status === 'sample', body = $('job-body');
     $('jobKind').textContent = sample?'Vị trí minh họa':job.category;
@@ -37,12 +45,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     if(job.media) body.append(artwork(job,true));
     const info = [job.location,job.mode,job.salary].filter(Boolean);
     if(info.length) body.append(el('strong','vacancy-info',info.join(' · ')));
-    body.append(el('p','vacancy-text',job.description));
-    if(job.tasks) {
-      const list = el('ul');
-      for(const task of split(job.tasks,'\n')) list.append(el('li','',task));
-      body.append(el('strong','',sample?'Công việc tham khảo':'Nhiệm vụ cụ thể'),list);
-    }
+    addDescription(job,body);
     if(job.tags) body.append(el('p','','Kỹ năng phù hợp gồm '+job.tags+'.'));
     if(job.jd) {
       const reader = el('div','vacancy-jd');
@@ -52,6 +55,42 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     if(sample) body.append(el('p','','Đây là nội dung minh họa, chưa xác nhận tuyển dụng thực tế. Hãy liên hệ FINNIE HR để biết thêm thông tin chính thức.'));
     dialog.showModal();
     dialog.scrollTop = 0;
+  }
+  function sizeReader(reader) {
+    const toggle = reader.nextElementSibling;
+    if (!reader.closest('.jd-expanded')) {
+      const long = reader.scrollHeight > reader.clientHeight + 1;
+      toggle.hidden = !long;
+      reader.tabIndex = long ? 0 : -1;
+    }
+  }
+  const observer = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => {
+        for (const entry of entries) if (entry.target.isConnected) sizeReader(entry.target);
+      }) : null;
+  function addJD(job,article) {
+    const reader = el('div','vacancy-jd');
+    reader.id = 'card-jd-'+job.id;
+    reader.setAttribute('role','region');
+    reader.setAttribute('aria-label','JD '+job.title);
+    // Word often starts with the same title already displayed above this section.
+    const lines = job.jd.split(/\r?\n/);
+    if (lines.length > 1 && lines[0].trim().toLowerCase() === job.title.trim().toLowerCase()) lines.shift();
+    FinnieJD.render(lines.join('\n'),reader);
+    const toggle = el('button','jd-expand','Xem toàn bộ JD ↓');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls',reader.id);
+    toggle.setAttribute('aria-expanded','false');
+    toggle.onclick = () => {
+      const expanded = article.classList.toggle('jd-expanded');
+      toggle.setAttribute('aria-expanded',String(expanded));
+      toggle.textContent = expanded ? 'Thu gọn JD ↑' : 'Xem toàn bộ JD ↓';
+      reader.scrollTop = 0;
+      reader.focus({preventScroll:true});
+      reader.scrollIntoView({block:'start'});
+    };
+    article.append(reader,toggle);
+    observer?.observe(reader);
   }
   function card(j) {
     const article = el('article','job-card'), top = el('div','job-top');
@@ -67,23 +106,28 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     top.append(el('span','job-icon',j.status==='sample'?symbol:'↗'),el('span','type',j.category));
     article.append(top,el('h3','',j.title));
     if(j.location || j.mode) article.append(el('div','vacancy-info',[j.location,j.mode].filter(Boolean).join(' · ')));
+    addDescription(j,article);
+    if(j.jd) addJD(j,article);
     const tags = el('div','job-meta');
-    for(const tag of split(j.tags,',').slice(0,4)) tags.append(el('span','',tag));
+    for(const tag of split(j.tags,',')) tags.append(el('span','',tag));
     const bottom = el('div','job-bottom'), action = el('button','details','Chi tiết →');
     action.dataset.job = j.id;
     action.onclick = () => show(j);
     bottom.append(el('span','',j.status==='sample'?'Liên hệ HR để xác nhận':j.salary||'Lương thỏa thuận'),action);
-    article.append(el('p','vacancy-text',j.description),tags,bottom);
+    if(tags.childElementCount) article.append(tags);
+    article.append(bottom);
     return article;
   }
   function render() {
     if(!jobs) return;
     const keyword = norm(q.value.trim());
-    const results = jobs.filter(j=>(!cat.value || cat.value===j.category) && norm([j.title,j.category,j.tags,j.location,j.mode,j.description].join(' ')).includes(keyword));
+    const results = jobs.filter(j=>(!cat.value || cat.value===j.category) && norm([j.title,j.category,j.tags,j.location,j.mode,j.description,j.tasks,j.jd].join(' ')).includes(keyword));
     const sample = jobs.some(j=>j.status==='sample');
     $('jobBadge').hidden = !sample;
     $('count').textContent = results.length+(sample?' vị trí minh họa':' vị trí');
+    observer?.disconnect();
     grid.replaceChildren(...results.map(card));
+    if (!observer) grid.querySelectorAll('.vacancy-jd').forEach(sizeReader);
     if(!results.length) grid.append(el('div','empty',jobs.length?'Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.':'Hiện chưa có vị trí đang tuyển. Bạn có thể liên hệ FINNIE HR để hỏi về đợt tuyển tiếp theo.'));
   }
   async function loadJobs() {

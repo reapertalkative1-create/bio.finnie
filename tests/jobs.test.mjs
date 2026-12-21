@@ -53,9 +53,9 @@ function fixture(t) {
     assert.equal(response.status,200);
     return (await response.json()).items;
   }
-  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',jd,review}={}) {
+  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',jd,review,description='Mô tả'}={}) {
     const form = new FormData();
-    for(const [key,value] of Object.entries({title,category:'Sáng tạo',description:'Mô tả',status})) form.set(key,value);
+    for(const [key,value] of Object.entries({title,category:'Sáng tạo',description,status})) form.set(key,value);
     if(jd!==undefined) form.set('jd',jd);
     if(review!==undefined) form.set('review',review);
     if(file) form.set('media',file);
@@ -147,4 +147,14 @@ test('Long JD tables stay editable and admin review notes never appear in either
   const cleared=await (await get(api+'/'+id,'admin')).json();
   assert.equal(cleared.review,'');
   assert.equal(cleared.jd,'');
+});
+
+test('A Word JD can stand alone without a placeholder description',async t=>{
+  const {save,list}=fixture(t);
+  assert.equal((await save({description:'  ',jd:'  '})).status,400);
+  const jd='## Mô tả công việc\nDòng đầu tiên\nDòng cuối cùng';
+  assert.equal((await save({description:'',jd,status:'published'})).status,201);
+  const [job]=await list();
+  assert.equal(job.description,'');
+  assert.equal(job.jd,jd);
 });

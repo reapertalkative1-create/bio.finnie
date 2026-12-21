@@ -50,7 +50,7 @@ function validate(form,error,current) {
     if(typeof value!=='string'||value.length>max)throw error(400,'Nội dung tuyển dụng không hợp lệ hoặc quá dài.');
     content[name]=value.trim();
   }
-  if(!content.title||!content.category||!content.description)throw error(400,'Nhập vị trí, bộ phận và mô tả công việc.');
+  if(!content.title||!content.category||(!content.description&&!content.jd))throw error(400,'Nhập vị trí, bộ phận và mô tả công việc hoặc JD chi tiết.');
   return JSON.stringify(content);
 }
 async function checkFile(file,error) {

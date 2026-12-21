@@ -184,6 +184,11 @@
     e.preventDefault();
     if(saving || importing) return;
     const body = new FormData(form), status = e.submitter?.value || 'draft';
+    if(!body.get('description').trim() && !body.get('jd').trim()) {
+      $('postError').textContent = 'Nhập mô tả công việc hoặc JD chi tiết.';
+      form.elements.namedItem('description').focus();
+      return;
+    }
     if(status === 'draft' && current?.status === 'published' &&
        !await FinnieDialog.confirm({title:'Gỡ tin khỏi Trang chủ?',message:'Tin và tệp đính kèm sẽ được giữ trong Bản nháp.',acceptText:'Gỡ về nháp'})) return;
     if(status==='published' && body.get('review').trim() &&

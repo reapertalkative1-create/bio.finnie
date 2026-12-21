@@ -7,7 +7,35 @@
 .vacancy-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .vacancy-info{color:#85ecf6;font-size:14px;margin:0 0 10px}
 .vacancy-text{white-space:pre-wrap}
-.job-card .vacancy-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#job-grid{align-items:start}
+#job-grid .job-card{min-height:0;scroll-margin-top:105px}
+.job-card .vacancy-text,.job-card>ul{font-size:14px;line-height:1.65;color:#c7deed}
+.job-card>ul{padding-left:20px;margin:6px 0 16px}
+.job-card>strong{color:var(--cyan);font-size:14px}
+.job-card .job-bottom{margin-top:4px}
+.job-card .vacancy-jd{margin:0 0 12px;padding:12px 14px;background:#081f34;border:1px solid #28506a;border-radius:12px;scroll-margin-top:110px}
+.job-card:not(.jd-expanded) .vacancy-jd{max-height:270px;overflow:auto;scrollbar-color:#42809e #0d2941;scrollbar-width:thin}
+.job-card:not(.jd-expanded) .jd-jump{display:none}
+.job-card .jd-reader{font-size:14px;line-height:1.65}
+.job-card .jd-reader h3{font-size:15px;margin:15px 0 7px;padding:7px 10px;scroll-margin-top:175px}
+.job-card .jd-reader h4{font-size:14px;margin:10px 0 5px}
+.job-card .jd-reader>section:first-of-type h3{margin-top:3px}
+.job-card .jd-reader p{font-size:inherit;color:inherit;margin:5px 0}
+.job-card .jd-reader ul{padding-left:18px}
+.job-card .jd-jump{top:90px;box-shadow:none}
+.job-card .jd-expand{color:var(--cyan);font-weight:800;font-size:14px;background:#123951;border:1px solid #285d72;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.job-card .jd-expand:hover{background:#174a62}
+.job-card .jd-expand[hidden]{display:none}
+.job-card .vacancy-jd:focus-visible,.job-card .jd-expand:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.job-card.jd-expanded{grid-column:1/-1;width:100%}
+.job-card.jd-expanded .vacancy-cover{max-height:340px;object-fit:contain}
+.job-card.jd-expanded .jd-reader{max-width:850px;margin:auto;font-size:16px}
+.job-card.jd-expanded .vacancy-jd{padding:18px}
+@media(max-width:650px){
+ .job-card .vacancy-jd,.job-card.jd-expanded .vacancy-jd{padding:10px}
+ .job-card.jd-expanded .jd-reader{font-size:14px}
+ .job-card .jd-table th,.job-card .jd-table td{min-width:50px}
+}
 #job-dialog{max-width:min(660px,calc(100% - 28px));max-height:90dvh;overscroll-behavior:contain}
 #job-dialog .dialog-top{position:sticky;top:-28px;z-index:2;padding:10px 0;background:#0d2c46}
 #job-dialog .close{flex:none}
