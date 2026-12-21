@@ -11,6 +11,7 @@
 .vacancy-info{color:#85ecf6;font-size:14px;margin:0 0 10px}
 .vacancy-text{white-space:pre-wrap}
 .job-card .vacancy-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.job-card .text-only-excerpt{flex:1 0 3lh;min-height:0;overflow:hidden}
 #job-dialog{max-width:min(660px,calc(100% - 28px));max-height:90dvh;overscroll-behavior:contain}
 #job-dialog .dialog-top{position:sticky;top:-28px;z-index:2;padding:10px 0;background:#0d2c46}
 #job-dialog .close{flex:none}

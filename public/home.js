@@ -53,6 +53,13 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     dialog.showModal();
     dialog.scrollTop = 0;
   }
+  // Only use the space already available between the title and footer.
+  const excerptSizer = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+    for(const {target,contentRect} of entries) {
+      const line = parseFloat(getComputedStyle(target).lineHeight);
+      target.firstElementChild.style.webkitLineClamp = String(Math.max(1, Math.floor((contentRect.height + 0.1) / line)));
+    }
+  }) : null;
   function card(j) {
     const article = el('article','job-card'), top = el('div','job-top');
     if(j.media) {
@@ -77,7 +84,16 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     const summary = j.description || split(j.jd || '', '\n')
       .filter(line => !/^(##|\|)/.test(line) && line.toLowerCase() !== j.title.toLowerCase())
       .slice(0,3).join(' ');
-    if(summary) article.append(el('p','vacancy-text',summary));
+    if(!j.media && j.jd && j.status !== 'sample') {
+      const excerpt = split(j.jd,'\n')
+        .map(line => line.replace(/^#{2,3}\s+/, '').replace(/^\|(.+)\|$/, '$1').trim())
+        .filter(line => line.toLowerCase() !== j.title.toLowerCase() && line !== j.description)
+        .join('\n');
+      const text = el('p','text-only-excerpt');
+      text.append(el('span','vacancy-text',[j.description,excerpt].filter(Boolean).join('\n') || summary));
+      article.append(text);
+      excerptSizer?.observe(text);
+    } else if(summary) article.append(el('p','vacancy-text',summary));
     article.append(tags,bottom);
     return article;
   }
@@ -88,6 +104,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     const sample = jobs.some(j=>j.status==='sample');
     $('jobBadge').hidden = !sample;
     $('count').textContent = results.length+(sample?' vị trí minh họa':' vị trí');
+    excerptSizer?.disconnect();
     grid.replaceChildren(...results.map(card));
     if(!results.length) grid.append(el('div','empty',jobs.length?'Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.':'Hiện chưa có vị trí đang tuyển. Bạn có thể liên hệ FINNIE HR để hỏi về đợt tuyển tiếp theo.'));
   }
