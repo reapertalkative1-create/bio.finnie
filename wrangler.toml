@@ -3,6 +3,8 @@ main = "src/unified-worker.mjs"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
+[build]
+command = "node scripts/prepare-jd-pdf.mjs"
 [assets]
 directory = "./public"
 binding = "ASSETS"

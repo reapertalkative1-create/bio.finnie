@@ -1,6 +1,7 @@
 tools/
 shots/
 node_modules/
+public/js/pdfjs/
 .env
 .env.*
 *.7z

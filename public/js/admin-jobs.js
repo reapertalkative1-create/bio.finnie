@@ -131,11 +131,14 @@
     $('wordStatus').textContent = 'Đang đọc tài liệu…';
     $('readWord').disabled = $('closePost').disabled = $('jdText').readOnly = true;
     try {
-      const {text,title} = await FinnieWord.read(doc);
+      const pdf = /\.pdf$/i.test(doc.name);
+      const reader = pdf ? await import('./jd-pdf.js') : FinnieWord;
+      const {text,title,pages} = await reader.read(doc);
       $('jdText').value = text;
       const position = form.elements.namedItem('title');
       if(!position.value.trim() && title.length<=position.maxLength) position.value=title;
-      $('wordStatus').textContent = doc.name+' · '+text.length.toLocaleString('vi-VN')+' ký tự. Kiểm tra nội dung trước khi lưu.';
+      $('wordStatus').textContent = doc.name+' · '+(pdf ? pages+' trang · ' : '')+text.length.toLocaleString('vi-VN')+' ký tự. '+
+        (pdf ? 'Kiểm tra lại bảng và tiêu đề. Chữ trong ảnh không được trích xuất.' : 'Kiểm tra nội dung trước khi lưu.');
       showJD(true,true);
     } catch (err) {
       $('wordStatus').textContent = wordHint;

@@ -12,7 +12,9 @@
     "local:setup": "node scripts/setup-local.mjs",
     "local:db": "wrangler d1 migrations apply finnie-hr-local --local --config local/wrangler.toml --persist-to .wrangler/local-state",
     "local": "node --disable-warning=ExperimentalWarning scripts/fast-local.mjs",
+    "prelocal:wrangler": "node scripts/prepare-jd-pdf.mjs",
     "local:wrangler": "wrangler dev --local --config local/wrangler.toml --persist-to .wrangler/local-state --ip 127.0.0.1 --port 8787",
+    "prelocal": "node scripts/prepare-jd-pdf.mjs",
     "bridge": "node scripts/bridge-server.mjs",
     "bridge:setup": "node scripts/setup-bridge.mjs",
     "render:setup": "node scripts/setup-render.mjs",
@@ -27,6 +29,7 @@
     "node": ">=22.13"
   },
   "dependencies": {
-    "@noble/hashes": "2.0.1"
+    "@noble/hashes": "2.0.1",
+    "pdfjs-dist": "5.6.205"
   }
 }

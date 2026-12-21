@@ -44,9 +44,9 @@
   <header class="post-header"><h2 id="editTitle">Thêm tin tuyển dụng</h2><button type="button" class="plain" id="closePost" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div class="post-scroll">
    <div class="word-tools">
-    <button type="button" id="readWord">Nhập JD từ Word</button>
-    <input id="wordFile" type="file" accept=".docx" hidden>
-    <small id="wordStatus" role="status">Nội dung Word và các bảng sẽ hiện đầy đủ trong Chi tiết. Chọn .docx tối đa 10 MB.</small>
+    <button type="button" id="readWord">Nhập JD từ Word hoặc PDF</button>
+    <input id="wordFile" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    <small id="wordStatus" role="status">Chọn tệp .docx hoặc PDF có thể chọn chữ, tối đa 10 MB. Bạn có thể sửa và xem trước JD trước khi lưu.</small>
    </div>
    <div class="post-inputs">
     <label class="full">Vị trí tuyển dụng *<input name="title" maxlength="120" required placeholder="Ví dụ: Chuyên viên tuyển dụng"></label>
@@ -71,7 +71,7 @@
    <section class="jd-panel">
     <div class="jd-tools"><label for="jdText">JD chi tiết</label><button id="toggleJD" type="button" aria-pressed="false">Xem trước JD</button></div>
     <div id="jdWriting">
-     <p>Nhập từ Word hoặc dán nội dung. Dùng ## trước tiêu đề và dấu | để phân cách các ô trong bảng.</p>
+     <p>Nhập từ Word, PDF hoặc dán nội dung. Dùng ## trước tiêu đề và dấu | để phân cách các ô trong bảng.</p>
      <textarea id="jdText" name="jd" maxlength="30000" rows="12" placeholder="## Yêu cầu công việc&#10;## Thời gian làm việc&#10;## Lương và phúc lợi"></textarea>
     </div>
     <div id="jdPreview" hidden></div>
@@ -86,5 +86,5 @@
 <script src="/js/api.js?rev=mobile-touch"></script>
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
-<script src="/js/admin-jobs.js?rev=jd-cards-2"></script>
+<script src="/js/admin-jobs.js?rev=jd-pdf-1"></script>
 </body></html>
