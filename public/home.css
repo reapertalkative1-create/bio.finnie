@@ -39,3 +39,76 @@
   :root{--home-gutter:10px}
   .hero h1{font-size:12vw}
 }
+
+/* Underwater backdrop for vacancies. Confine every moving layer to the background. */
+.jobs{position:relative;isolation:isolate}
+.job-sea{
+  position:absolute;inset:-56px calc(-1 * var(--home-gutter)) 0;
+  z-index:-1;overflow:hidden;pointer-events:none;user-select:none;
+  background:linear-gradient(180deg,#063050,#06213e 60%,#03192f);
+  mask-image:linear-gradient(transparent,#000 95px,#000 calc(100% - 75px),transparent)
+}
+.sea-water{
+  position:relative;height:clamp(500px,37.14vw,850px);
+  mask-image:linear-gradient(#000 78%,transparent);
+  background:linear-gradient(90deg,#03182fe6,rgba(3,25,48,.6) 24%,transparent 61%),
+    linear-gradient(#02699433,#02264b38 35%,#041d3840 78%,#06213e),
+    url("/assets/finnie-reef.webp") center top/100% 100% no-repeat
+}
+.sea-light{
+  position:absolute;left:22%;top:-20%;width:76%;height:102%;transform-origin:69% 0;
+  background:conic-gradient(from 155deg at 69% 0,transparent 24deg,
+    #aeffff2b 28deg,transparent 31deg 34deg,#7affff46 38deg,
+    transparent 40deg 49deg,#bcffff30 51deg,transparent 56deg,
+    #abffff4a 62deg,transparent 66deg 68deg,#c7ffff40 69deg,transparent 72deg 80deg,
+    #a3ffff30 83deg,transparent 88deg);
+  mask-image:linear-gradient(#000 15%,transparent 100%)
+}
+.sea-shoal{position:absolute;top:114px;left:60%;width:clamp(315px,27vw,500px);overflow:visible;opacity:.82}
+.sea-air{position:absolute;inset:0;overflow:hidden}
+.sea-air i{
+  position:absolute;top:0;left:var(--x);width:var(--d);aspect-ratio:1;
+  border-radius:50%;border:1px solid #bcfaff70;
+  background:radial-gradient(ellipse at 30% 19%,#fff 0 4%,#b2faff77 7%,transparent 21%),
+    radial-gradient(circle at 44% 42%,transparent 46%,#93ebff47 69%,#e2ffffa3);
+  box-shadow:inset -1px -1px 3px #b3f6ff60,0 0 8px #77f6ff28;
+  opacity:0
+}
+.jobs .section-top{color:#fff;text-shadow:0 2px 10px #03152c}
+.jobs .section-top p,.jobs .count{color:#d1e7f6;text-shadow:0 1px 5px #03152c}
+@media(max-width:980px){
+  .sea-water{background-size:100% 100%,100% 100%,auto 100%;background-position:center,center,62% top}
+  .sea-shoal{width:34%;left:63%;top:122px}
+}
+@media(max-width:650px){
+  .job-sea{top:-25px}
+  .sea-water{
+    height:420px;
+    background-image:linear-gradient(90deg,#031934df,#031d3a63 80%,#02213b40),
+      linear-gradient(transparent 5%,#021f404d 55%,#06213e),url("/assets/finnie-reef.webp");
+    background-position:center,center,69% top
+  }
+  .sea-shoal{top:34px;left:60%;width:44%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sea-light{animation:sea-glint 8s ease-in-out infinite alternate}
+  .sea-shoal{animation:sea-swim 41s linear -12s infinite}
+  .shoal-near{animation:sea-current 5s ease-in-out infinite alternate}
+  .shoal-far{animation:sea-current 7s ease-in-out -5s infinite alternate-reverse}
+  .sea-air i{animation:sea-up var(--time) linear var(--start) infinite}
+  .job-sea:not(.in-view) :is(.sea-light,.sea-shoal,.shoal-near,.shoal-far,.sea-air i){animation-play-state:paused}
+}
+@keyframes sea-glint{from{transform:skewX(-5deg);opacity:.28}to{transform:skewX(6deg);opacity:.92}}
+@keyframes sea-swim{
+  from{transform:translateX(45vw);opacity:0}
+  18%,60%{opacity:.85}
+  to{transform:translateX(-45vw);opacity:0}
+}
+@keyframes sea-current{from{transform:translate(-7px,-5px)}to{transform:translate(10px,9px)}}
+@keyframes sea-up{
+  0%{transform:translate(0,clamp(420px,37vw,850px));opacity:0}
+  18%{opacity:.55}
+  50%{transform:translate(var(--drift),clamp(210px,18.5vw,425px));opacity:.75}
+  90%{opacity:.65}
+  100%{transform:translate(0,-30px);opacity:0}
+}
