@@ -17,6 +17,7 @@
    .filter(scene => scene.el);
   if (!scenes.length) return;
 
+  const support = document.querySelector('#chinh-sach');
   const sheets = new Map();
   let pointer, ticket = 0, last = 0;
   const watch = new ResizeObserver(entries => {
@@ -73,7 +74,7 @@
     watch.observe(scene.el);
   }
 
-  function step(f, scene, rect, dt) {
+  function step(f, scene, rect, dt, visibility) {
     if (!f.bounds) return;
     const { width, minX, maxX, homeY, span } = f.bounds;
     const { length, model } = f;
@@ -86,7 +87,7 @@
     const dx = pointer ? pointer.x - rect.left - f.x : Infinity;
     const dy = pointer ? pointer.y - rect.top - f.y : Infinity;
     // Capsule instead of a point hit test, so the nose and tail are responsive.
-    const near = Math.hypot(Math.max(0, Math.abs(dx) - length * .34), dy) < 32 + length * .12;
+    const near = visibility > .25 && Math.hypot(Math.max(0, Math.abs(dx) - length * .34), dy) < 32 + length * .12;
     if (near && !f.cooldown && !f.turn) {
       f.escape = 1.65;
       f.cooldown = 2.15;
@@ -132,7 +133,7 @@
     const scale = .91 + .09 * Math.sin(.42 * f.clock) + .06 * Math.sin(angle);
     const shade = scene.layer === '.hero-sea' && width > 650 && f.lane > .15
       ? clamp((f.x / width - .25) * 5, .28, 1) : 1;
-    f.node.style.opacity = (.96 * shade * f.depth).toFixed(2);
+    f.node.style.opacity = (.96 * shade * f.depth * visibility).toFixed(2);
     f.node.style.transform = 'translate3d(' + (f.x - length/2) + 'px,' + (f.y - length/4) +
       'px,0) rotate(' + pitch + 'rad) scale(' + (-f.direction * scale) + ',' + scale + ')';
   }
@@ -142,11 +143,21 @@
     if (now - last < 1000 / 36) return;
     const dt = Math.min(.06, (now - last) / 1000);
     last = now;
+    // The seabed is fixed behind the other scenes. Don't scare its swimmers
+    // through the surface or jobs layer before they come into view.
+    const bedTop = support ? support.getBoundingClientRect().top : 0;
     const rects = scenes.map(scene => scene.el.getBoundingClientRect());
     for (const [i,scene] of scenes.entries()) {
       const rect = rects[i];
       if (rect.bottom < 0 || rect.top > innerHeight) continue;
-      for (const f of scene.fish) step(f, scene, rect, dt);
+      for (const f of scene.fish) {
+        const visibility = scene.layer === '.deep-sea' ? clamp((f.y + f.length * .25 - bedTop) / 80, 0, 1) : 1;
+        if (!visibility) {
+          if (f.node.style.opacity !== '0') f.node.style.opacity = '0';
+          continue;
+        }
+        step(f, scene, rect, dt, visibility);
+      }
     }
   }
   function sync() {
