@@ -1,0 +1,127 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import worker from '../src/unified-worker.mjs';
+
+const api = '/api/admin/jobs';
+function fixture(t) {
+  const db = new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
+  const headers = {};
+  for(const [role,char] of [['admin','a'],['staff','b']]) {
+    const token = char.repeat(64);
+    db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(createHash('sha256').update(token).digest('hex'),role,Date.now()+60000);
+    headers[role] = {cookie:'finnie_session='+token};
+  }
+  function prepare(sql,args=[]) {
+    return {
+      bind(...values){return prepare(sql,values)},
+      async first(){return db.prepare(sql).get(...args) || null},
+      async all(){return {results:db.prepare(sql).all(...args)}},
+      async run(){return {meta:db.prepare(sql).run(...args)}}
+    };
+  }
+  const files = new Map([['existing-cv','untouched']]);
+  const env = {
+    DB:{prepare,async batch(statements){
+      db.exec('BEGIN');
+      try {
+        const results = [];
+        for(const s of statements) results.push(await s.run());
+        db.exec('COMMIT');
+        return results;
+      } catch(error) {db.exec('ROLLBACK');throw error}
+    }},
+    CV_BUCKET:{
+      async put(key,data){files.set(key,new Uint8Array(await new Response(data).arrayBuffer()))},
+      async get(key,{range}={}){
+        const data = files.get(key);
+        return data ? {body:range ? data.slice(range.offset,range.offset+range.length) : data} : null;
+      },
+      async delete(key){files.delete(key)}
+    },
+    ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}
+  };
+  function get(path,role='guest',extra={},method='GET',body) {
+    return worker.fetch(new Request('https://test.invalid'+path,{method,headers:{...headers[role],...extra},body}),env,{});
+  }
+  async function list(admin=false) {
+    const response = await get(admin?api:'/api/jobs',admin?'admin':'guest');
+    assert.equal(response.status,200);
+    return (await response.json()).items;
+  }
+  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế'}={}) {
+    const form = new FormData();
+    for(const [key,value] of Object.entries({title,category:'Sáng tạo',description:'Mô tả',status})) form.set(key,value);
+    if(file) form.set('media',file);
+    if(remove) form.set('remove','1');
+    return get(api+(id?'/'+id:''),role,{'X-Finnie-Request':'1','If-Match':String(version)},id?'PUT':'POST',form);
+  }
+  const del=(id,version)=>get(api+'/'+id,'admin',{'X-Finnie-Request':'1','If-Match':String(version)},'DELETE');
+  return {db,get,save,list,del,files};
+}
+const image = () => new File([readFileSync(new URL('../public/assets/cv-search.webp',import.meta.url))],'cv.webp',{type:'image/webp'});
+test('Job administration requires an admin session and same-site writes',async t=>{
+  const {get,save,list,db} = fixture(t);
+  assert.equal((await list()).length,6);
+  for(const page of ['/admin/jobs','/admin/jobs/','/admin-jobs.html']) {
+    assert.equal((await get(page)).status,303);
+    assert.equal((await get(page,'staff')).status,403);
+    assert.equal(await (await get(page,'admin')).text(),'/admin-jobs.html');
+  }
+  assert.equal((await get(api)).status,401);
+  assert.equal((await save({role:'staff'})).status,403);
+  assert.equal((await get(api,'admin',{},'POST')).status,403);
+  assert.equal((await get(api,'admin',{'X-Finnie-Request':'1',Origin:'https://other.invalid'},'POST')).status,403);
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='job_posts'").get().n,0);
+});
+test('Draft files stay private, edits use versions, publication retires samples and cleanup is scoped to job files',async t=>{
+  const {get,save,del,list,files} = fixture(t);
+  const file=image();
+  const res=await save({file});
+  assert.equal(res.status,201);
+  const {id}=await res.json();
+  const draft=(await list(true)).find(j=>j.id===id);
+  assert.equal(draft.status,'draft');
+  assert.equal((await list()).length,6);
+  assert.equal((await get(draft.media.url)).status,401);
+  assert.equal((await get(draft.media.url,'admin')).status,200);
+  assert.equal((await get('/api/jobs/'+id+'/media?v=1')).status,404);
+  assert.equal((await save({id,status:'published'})).status,200);
+  const jobs=await list(),url=jobs[0].media.url;
+  assert.equal(jobs.length,1);
+  assert.equal(jobs[0].version,2);
+  assert.equal((await save({id,version:1})).status,409);
+  assert.equal((await del(id,1)).status,409);
+  const head=await get(url,'guest',{},'HEAD');
+  assert.equal(head.headers.get('Content-Length'),String(file.size));
+  const part=await get(url,'guest',{Range:'bytes=1-5'});
+  assert.equal(part.status,206);
+  assert.equal(part.headers.get('Content-Range'),'bytes 1-5/'+file.size);
+  assert.deepEqual(await part.arrayBuffer(),await file.slice(1,6).arrayBuffer());
+  assert.equal((await get(url,'guest',{Range:'bytes='+file.size+'-'})).status,416);
+  assert.equal((await save({id,version:2,file:image()})).status,200);
+  assert.deepEqual(await list(),[]);
+  assert.equal((await get(url)).status,404);
+  assert.equal(files.size,2);
+  assert.equal((await save({id,version:3,remove:true})).status,200);
+  assert.equal(files.size,1);
+  assert.equal((await save({id,version:4,file:image(),status:'published'})).status,200);
+  assert.equal((await del(id,5)).status,200);
+  assert.deepEqual(await list(),[]);
+  assert.deepEqual([...files],[['existing-cv','untouched']]);
+});
+test('Reject invalid content and media before storing a job, and never restore deleted examples',async t=>{
+  const {save,list,files,del} = fixture(t);
+  assert.equal((await save({title:'   '})).status,400);
+  assert.equal((await save({status:'sample'})).status,400);
+  assert.equal((await save({file:new File(['<script>bad</script>'],'a.png',{type:'image/png'})})).status,415);
+  assert.equal((await save({file:new File(['bad'],'a.svg',{type:'image/svg+xml'})})).status,415);
+  assert.equal(files.size,1);
+  for(const j of await list(true)) assert.equal((await del(j.id,j.version)).status,200);
+  assert.deepEqual(await list(true),[]);
+  assert.deepEqual(await list(),[]);
+});

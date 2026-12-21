@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#061a31"><title>FINNIE HR — Việc làm cùng Finnie</title>
 <link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/css/vacancies.css">
 <link rel="stylesheet" href="/css/fonts.css?rev=mobile-touch">
 <link rel="icon" type="image/webp" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/finnie-nav.css">
@@ -31,8 +32,8 @@
 <main id="home">
 <section class="hero"><div class="bubbles" aria-hidden="true"></div><div class="wrap hero-inner"><div class="hero-content"><div class="eyebrow">FINNIE HR · Kết nối cơ hội</div><h1>Việc làm mới.<span>Hành trình mới.</span></h1><p>Cùng Finnie khám phá cơ hội nghề nghiệp, chuẩn bị CV và tự tin chinh phục công việc phù hợp với bạn.</p><div class="hero-actions"><a class="button primary" href="#jobs">Khám phá việc làm <span>→</span></a><a class="button secondary" href="https://t.me/finnhr" data-link="hr" target="_blank" rel="noopener">✈ Gặp HR ngay</a></div><div class="under-note"><span>✦</span> Đồng hành cùng bạn trên mỗi chặng đường nghề nghiệp.</div></div></div></section>
 <div class="wrap shortcuts" aria-label="Công cụ tuyển dụng"><a class="shortcut" href="/cv" data-link="cv"><span class="shortcut-ico">▤</span><div><strong>Finnie CV</strong><small>Tạo hồ sơ chuyên nghiệp</small></div><span class="arrow">↗</span></a><a class="shortcut" href="/typing/" data-link="typing"><span class="shortcut-ico">⌨</span><div><strong>Finnie Typing</strong><small>Kiểm tra tốc độ đánh máy</small></div><span class="arrow">↗</span></a><a class="shortcut" href="https://t.me/vieclamonl_finn" data-link="channel" target="_blank" rel="noopener"><span class="shortcut-ico">✈</span><div><strong>Kênh tuyển dụng</strong><small>Theo dõi thông tin việc làm</small></div><span class="arrow">↗</span></a></div>
-<section class="wrap jobs" id="jobs"><div class="section-top"><div><div class="eyebrow">Cơ hội nghề nghiệp</div><h2>Việc làm nổi bật</h2><p>Tìm vị trí phù hợp với kỹ năng và định hướng của bạn.</p></div><span class="demo">Danh sách minh họa</span></div>
-<form class="filters" id="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Tìm vị trí công việc" placeholder="Tìm kiếm vị trí công việc..."></label><select id="category" aria-label="Bộ phận"><option value="">Tất cả bộ phận</option><option value="Kinh doanh">Kinh doanh</option><option value="Marketing">Marketing</option><option value="Vận hành">Vận hành</option><option value="Công nghệ">Công nghệ</option><option value="Sáng tạo">Sáng tạo</option></select><button type="submit" class="button primary">Tìm việc</button></form><div class="count" id="count" role="status"></div><div class="job-grid" id="job-grid"></div></section>
+<section class="wrap jobs" id="jobs"><div class="section-top"><div><div class="eyebrow">Cơ hội nghề nghiệp</div><h2>Việc làm nổi bật</h2><p>Tìm vị trí phù hợp với kỹ năng và định hướng của bạn.</p></div><span class="demo" id="jobBadge" hidden>Danh sách minh họa</span></div>
+<form class="filters" id="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Tìm vị trí công việc" placeholder="Tìm kiếm vị trí công việc..."></label><select id="category" aria-label="Bộ phận"><option value="">Tất cả bộ phận</option></select><button type="submit" class="button primary">Tìm việc</button></form><div class="count" id="count" role="status"></div><div class="job-grid" id="job-grid"></div></section>
 <section class="wrap support" id="chinh-sach" aria-labelledby="support-title">
   <div class="reef">
     <img src="/assets/finnie-shield.webp" alt="Cá heo Finnie đội nón nấm, cầm khiên bảo vệ" width="1254" height="1254" loading="lazy" decoding="async">
@@ -213,7 +214,7 @@
 <h4 id="huong-dan-tim-hieu" tabindex="-1">1. Tìm hiểu về FINNIE HR</h4>
 <p>FINNIE HR giúp bạn tìm hiểu cơ hội nghề nghiệp, chuẩn bị CV và kết nối với người phụ trách tuyển dụng. Trên website, bạn có thể xem <a href="#jobs">các nhóm việc làm</a>, <a href="/cv">tạo hồ sơ cá nhân</a> và <a href="/typing/">kiểm tra tốc độ đánh máy</a>.</p>
 <p>Chúng tôi đề cao các giá trị <strong>minh bạch, tôn trọng, hiệu quả và phát triển bền vững</strong>. Hãy bắt đầu bằng việc tìm hiểu tên đơn vị tuyển dụng, công việc hằng ngày, nơi làm việc, thời gian thử việc và cách tính thu nhập.</p>
-<blockquote>Danh sách vị trí trên Trang chủ hiện mang tính minh họa. Hãy hỏi FINNIE HR để xác nhận vị trí đang tuyển và nhận bản mô tả công việc mới nhất.</blockquote>
+<blockquote>Các vị trí trong danh sách có nhãn “Danh sách minh họa” là tin mẫu. Hãy hỏi FINNIE HR để xác nhận vị trí đang tuyển và nhận bản mô tả công việc mới nhất.</blockquote>
 <h4 id="huong-dan-dieu-kien" tabindex="-1">2. Điều kiện ứng tuyển</h4>
 <p>Điều kiện cụ thể phụ thuộc vào từng vị trí. Bạn có thể dùng danh sách sau để đối chiếu với yêu cầu của nhà tuyển dụng trước khi gửi hồ sơ.</p>
 <ul>
@@ -351,5 +352,5 @@
   <div class="reader-body" tabindex="0" role="region" aria-labelledby="reader-heading"></div>
 </dialog>
 <footer class="footer"><div class="wrap"><a href="/" class="logo"><img class="fn-footer-logo" src="/assets/finnie-logo.webp" width="39" height="44" alt="">FINNIE <mark>HR</mark></a><span>© FINNIE HR · Kết nối cơ hội nghề nghiệp</span><a href="#chinh-sach">Chính sách &amp; hỗ trợ</a><a href="#home">Về đầu trang ↑</a></div></footer>
-<dialog id="job-dialog" aria-labelledby="job-title"><div class="dialog-top"><span class="eyebrow">Vị trí minh họa</span><button class="close" aria-label="Đóng">×</button></div><h2 id="job-title"></h2><div class="dialog-body" id="job-body"></div><div class="dialog-actions"><a class="button primary" href="https://t.me/finnhr" data-link="hr" target="_blank" rel="noopener">Hỏi HR về vị trí</a><a class="button secondary" href="/cv" data-link="cv">Tạo CV ↗</a></div></dialog>
-<script src="/home.js?rev=nav-1" defer></script></body></html>
+<dialog id="job-dialog" aria-labelledby="job-title"><div class="dialog-top"><span class="eyebrow" id="jobKind">Vị trí minh họa</span><button class="close" aria-label="Đóng">×</button></div><h2 id="job-title"></h2><div class="dialog-body" id="job-body"></div><div class="dialog-actions"><a class="button primary" href="https://t.me/finnhr" data-link="hr" target="_blank" rel="noopener">Hỏi HR về vị trí</a><a class="button secondary" href="/cv" data-link="cv">Tạo CV ↗</a></div></dialog>
+<script src="/home.js?rev=jobs-1" defer></script></body></html>

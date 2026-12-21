@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tin tuyển dụng | FINNIE HR</title>
+<link rel="icon" href="/assets/finnie-logo.webp">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/dialog.css">
+<link rel="stylesheet" href="/css/desk.css?rev=1"></head>
+<body class="desk job-desk"><header class="admin-header desk-header">
+  <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
+  <nav class="desk-switch" aria-label="Không gian quản trị">
+    <a href="/admin" ><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l5 5v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2M14 3v6h6M8 13h8M8 17h5"/></svg>Quản lý CV</a>
+    <a href="/admin/jobs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 5 18 0M12 13v3"/></svg>Quản lý việc làm</a>
+  </nav>
+  <nav class="admin-nav"><a href="/#jobs" target="_blank" rel="noopener" class="v5-nav">Trang chủ ↗</a><button class="v5-nav" id="logout" type="button">Đăng xuất</button></nav>
+</header>
+<main class="as-workspace"><section class="admin-hero desk-title">
+ <div><span class="as-kicker">FINNIE HR &nbsp; / &nbsp; TUYỂN DỤNG</span>
+ <h1>Tin tuyển dụng</h1></div>
+ <div class="desk-actions"><button type="button" id="refresh" aria-label="Làm mới" title="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3"/></svg></button>
+ <button type="button" class="desk-primary" id="newJob"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Thêm tin</button>
+ </div>
+</section>
+<section class="posting-panel">
+ <div class="posting-tools">
+   <div id="statuses" aria-label="Trạng thái tin" role="group">
+    <button type="button" aria-pressed="true" data-state="">Tất cả <b>0</b></button>
+    <button type="button" aria-pressed="false" data-state="published">Đang đăng <b>0</b></button>
+    <button type="button" aria-pressed="false" data-state="draft">Bản nháp <b>0</b></button>
+    <button type="button" aria-pressed="false" data-state="sample">Tin mẫu <b>0</b></button>
+   </div>
+   <label class="job-search"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input type="search" id="jobSearch" aria-label="Tìm tin" placeholder="Tìm vị trí, bộ phận, địa điểm"></label>
+ </div>
+ <p id="sampleInfo" hidden>Các tin mẫu trên Trang chủ sẽ chuyển về bản nháp khi bạn đăng tin thật đầu tiên.</p>
+ <p id="jobError" role="alert"></p>
+ <div class="job-row job-head" aria-hidden="true"><span>Vị trí tuyển dụng</span><span>Địa điểm &amp; lương</span><span>Trạng thái</span><span>Cập nhật</span><span>Thao tác</span></div>
+ <div id="jobList" aria-live="polite">Đang tải tin tuyển dụng…</div>
+ <div class="job-pagination"><span id="shown"></span><button id="older" type="button">Trước</button><button id="newer" type="button">Sau</button></div>
+</section>
+</main>
+<div id="jobNotice" role="status"></div>
+<dialog id="jobEditor" aria-labelledby="editTitle">
+ <form id="posting">
+  <header class="post-header"><h2 id="editTitle">Thêm tin tuyển dụng</h2><button type="button" class="plain" id="closePost" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="post-scroll">
+   <div class="post-inputs">
+    <label class="full">Vị trí tuyển dụng *<input name="title" maxlength="120" required placeholder="Ví dụ: Chuyên viên tuyển dụng"></label>
+    <label>Bộ phận *<input name="category" list="departments" maxlength="70" required placeholder="Chọn hoặc nhập mới"></label>
+    <datalist id="departments"></datalist>
+    <label>Địa điểm<input name="location" maxlength="150" placeholder="Tỉnh, thành phố hoặc từ xa"></label>
+    <label>Mức lương<input name="salary" maxlength="100" placeholder="Thỏa thuận"></label>
+    <label>Hình thức<input name="mode" list="modes" maxlength="60" placeholder="Toàn thời gian"></label>
+    <datalist id="modes"><option>Toàn thời gian</option><option>Bán thời gian</option><option>Từ xa</option><option>Kết hợp</option><option>Thực tập</option></datalist>
+    <label class="full">Mô tả công việc *<textarea name="description" maxlength="6000" rows="5" required placeholder="Công việc, yêu cầu và quyền lợi"></textarea></label>
+    <label class="full">Nhiệm vụ cụ thể<textarea name="tasks" maxlength="5000" rows="3" placeholder="Mỗi nhiệm vụ một dòng"></textarea></label>
+    <label class="full">Kỹ năng<input name="tags" maxlength="250" placeholder="Ví dụ: Giao tiếp, Tin học văn phòng"></label>
+   </div>
+   <aside class="post-visual">
+    <h3>Ảnh hoặc video</h3>
+    <div id="assetPreview"></div>
+    <div class="file-tools"><button type="button" id="pickFile"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg><span>Chọn tệp</span></button><button type="button" id="detach" hidden>Gỡ tệp</button></div>
+    <input type="file" id="upload" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+    <small>JPG, PNG, WebP tối đa 6 MB. MP4, WebM tối đa 16 MB. Tệp sẽ hiển thị công khai khi đăng tin.</small>
+    <p id="fileName"></p>
+   </aside>
+  </div>
+  <footer><p id="postError" role="alert"></p><button type="submit" value="draft" id="draft">Lưu nháp</button><button type="submit" value="published" class="desk-primary" id="publish">Đăng tin</button></footer>
+ </form>
+</dialog>
+<script src="/js/dialog.js?rev=mobile-touch"></script>
+<script src="/js/api.js?rev=mobile-touch"></script>
+<script src="/js/admin-jobs.js"></script>
+</body></html>

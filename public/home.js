@@ -2,17 +2,108 @@
 // Các công cụ FINNIE chạy chung domain với trang chủ.
 const LINKS={cv:"/cv",typing:"/typing/",channel:"https://t.me/vieclamonl_finn",hr:"https://t.me/finnhr"};
 document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link]});
-const JOBS=[
-{title:"SALE ONLINE",category:"Kinh doanh",icon:"↗",description:"Tư vấn khách hàng và hỗ trợ hoạt động bán hàng trực tuyến.",tags:["Giao tiếp","Tư vấn"],tasks:["Tiếp nhận và tư vấn nhu cầu khách hàng.","Theo dõi, hỗ trợ và ghi nhận thông tin công việc."]},
-{title:"ADS BRAND",category:"Marketing",icon:"◎",description:"Lập kế hoạch và triển khai hoạt động quảng cáo thương hiệu.",tags:["Quảng cáo","Sáng tạo"],tasks:["Hỗ trợ xây dựng nội dung và chiến dịch quảng cáo.","Theo dõi hiệu quả và đề xuất tối ưu."]},
-{title:"CSKH",category:"Vận hành",icon:"♧",description:"Đồng hành, hỗ trợ và giải đáp thông tin cho khách hàng.",tags:["Hỗ trợ","Giao tiếp"],tasks:["Tiếp nhận và giải đáp các câu hỏi của khách hàng.","Chuyển các yêu cầu cần xử lý tới bộ phận liên quan."]},
-{title:"IT SEO / DEV",category:"Công nghệ",icon:"⌘",description:"Phát triển, vận hành và tối ưu hệ thống website.",tags:["Website","Công nghệ"],tasks:["Hỗ trợ phát triển và bảo trì website.","Phân tích, tối ưu trải nghiệm và hiệu năng."]},
-{title:"MEDIA / PR",category:"Sáng tạo",icon:"◈",description:"Lên ý tưởng và xây dựng nội dung truyền thông.",tags:["Nội dung","Truyền thông"],tasks:["Đề xuất ý tưởng nội dung theo định hướng thương hiệu.","Phối hợp xây dựng và quản lý sản phẩm truyền thông."]},
-{title:"HR",category:"Vận hành",icon:"♙",description:"Kết nối ứng viên và hỗ trợ quy trình tuyển dụng.",tags:["Tuyển dụng","Nhân sự"],tasks:["Hỗ trợ tiếp nhận và trao đổi với ứng viên.","Theo dõi quy trình tuyển dụng và cập nhật hồ sơ."]}
-];
-const grid=document.querySelector("#job-grid"),q=document.querySelector("#query"),cat=document.querySelector("#category");
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
-function render(){const keyword=norm(q.value.trim());const results=JOBS.map((j,i)=>({...j,i})).filter(j=>(!keyword||norm([j.title,j.category,j.description,...j.tags].join(" ")).includes(keyword))&&(!cat.value||j.category===cat.value));document.querySelector("#count").textContent=results.length+" vị trí minh họa";grid.innerHTML=results.length?results.map(j=>`<article class="job-card"><div class="job-top"><span class="job-icon">${j.icon}</span><span class="type">${j.category}</span></div><h3>${j.title}</h3><p>${j.description}</p><div class="job-meta">${j.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="job-bottom"><span>Liên hệ HR để xác nhận</span><button class="details" data-job="${j.i}">Chi tiết →</button></div></article>`).join(""):'<div class="empty">Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.</div>'}
-q.addEventListener("input",render);cat.addEventListener("change",render);document.querySelector("#filters").addEventListener("submit",e=>{e.preventDefault();render()});render();
-const dialog=document.querySelector("#job-dialog");grid.addEventListener("click",e=>{const btn=e.target.closest("[data-job]");if(!btn)return;const j=JOBS[Number(btn.dataset.job)];document.querySelector("#job-title").textContent=j.title;document.querySelector("#job-body").innerHTML=`<p>${j.description}</p><strong>Công việc tham khảo</strong><ul>${j.tasks.map(t=>`<li>${t}</li>`).join("")}</ul><p>Đây là nội dung minh họa, chưa xác nhận tuyển dụng thực tế. Hãy liên hệ Finnie HR để biết thêm thông tin chính thức.</p>`;dialog.showModal()});dialog.querySelector(".close").addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+(() => {
+  const $ = id => document.getElementById(id);
+  const grid = $('job-grid'), q = $('query'), cat = $('category'), dialog = $('job-dialog');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  const split = (s,sep) => s.split(sep).map(x=>x.trim()).filter(Boolean);
+  let jobs;
+  function el(tag,cls,text) {
+    const n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text) n.textContent = text;
+    return n;
+  }
+  function artwork(job,full) {
+    const video = job.media.type.startsWith('video/');
+    const node = el(video?'video':'img',full?'vacancy-media':'vacancy-cover');
+    if(video) {
+      node.controls = full;
+      node.playsInline = true;
+      node.preload = 'metadata';
+      node.muted = !full;
+    } else {
+      node.alt = 'Ảnh tuyển dụng '+job.title;
+      node.loading = full?'eager':'lazy';
+    }
+    node.src = job.media.url;
+    return node;
+  }
+  function show(job) {
+    const sample = job.status === 'sample', body = $('job-body');
+    $('jobKind').textContent = sample?'Vị trí minh họa':job.category;
+    $('job-title').textContent = job.title;
+    body.replaceChildren();
+    if(job.media) body.append(artwork(job,true));
+    const info = [job.location,job.mode,job.salary].filter(Boolean);
+    if(info.length) body.append(el('strong','vacancy-info',info.join(' · ')));
+    body.append(el('p','vacancy-text',job.description));
+    if(job.tasks) {
+      const list = el('ul');
+      for(const task of split(job.tasks,'\n')) list.append(el('li','',task));
+      body.append(el('strong','',sample?'Công việc tham khảo':'Nhiệm vụ cụ thể'),list);
+    }
+    if(job.tags) body.append(el('p','','Kỹ năng phù hợp gồm '+job.tags+'.'));
+    if(sample) body.append(el('p','','Đây là nội dung minh họa, chưa xác nhận tuyển dụng thực tế. Hãy liên hệ FINNIE HR để biết thêm thông tin chính thức.'));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  function card(j) {
+    const article = el('article','job-card'), top = el('div','job-top');
+    if(j.media) {
+      const cover = el('button','vacancy-open');
+      cover.setAttribute('aria-label','Xem tệp của '+j.title);
+      cover.append(artwork(j,false));
+      if(j.media.type.startsWith('video/')) cover.append(el('span','','▶ Xem video'));
+      cover.onclick = () => show(j);
+      article.append(cover);
+    }
+    const symbol = ['↗','◎','♧','⌘','◈','♙'][Number(j.id.split('-')[1])];
+    top.append(el('span','job-icon',j.status==='sample'?symbol:'↗'),el('span','type',j.category));
+    article.append(top,el('h3','',j.title));
+    if(j.location || j.mode) article.append(el('div','vacancy-info',[j.location,j.mode].filter(Boolean).join(' · ')));
+    const tags = el('div','job-meta');
+    for(const tag of split(j.tags,',').slice(0,4)) tags.append(el('span','',tag));
+    const bottom = el('div','job-bottom'), action = el('button','details','Chi tiết →');
+    action.dataset.job = j.id;
+    action.onclick = () => show(j);
+    bottom.append(el('span','',j.status==='sample'?'Liên hệ HR để xác nhận':j.salary||'Lương thỏa thuận'),action);
+    article.append(el('p','vacancy-text',j.description),tags,bottom);
+    return article;
+  }
+  function render() {
+    if(!jobs) return;
+    const keyword = norm(q.value.trim());
+    const results = jobs.filter(j=>(!cat.value || cat.value===j.category) && norm([j.title,j.category,j.tags,j.location,j.mode,j.description].join(' ')).includes(keyword));
+    const sample = jobs.some(j=>j.status==='sample');
+    $('jobBadge').hidden = !sample;
+    $('count').textContent = results.length+(sample?' vị trí minh họa':' vị trí');
+    grid.replaceChildren(...results.map(card));
+    if(!results.length) grid.append(el('div','empty',jobs.length?'Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.':'Hiện chưa có vị trí đang tuyển. Bạn có thể liên hệ FINNIE HR để hỏi về đợt tuyển tiếp theo.'));
+  }
+  async function loadJobs() {
+    $('count').textContent = 'Đang tải vị trí…';
+    grid.replaceChildren();
+    try {
+      const response = await fetch('/api/jobs',{cache:'no-store'});
+      if(!response.ok) throw Error();
+      jobs = (await response.json()).items;
+      cat.replaceChildren(new Option('Tất cả bộ phận',''));
+      for(const value of new Set(jobs.map(j=>j.category))) cat.add(new Option(value,value));
+      render();
+    } catch {
+      jobs = null;
+      $('count').textContent = 'Chưa tải được tin tuyển dụng.';
+      const retry = el('button','button secondary','Thử lại');
+      retry.onclick = loadJobs;
+      grid.replaceChildren(retry);
+    }
+  }
+  q.oninput = cat.onchange = render;
+  $('filters').onsubmit = e => {e.preventDefault();render();};
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('close',()=> $('job-body').replaceChildren());
+  loadJobs();
+})();
 const bubbles=document.querySelector(".bubbles");for(let i=0;i<18;i++){const b=document.createElement("span");b.className="bubble";b.style.setProperty("--x",((i*17+11)%100)+"%");b.style.setProperty("--size",(7+i%5*5)+"px");b.style.setProperty("--duration",(8+i%6*2)+"s");b.style.setProperty("--delay",(-i*1.7)+"s");bubbles.append(b)};for(let i=0;i<4;i++){const f=document.createElement("span");f.className="swim-fish";f.textContent=i%2?"🐠":"🐟";f.style.setProperty("--y",(12+i*19)+"%");f.style.setProperty("--fish-size",(17+i%3*5)+"px");f.style.setProperty("--fish-speed",(18+i*6)+"s");f.style.setProperty("--fish-delay",(-i*9-2)+"s");bubbles.append(f)}

@@ -1,0 +1,18 @@
+#job-grid .job-card,#job-dialog{min-width:0;overflow-wrap:anywhere}
+#category{min-width:0;text-overflow:ellipsis;max-width:100%}
+.job-card .job-icon{flex-shrink:0}
+.job-card .type{white-space:normal;text-align:right}
+.vacancy-open{position:relative;display:block;background:#061d32;border:0;padding:0;width:100%;margin-bottom:16px;border-radius:12px;overflow:hidden}
+.vacancy-open span{position:absolute;inset:auto auto 10px 10px;background:#041d31dc;border-radius:18px;padding:6px 14px;font-size:13px;color:white}
+.vacancy-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.vacancy-info{color:#85ecf6;font-size:14px;margin:0 0 10px}
+.vacancy-text{white-space:pre-wrap}
+.job-card .vacancy-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#job-dialog{max-width:min(660px,calc(100% - 28px));max-height:90dvh;overscroll-behavior:contain}
+#job-dialog .dialog-top{position:sticky;top:-28px;z-index:2;padding:10px 0;background:#0d2c46}
+#job-dialog .close{flex:none}
+.vacancy-media{width:100%;max-height:54dvh;object-fit:contain;display:block;background:#061d32;border-radius:14px;margin-bottom:18px}
+@media(prefers-reduced-motion:no-preference){
+ .vacancy-cover{transition:transform .35s ease}
+ .vacancy-open:hover .vacancy-cover{transform:scale(1.035)}
+}
