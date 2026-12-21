@@ -1,5 +1,5 @@
 
-:root{--bg:#06162b;--surface:#0a233d;--cyan:#58e2ec;--muted:#9fb6cf;--white:#edfaff;--gold:#ffe18b;--line:#23506a;--hero:url("/home-hero.webp")}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--white);font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 80% 4%,#0b4563 0%,transparent 38%),linear-gradient(#061b32,#06152a 65%,#09253c);font-size:15px;line-height:1.55}button,input,select,a{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:4px}svg{display:block} .wrap{width:calc(100% - 2 * var(--home-gutter));margin:auto}
+:root{--bg:#06162b;--surface:#0a233d;--cyan:#58e2ec;--muted:#9fb6cf;--white:#edfaff;--gold:#ffe18b;--line:#23506a;--hero:url("/home-hero.webp?rev=cap-2")}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--white);font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 80% 4%,#0b4563 0%,transparent 38%),linear-gradient(#061b32,#06152a 65%,#09253c);font-size:15px;line-height:1.55}button,input,select,a{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:4px}svg{display:block} .wrap{width:calc(100% - 2 * var(--home-gutter));margin:auto}
 :root{--home-gutter:clamp(32px,3vw,64px)}
 .fn-header .fn-bar{max-width:none;padding-inline:var(--home-gutter)}
 @media(max-width:1170px){:root{--home-gutter:16px}}
@@ -152,4 +152,25 @@ body .fn-header{
   50%{transform:translate(var(--drift),50cqh);opacity:.75}
   90%{opacity:.65}
   100%{transform:translate(0,-30px);opacity:0}
+}
+
+/* The 3D greeting needs a clear lagoon behind it. The still illustration remains
+   available when motion is disabled or the renderer is unavailable. */
+@media (prefers-reduced-motion:no-preference){
+  .hero:not(.finnie-still){--hero:url("/assets/finnie-lagoon.webp")}
+}
+.finnie-visit{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none;user-select:none}
+.finnie-visit>*{position:absolute;left:0;top:0;pointer-events:none}
+.finnie-visit canvas{max-width:none;max-height:none;transform-origin:center}
+.finnie-visit i{width:14px;height:14px;border-radius:50%;box-shadow:inset 1px 1px 3px #cfffff90,0 0 8px #a5ffff4f;border:1px solid #cfffffb0;background:radial-gradient(circle at 28% 22%,white 0 4%,transparent 22%)}
+.finnie-hello{
+  padding:.56em .94em;border-radius:1.35em 1.35em 1.35em .28em;
+  font:950 clamp(16px,1.35vw,25px)/1.23 'Nunito Sans',system-ui,sans-serif;
+  color:#053866;white-space:nowrap;transform-origin:bottom left;
+  background:linear-gradient(#fff,#dcfbff);border:2px solid #fff;
+  box-shadow:0 6px 24px #02427845,inset 0 -3px 0 #c1eff9;
+}
+@media(max-width:650px){
+  .finnie-hello{font-size:14px;padding:.5em .73em}
+  .finnie-visit{height:var(--art-height)}
 }
