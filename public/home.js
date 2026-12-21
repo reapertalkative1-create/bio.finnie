@@ -153,26 +153,28 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
   dialog.addEventListener('close',()=> $('job-body').replaceChildren());
   loadJobs();
 })();
-const bubbles=document.querySelector(".bubbles");for(let i=0;i<18;i++){const b=document.createElement("span");b.className="bubble";b.style.setProperty("--x",((i*17+11)%100)+"%");b.style.setProperty("--size",(7+i%5*5)+"px");b.style.setProperty("--duration",(8+i%6*2)+"s");b.style.setProperty("--delay",(-i*1.7)+"s");bubbles.append(b)};for(let i=0;i<4;i++){const f=document.createElement("span");f.className="swim-fish";f.textContent=i%2?"🐠":"🐟";f.style.setProperty("--y",(12+i*19)+"%");f.style.setProperty("--fish-size",(17+i%3*5)+"px");f.style.setProperty("--fish-speed",(18+i*6)+"s");f.style.setProperty("--fish-delay",(-i*9-2)+"s");bubbles.append(f)}
 
-// Decorative only. Pause the reef when it scrolls out of view.
+// Each scene has its own current. Pause the layers that have scrolled off screen.
 (() => {
-  const water = document.querySelector('.sea-water');
-  if (!water) return;
-  const air = water.querySelector('.sea-air');
-  for(let i=0;i<26;i++) {
-    const bubble = document.createElement('i');
-    const duration = 13+i%7*2;
-    bubble.style.setProperty('--x', (2+(i*37)%97)+'%');
-    bubble.style.setProperty('--d', (4+(i*7)%18)+'px');
-    bubble.style.setProperty('--drift', (i%2 ? 1 : -1)*(10+i%6*4)+'px');
-    bubble.style.setProperty('--time', duration+'s');
-    bubble.style.setProperty('--start', -(i*3.73%duration)+'s');
-    air.append(bubble);
+  const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.closest('.sea-scene').classList.toggle('in-view', entry.isIntersecting);
+    }
+  });
+  for (const scene of document.querySelectorAll('.sea-scene')) {
+    const air = scene.querySelector('.sea-air');
+    const count = scene.classList.contains('job-sea') ? 26 : 18;
+    for (let i = 0; i < count; i++) {
+      const bubble = document.createElement('i');
+      const duration = 13 + i % 7 * 2;
+      bubble.style.setProperty('--x', (2 + (i * 37) % 97) + '%');
+      bubble.style.setProperty('--d', (4 + (i * 7) % 18) + 'px');
+      bubble.style.setProperty('--drift', (i % 2 ? 1 : -1) * (10 + i % 6 * 4) + 'px');
+      bubble.style.setProperty('--time', duration + 's');
+      bubble.style.setProperty('--start', -(i * 3.73 % duration) + 's');
+      air.append(bubble);
+    }
+    if (observer) observer.observe(air);
+    else scene.classList.add('in-view');
   }
-  if('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      water.parentElement.classList.toggle('in-view',entry.isIntersecting);
-    }).observe(water);
-  } else water.parentElement.classList.add('in-view');
 })();
