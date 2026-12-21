@@ -166,7 +166,7 @@ body .fn-header{
 .finnie-hello{
   padding:.56em .94em;border-radius:1.35em 1.35em 1.35em .28em;
   font:950 clamp(16px,1.35vw,25px)/1.23 'Nunito Sans',system-ui,sans-serif;
-  color:#053866;white-space:nowrap;transform-origin:bottom left;
+  color:#053866;white-space:nowrap;transform-origin:bottom left;max-width:calc(100% - 24px);
   background:linear-gradient(#fff,#dcfbff);border:2px solid #fff;
   box-shadow:0 6px 24px #02427845,inset 0 -3px 0 #c1eff9;
 }
@@ -174,3 +174,5 @@ body .fn-header{
   .finnie-hello{font-size:14px;padding:.5em .73em}
   .finnie-visit{height:var(--art-height)}
 }
+.hero.finnie-rest{--hero:url("/assets/finnie-lagoon.webp")}
+.finnie-portrait{position:absolute;top:0;left:0;z-index:1;max-width:none;pointer-events:none}

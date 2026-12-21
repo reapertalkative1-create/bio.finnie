@@ -1,220 +1,185 @@
-// Finnie is drawn with local parametric meshes. Coordinates use +Y up, +Z towards the viewer.
+// Project the supplied Finnie artwork onto the swimming rig. At rest every
+// vertex maps to its original pixel, including the face and the mushroom cap.
 (() => {
-  const hero = document.querySelector('.hero');
-  if (!hero) return;
-  const {sin,cos,PI,hypot,abs,max,min} = Math;
-  const tau = 2*PI;
-  const clamp = n => min(1,max(0,n));
-  const ease = n => (n=clamp(n), n*n*(3-2*n));
-  const mix = (a,b,t) => a+(b-a)*t;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-
-  // Cubic lofts for the body, cap, and each pair of fins.
-  function geometry() {
-    const vertices = [], faces = [];
-    function section(rows, t) {
-      const p = clamp(t)*(rows.length-1);
-      const i = min(Math.floor(p), rows.length-2);
-      const u = p-i, a=rows[max(0,i-1)], b=rows[i], c=rows[i+1], d=rows[min(i+2,rows.length-1)];
-      return b.map((v,k) => mix(v,c[k],ease(u)) + .5*u*(1-u)*((1-u)*(c[k]-a[k])-u*(d[k]-v)));
-    }
-    function mesh(type,rows,cols,point) {
-      const offset=vertices.length/7;
-      for(let i=0;i<=rows;i++) for(let j=0;j<=cols;j++) {
-        const t=i/rows, a=j*tau/cols;
-        const p=point(t,a), p1=point(min(1,t+.001),a), p2=point(max(0,t-.001),a);
-        const q=point(t,a+.001), r=point(t,a-.001);
-        const [x,y,z]=p1.map((v,k)=>v-p2[k]), [u,v,w]=q.map((n,k)=>n-r[k]);
-        const nx=y*w-z*v, ny=z*u-x*w, nz=x*v-y*u, s=hypot(nx,ny,nz)||1;
-        vertices.push(...p,nx/s,ny/s,nz/s,type);
-        if(i && j) {
-          const k=offset+i*(cols+1)+j;
-          faces.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1);
-        }
-      }
-    }
-    const spine = [
-      [1.09,-.16,.003,.003],[1.055,-.15,.28,.24],[.97,-.11,.48,.43],
-      [.85,-.06,.64,.62],[.65,-.03,.82,.78],[.36,-.02,.96,.91],
-      [.04,-.04,1,.96],[-.34,-.09,.95,.93],[-.66,-.18,.86,.82],
-      [-1,-.28,.73,.665],[-1.38,-.34,.58,.51],[-1.76,-.32,.425,.37],
-      [-2.08,-.21,.29,.255],[-2.36,-.035,.187,.185],[-2.63,.16,.118,.138],
-      [-2.79,.27,.06,.06],[-2.82,.30,.002,.002]
-    ];
-    mesh(0,78,96,(t,a)=>{
-      const [z,y,rx,ry]=section(spine,t);
-      const x=rx*cos(a), h=y+ry*sin(a);
-      const bump=Math.exp(-((x/.43)**2+((h+.145)/.24)**2))*ease(z/.8);
-      return [x,h,z+.117*bump];
-    });
-    for(const side of [-1,1]) {
-      const fin=[[.69,-.35,-.09,.04,.07],[.84,-.42,-.045,.177,.245],
-        [1.02,-.50,-.02,.205,.225],[1.26,-.61,-.04,.165,.185],
-        [1.46,-.69,-.095,.092,.116],[1.55,-.71,-.15,.003,.003]];
-      mesh(side<0?1:2,26,28,(t,a)=>{
-        const [x,y,z,h,w]=section(fin,t);
-        return [side*x,y+h*cos(a),z+w*sin(a)];
-      });
-      const fluke=[[0,.21,-2.71,.074,.115],[.18,.27,-2.83,.12,.24],
-        [.4,.33,-2.95,.105,.25],[.65,.43,-3.07,.08,.17],[.82,.52,-3.18,.003,.005]];
-      mesh(3,23,24,(t,a)=>{
-        const [x,y,z,h,w]=section(fluke,t);
-        return [side*x,y+h*cos(a),z+w*sin(a)];
-      });
-    }
-    const brim=[[.01,1.31],[.32,1.285],[.63,1.20],[.90,1.04],[1.09,.84],
-      [1.235,.655],[1.30,.545],[1.285,.47],[1.20,.39],[1.04,.355],[.8,.42],[.48,.75],[.005,.81]];
-    mesh(4,62,112,(t,a)=>{
-      const [radius,y]=section(brim,t);
-      const wave=.065*sin(a*5+.6)+.042*cos(3*a)+.023*sin(a*8);
-      const r=radius*(1+.016*sin(5*a));
-      return [1.044*r*cos(a),y+wave*(radius/1.3)**3+.162*max(0,sin(a))**4*radius/1.3,1.055*r*sin(a)-.075];
-    });
-    return {vertices:new Float32Array(vertices),faces:new Uint16Array(faces)};
+  'use strict';
+  const hero=document.querySelector('.hero');
+  if(!hero) return;
+  const {sin,cos,PI,max,min}=Math, tau=PI*2;
+  const clamp=x=>max(0,min(1,x));
+  const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const W=1536,H=1072,frameW=1840,frameH=1392;
+  // Outline follows the brim across the former coral and the gap between
+  // the flukes. Isolate the rear flipper so it can wave behind the cheek.
+  const hull=new Path2D(`M235 524
+    Q211 514 184 482 C126 450 93 396 103 343 Q106 319 138 289
+    Q143 244 194 210 Q216 167 251 151 Q308 101 396 123
+    Q418 125 454 145 L487 134 Q523 104 579 97
+    Q620 80 660 79 Q696 69 762 93
+    C852 119 920 186 959 283 C975 314 1039 345 1053 404
+    Q1062 402 1072 447 Q1080 476 1072 491
+    C1088 572 1031 630 932 646
+    C1022 667 1112 616 1175 546
+    C1100 507 1075 417 1104 350 Q1129 292 1150 338
+    C1178 385 1246 371 1264 445
+    C1321 392 1376 415 1433 383 Q1486 351 1473 411
+    C1450 515 1367 572 1266 576 Q1244 579 1237 600
+    C1172 767 1072 866 940 924
+    C1006 1017 886 1023 757 958
+    Q488 944 344 768 C255 684 193 579 235 524 Z`);
+  const farFin=new Path2D(`M227 572 C136 537 59 521 84 602
+    C120 702 235 767 348 768 Q235 644 227 572 Z`);
+  function skin(source){
+    const sheet=document.createElement('canvas');
+    sheet.width=W; sheet.height=H;
+    const c=sheet.getContext('2d');
+    c.save();
+    c.clip(hull);
+    c.drawImage(source,0,0);
+    c.restore();
+    // Reserve the transparent lower-left corner of the atlas for the fin.
+    c.translate(-50,254);
+    const extension=c.createLinearGradient(245,571,318,760);
+    extension.addColorStop(0,'#77c8ff');
+    extension.addColorStop(.78,'#4477b5');
+    extension.addColorStop(1,'#a5bcc9');
+    c.fillStyle=extension;
+    c.fill(new Path2D('M216 569 Q310 586 355 701 L344 763 Q232 670 216 569 Z'));
+    c.clip(farFin);
+    c.drawImage(source,0,0);
+    return sheet;
   }
 
-  const vertex = `
-    attribute vec3 position, normal;
-    attribute float kind;
-    uniform vec4 pose, stroke;
-    varying vec3 local, nrm;
-    varying float part;
-    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
-    void main(){
-      vec3 p=position, n=normal;
-      local=p;part=kind;
-      if(kind==1. || kind==2.){
-        float side=kind==1.?-1.:1.;
-        vec2 pivot=vec2(.79*side,-.41);
-        mat2 wave=rot(side*(kind==1.?stroke.y:stroke.z));
-        p.xy=pivot+wave*(p.xy-pivot);n.xy=wave*n.xy;
-        p.z+=.17*smoothstep(.82,1.4,abs(position.x));
-      }
-      if(kind==0. || kind==3.){
-        float tail=smoothstep(.55,3.15,-p.z);
-        float beat=stroke.x+p.z*1.65;
-        p.y+=tail*(.48+.425*sin(beat));p.x+=tail*(.17*cos(beat)+stroke.w);
-        n.yz=rot(tail*(.27+.32*cos(beat)))*n.yz;
-      }
-      if(kind>=4.){
-        float rock=.032*sin(stroke.x*.48)+pose.w;
-        p.xy=rot(rock)*(p.xy-vec2(0.,.7))+vec2(0.,.7); n.xy=rot(rock)*n.xy;
-      }
-      p.xz=rot(-pose.x)*p.xz; n.xz=rot(-pose.x)*n.xz;
-      p.yz=rot(pose.y)*p.yz; n.yz=rot(pose.y)*n.yz;
-      p.xy=rot(pose.z)*p.xy; n.xy=rot(pose.z)*n.xy;
-      nrm=n;
-      float perspective=1.-p.z*.048;
-      gl_Position=vec4(p.x/3.55,(p.y-.32)/2.14,-p.z*.14,perspective);
-    }`;
-  const fragment = `
-    precision highp float;
-    varying vec3 nrm,local;
-    varying float part;
-    uniform vec3 expression;
-    const vec3 white=vec3(1.,.987,.971), blue=vec3(.105,.565,.98);
-    float disc(vec2 v,float r){return 1.-smoothstep(r-.007,r+.006,length(v));}
-    float sq(float x){return x*x;}
-    vec3 face(vec3 c){
-      vec2 p=vec2(abs(local.x),local.y);
-      float side=sign(local.x);
-      float eyeOpen=local.x<0.?expression.x:expression.y;
-      vec2 d=p-vec2(.445,.065);
-      d.y+=.045*(1.-eyeOpen)+.1*d.x;
-      float brow=.434-sq((p.x-.468)*1.6)-.24*(p.x-.47)+.024*expression.z;
-      float width=1.-smoothstep(.02,.15,abs(p.x-.46));
-      c=mix(c,vec3(.063,.185,.38),width*(1.-smoothstep(.018,.038,abs(p.y-brow))));
-      if(eyeOpen<.15){
-        float arc=abs(d.y-.038+3.1*d.x*d.x);
-        c=mix(c,vec3(.03,.08,.2),(1.-smoothstep(.012,.031,arc))*(1.-smoothstep(.126,.16,abs(d.x))));
-      }else{
-        d.y/=eyeOpen;
-        float border=length(d/vec2(.189,.236));
-        float iris=length((d+vec2(.011,-.003))/vec2(.157,.215));
-        vec3 eye=mix(white,vec3(.64,.74,.87),smoothstep(.43,1.,border));
-        vec3 sea=mix(vec3(.05,.74,1.),vec3(.012,.057,.18),smoothstep(-.22,.08,d.y));
-        sea+=vec3(.04,.09,.13)*sq(sin(atan(d.y,d.x)*9.+.2))*smoothstep(.67,.84,iris);
-        sea=mix(sea,vec3(.03,.064,.155),smoothstep(.86,1.,iris));
-        sea=mix(sea,vec3(.012,.04,.12),1.-smoothstep(.60,.69,length((d+vec2(.019,-.037))/vec2(.156,.211))));
-        eye=mix(eye,sea,1.-smoothstep(.963,1.,iris));
-        eye=mix(eye,vec3(.015,.063,.15),smoothstep(.87,.943,border)*smoothstep(-.12,.12,d.y));
-        eye=mix(eye,vec3(1.),disc(d-vec2(-.047*side,.106),.044));
-        eye=mix(eye,vec3(1.),disc(d-vec2(-.094*side,.044),.013));
-        c=mix(c,eye,1.-smoothstep(.987,1.025,border));
-      }
-      float lip=-.162+.096*exp(-sq(p.x*6.))-.034*sin(p.x*5.);
-      float cheek=-.174+.028*exp(-sq((p.x-.59)*6.));
-      float edge=mix(lip,cheek,smoothstep(.26,.48,p.x))-.24*smoothstep(.62,.94,p.x);
-      c=mix(c,white,1.-smoothstep(edge-.012,edge+.016,p.y));
-      c=mix(c,vec3(1.,.55,.59),.78*exp(-sq((p.x-.605)*6.)-sq((p.y+.263)*11.)));
-      float x=p.x/.283, top=lip-.069;
-      float bottom=mix(-.518-.042*expression.z,top,pow(min(1.,x),2.65));
-      float mouth=smoothstep(bottom-.011,bottom+.006,p.y)*(1.-smoothstep(top-.006,top+.009,p.y))*(1.-smoothstep(.965,1.02,x));
-      vec3 smile=mix(vec3(.19,.024,.07),vec3(.53,.10,.16),smoothstep(.0,.32,top-p.y));
-      smile=mix(smile,vec3(1.,.395,.48),disc(vec2(p.x,(p.y+.503)*1.15),.184));
-      c=mix(c,smile,mouth);
-      return c;
-    }
-    void main(){
-      vec3 n=normalize(nrm);if(n.z<0.) n=-n;
-      float light=max(0.,dot(n,normalize(vec3(-.49,.84,.62))));
-      float rim=pow(1.-max(0.,n.z),2.65);
-      float shine=pow(max(0.,dot(n,normalize(vec3(-.29,.58,.82)))),13.);
-      vec3 c=blue;
-      if(part<.5){
-        c=mix(white,blue,smoothstep(-.40,-.35,local.y+.06*local.z));
-        if(local.z>.3)c=mix(c,face(blue),smoothstep(.3,.47,local.z));
-      }else if(part>3.5){
-        float a=atan(local.x,local.z+.075), r=length((local.xz+vec2(0.,.075))/1.05);
-        float wave=.065*sin(5.*(1.570796-a)+.6)+.042*cos(3.*(1.570796-a))+.023*sin(8.*(1.570796-a));
-        float y=local.y-wave*pow(r/1.3,3.)-.145*pow(max(0.,cos(a)),4.)*r/1.3;
-        c=mix(vec3(.81,.036,.091),vec3(1.,.155,.145),smoothstep(.47,1.29,y));
-        float angle=a+.045;
-        vec2 spot=vec2(1.17*asin(sin(angle*4.)*.999)/4.,(y-.873)*1.44);
-        float dots=disc(spot,.165);
-        dots=max(dots,disc(vec2(.67*asin(sin((angle+.22)*5.)*.999)/5.,(y-1.19)*1.95),.12));
-        c=mix(c,vec3(1.,.952,.825),dots);
-        if(y<.495 || (r<1.095 && y<.74)){
-          c=vec3(1.,.835,.684)*(.92+.08*cos(a*42.));
-        }
-      }
-      else c=mix(blue,vec3(.36,.824,1.),smoothstep(.87,1.6,abs(local.x)));
-      float ao=part<.5?1.-.40*smoothstep(.27,.78,local.y):1.;
-      vec3 shaded=c*(vec3(.65,.69,.81)+light*vec3(.52,.46,.36))*ao;
-      shaded+=vec3(.12,.15,.18)*shine+vec3(.46,.8,.95)*rim*(.29+.78*max(n.y,0.));
-      float grain=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);
-      gl_FragColor=vec4(shaded+(grain-.5)*.028,1.);
-    }`;
-
-  function renderer(canvas) {
-    const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
+  // Each vertex carries depth and local joint weights. Vertical fluke
+  // strokes trail the peduncle, while the two pectoral fins pivot separately.
+  function meshRenderer(canvas,sheet){
+    const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
     if(!gl) return null;
     const program=gl.createProgram();
-    for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
-      const shader=gl.createShader(kind);
-      gl.shaderSource(shader,source); gl.compileShader(shader);
-      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    function compile(type,source){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
       gl.attachShader(program,shader);
       gl.deleteShader(shader);
     }
+    compile(gl.VERTEX_SHADER,`
+      attribute vec3 point;
+      uniform vec4 swim;
+      uniform vec2 head;
+      varying vec2 uv;
+      mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+      void main(){
+        vec2 p=point.xy;
+        bool fin=point.z>0.;
+        uv=(p+(fin?vec2(-50.,254.):vec2(0.)))/vec2(1536.,1072.);
+        vec2 radial=(p-vec2(558.,504.))/vec2(520.,502.);
+        float z=265.*sqrt(max(.025,1.-dot(radial,radial)));
+        if(fin){
+          z=-60.;
+          p=vec2(332.,747.)+turn(swim.x)*(p-vec2(332.,747.));
+        }else{
+          float tail=smoothstep(962.,1210.,p.x);
+          float reach=clamp((p.x-970.)/480.,0.,1.);
+          float pump=swim.z*tail;
+          z-=tail*(85.+125.*reach);
+          p=vec2(940.,747.)+turn(pump)*(p-vec2(940.,747.));
+          vec2 joint=vec2(940.,747.)+turn(pump)*vec2(269.,-187.);
+          p=joint+turn(swim.w*smoothstep(1120.,1285.,point.x))*(p-joint);
+          float front=smoothstep(755.,958.,point.y)*smoothstep(628.,722.,point.x)
+            *(1.-smoothstep(891.,980.,point.x-(point.y-840.)*.50));
+          z+=front*130.;
+          p=vec2(748.,823.)+turn(swim.y*front)*(p-vec2(748.,823.));
+        }
+        vec3 v=vec3(p-vec2(768.,536.),z-120.);
+        v.xz=turn(head.x)*v.xz;
+        v.yz=turn(head.y)*v.yz;
+        gl_Position=vec4(v.xy/vec2(920.,-696.),0.,1.);
+      }`);
+    compile(gl.FRAGMENT_SHADER,`
+      precision mediump float;
+      varying vec2 uv;
+      uniform sampler2D atlas;
+      void main(){
+        gl_FragColor=texture2D(atlas,uv);
+      }`);
     gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    const {vertices,faces}=geometry();
-    for(const [target,data] of [[gl.ARRAY_BUFFER,vertices],[gl.ELEMENT_ARRAY_BUFFER,faces]]){
-      gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,data,gl.STATIC_DRAW);
+    const verts=[],triangles=[];
+    function grid(x,y,w,h,cols,rows,fin){
+      const first=verts.length/3;
+      for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
+        const ix=verts.length/3;
+        verts.push(x+w*i/cols,y+h*j/rows,fin);
+        if(i<cols && j<rows){
+          if(!fin && x+w*i/cols<336 && y+h*j/rows>=784) continue;
+          const k=ix+cols+1;
+          triangles.push(ix,ix+1,k,ix+1,k+1,k);
+        }
+      }
     }
-    for(const [name,count,offset] of [['position',3,0],['normal',3,12],['kind',1,24]]){
-      const location=gl.getAttribLocation(program,name);
-      gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,count,gl.FLOAT,false,28,offset);
+    grid(54,531,326,247,16,12,1);
+    grid(0,0,W,H,96,67,0);
+    function buffer(target,data){
+      gl.bindBuffer(target,gl.createBuffer());
+      gl.bufferData(target,data,gl.STATIC_DRAW);
     }
-    const [pose,stroke,expression]=['pose','stroke','expression'].map(k=>gl.getUniformLocation(program,k));
-    gl.enable(gl.DEPTH_TEST);
+    buffer(gl.ARRAY_BUFFER,new Float32Array(verts));
+    buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles));
+    const point=gl.getAttribLocation(program,'point');
+    gl.enableVertexAttribArray(point);
+    gl.vertexAttribPointer(point,3,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+    for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    const swim=gl.getUniformLocation(program,'swim'),head=gl.getUniformLocation(program,'head');
     return state=>{
       gl.viewport(0,0,canvas.width,canvas.height);
-      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform4fv(pose,state.pose);gl.uniform4fv(stroke,state.stroke);gl.uniform3fv(expression,state.expression);
-      gl.drawElements(gl.TRIANGLES,faces.length,gl.UNSIGNED_SHORT,0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform4fv(swim,state.swim);
+      gl.uniform2fv(head,state.head);
+      gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_SHORT,0);
+    };
+  }
+
+  // Same source for software rendering. Keep the flipper in its own plane
+  // and pivot the flukes behind the narrowest section of the tail.
+  function softwareRenderer(canvas,sheet){
+    const c=canvas.getContext('2d');
+    if(!c)throw Error('Canvas unavailable');
+    const tail=new Path2D('M1086 0 H1536 V785 L1086 492 Z');
+    const trunk=new Path2D('M0 0 H1086 V490 L1536 783 V1072 H336 V784 H0 Z');
+    return state=>{
+      c.setTransform(canvas.width/frameW,0,0,canvas.height/frameH,0,0);
+      c.clearRect(0,0,frameW,frameH);
+      c.translate((frameW-W)/2,(frameH-H)/2);
+      c.imageSmoothingQuality='high';
+      const pivot=(x,y,a)=>{c.translate(x,y);c.rotate(a);c.translate(-x,-y);};
+      c.save();
+      pivot(332,747,state.swim[0]);
+      c.drawImage(sheet,4,785,326,247,54,531,326,247);
+      c.restore();
+      c.save();
+      // Project an oscillating fluke with the hinge line held fixed at
+      // y = 490 + (x - 1086) * 293/450. Its root meets the body at every angle.
+      const a=state.swim[2]+.65*state.swim[3],s=sin(a),d=cos(a)-1;
+      const nx=.5456,ny=-.8380,dx=nx*d-ny*s,dy=ny*d+nx*s;
+      c.translate(1086,490);
+      c.transform(1+nx*dx,nx*dy,ny*dx,1+ny*dy,0,0);
+      c.translate(-1086,-490);
+      c.clip(tail);
+      c.drawImage(sheet,0,0);
+      c.restore();
+      c.save();
+      c.clip(trunk);
+      c.drawImage(sheet,0,0);
+      c.restore();
     };
   }
   // Each return draws from three independent shuffled decks. The next round
@@ -238,7 +203,7 @@
       return last;
     };
   }
-  const arrive=deck(5,'in'), greet=deck(6,'pose'), depart=deck(4,'out'), clip=deck(3,'clip');
+  const arrive=deck(5,'in'), greet=deck(6,'pose'), depart=deck(4,'out');
   const greetings=['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'];
   const saying=deck(greetings.length,'text');
   const stage=document.createElement('div');
@@ -256,85 +221,60 @@
 
   function poseAt(t,visit) {
     const {entrance,gesture,exit,pace}=visit;
-    const at=ease(t/1.75), out=ease((t-4.38)/1.84);
-    const g=clamp((t-1.35)/3.12), envelope=Math.sin(PI*g)**2;
-    const beat=t*tau*pace, bob=sin(t*3.36);
-    const wave=sin(g*tau*2.6);
-    let yaw=-.53+.145*sin(t*2.13), pitch=-.035+.045*bob, roll=-.10+.068*sin(t*3);
-    let left=.26+.10*sin(beat), right=.22-.13*sin(beat);
-    let lift=0, tilt=0, size=1;
-    const blink=1-ease(1-abs(t-1.29)/.155)-ease(1-abs(t-4.62)/.19);
-    let eyeL=blink, eyeR=blink;
-    switch (gesture) {
-      case 0: // Wave and wink
-        left+=envelope*(1.02+.55*wave);eyeR-=ease(1-abs(t-2.95)/.34);
-        roll+=.17*envelope;
-        break;
-      case 1: // Double flipper greeting
-        left+=envelope*(1+.47*wave);right+=envelope*(1+.47*wave);
-        lift+=envelope*.07*sin(g*tau*2);yaw+=.33*envelope;
-        eyeL=eyeR=blink-ease(1-abs(t-3.31)/.26);
-        break;
-      case 2: // Nod and tip the mushroom cap
-        pitch+=.37*envelope*sin(g*tau*1.8);tilt=-.24*envelope;
-        right+=1.17*envelope;roll-=.18*envelope;
-        eyeL-=ease(1-abs(t-2.53)/.26);
-        break;
-      case 3: // Rock from one fin to the other
-        left+=envelope*(.55+.74*wave);right+=envelope*(.55-.74*wave);
-        yaw+=envelope*(.38+.40*sin(g*tau));roll+=.31*envelope*wave;
-        break;
-      case 4: // An excited hop towards the camera
-        lift+=.082*envelope*cos(g*tau*2);size+=.105*envelope;
-        yaw+=.59*envelope;right+=envelope*(1.15+.42*wave);
-        pitch+=.13*envelope*sin(g*tau*2);eyeL-=ease(1-abs(t-3.19)/.31);
-        break;
-      case 5: // Peek, lean in, and stretch out both flippers
-        roll+=.36*envelope;tilt+=.14*envelope;
-        yaw+=.66*envelope;left+=.86*envelope;right+=.57*envelope;
-        eyeR-=ease(1-abs(t-2.71)/.35);
-        break;
+    const at=ease(t/1.78), away=ease((t-4.37)/1.85);
+    const g=clamp((t-1.76)/2.51);
+    const pulse=sin(PI*g)**2;
+    const beat=tau*pace*t;
+    const wave=(1-cos(3*tau*g))*.5*pulse;
+    const glide=(1-at)+away;
+    const stroke=.42+.58*glide;
+    let x=0,y=0,roll=0,zoom=0,yaw=0,nod=0;
+    let far=.044+.04*sin(beat), near=.055*cos(beat);
+    switch(gesture){
+      case 0: far+=.37*wave; roll=.115*pulse;break;
+      case 1: far+=.31*wave;near-=.134*wave; y=-.038*wave;break;
+      case 2: nod=.16*pulse*sin(2*tau*g); roll=-.16*pulse; y=.055*pulse; break;
+      case 3: roll=.128*pulse*sin(tau*2*g);far+=.36*wave;near-=.12*(pulse-wave);break;
+      case 4: zoom=.088*pulse;near-=.13*wave;y=-.04*pulse; yaw=.12*pulse;break;
+      case 5: roll=.15*pulse;far+=.39*pulse;near-=.14*pulse;nod=-.09*pulse;break;
     }
-    const angleIn=1-at, arch=sin(at*PI);
-    let x=0,y=0;
-    switch (entrance) {
-      case 0: x=1.54*angleIn;y=.24*arch;pitch-=.21*arch;break;
-      case 1: x=.26*angleIn;y=1.23*angleIn-.085*arch;pitch-=.68*angleIn;break;
-      case 2: x=1.26*angleIn;y=-.88*angleIn+.21*arch;roll+=.58*angleIn;break;
-      case 3: x=.14*angleIn;y=-1.19*angleIn+.10*arch;pitch+=.6*angleIn;roll-=.62*arch;break;
-      case 4: x=1.28*angleIn;y=.94*angleIn-.14*arch;roll-=.44*arch;break;
+    const arc=sin(PI*at),start=1-at;
+    switch(entrance){
+      case 0:x=1.5*start;y+=.18*arc;roll-=.24*arc;break;
+      case 1:x=.32*start;y+=1.3*start-.065*arc;roll+=.57*start;break;
+      case 2:x=1.39*start;y+=-.97*start+.17*arc;roll-=.36*start;break;
+      case 3:x=.22*start;y+=-1.2*start+.09*arc;roll-=.65*start;break;
+      case 4:x=1.22*start;y+=1.12*start-.12*arc;roll+=.32*arc;break;
     }
-    const leave=sin(out*PI);
-    if(exit===0){x+=1.53*out;y-=.24*leave;pitch-=.26*leave;}
-    if(exit===1){x+=.27*out;y+=1.36*out-.09*leave;pitch+=out*.68;}
-    if(exit===2){x+=.48*out;y-=1.37*out;pitch-=.72*out;roll+=.52*leave;}
-    if(exit===3){x+=1.47*out;y+=.69*out+.15*leave;roll-=.38*leave;}
-    yaw=mix(-1.22,yaw,ease(t/1.92));
-    yaw=mix(yaw,exit===1?-.98:1.19,ease((t-4.12)/1.36));
-    if(entrance===2) yaw-=tau*(1-ease((t-.23)/1.45));
-    const fins=ease((t-.8)/.85)*(1-ease((t-4.11)/.68));
-    const cruise=.16+.21*sin(beat);
+    const leaving=sin(PI*away);
+    switch(exit){
+      case 0:x-=.27*away;y-=1.25*away;roll+=.71*away;break;
+      case 1:x-=.15*away;y+=1.27*away;roll-=.96*away;break;
+      case 2:x-=.58*away;y-=1.24*away-.15*leaving;roll+=.56*leaving;break;
+      case 3:x+=.53*away-.17*leaving;y+=1.47*away;roll-=1.62*away;break;
+    }
     return {
-      x,y:y+lift+.023*bob, size:size*(.53+.47*at-.48*out),
-      pose:[yaw,pitch,roll,tilt],
-      stroke:[beat,mix(cruise,left,fins),mix(cruise,right,fins),.16*sin(t*2)+.42*leave],
-      expression:[clamp(eyeL),clamp(eyeR),.56+.44*sin(t*8)],
-      speak:ease((t-1.36)/.37)*(1-ease((t-3.97)/.35))
+      x,y:y+.017*sin(3*t),size:1+zoom-.47*start-.49*away,
+      roll:roll+.029*sin(beat*.62),
+      head:[yaw+.045*sin(beat*.54),nod+.028*cos(beat*.6)],
+      swim:[far,near,.18*stroke*sin(beat),.20*stroke*sin(beat-1.18)],
+      speak:ease((t-1.44)/.34)*(1-ease((t-3.94)/.31)),
+      opacity:ease(t/.62)*(1-ease((t-5.05)/.95))
     };
   }
-
-  let render, active, frame=0, began=0, last=0, armed=true, dim, baked=false;
-  function measure() {
-    const width=hero.clientWidth, small=width<=650;
+  let render,active,frame=0,began=0,last=0,armed=true,dim;
+  function measure(surface=canvas){
+    const width=hero.clientWidth,small=width<=650;
     const h=small?min(420,max(340,width*.85)):hero.clientHeight-32;
-    const height=small?min(h*.94,width*.84):min(h,width*.43);
-    const w=height*7.1/4.28;
-    const ratio=min(1.55,window.devicePixelRatio||1,1170/w);
-    dim={w,height,cx:small?width*.46:width*.717,cy:small?h*.444:h*.485,small,width};
-    canvas.width=Math.round(w*ratio);
-    canvas.height=Math.round(height*ratio);
-    canvas.style.width=w+'px';
-    canvas.style.height=height+'px';
+    const w=small?min(width*1.066,h*1.39):min(width*(width<1120 ? .53:.596),h*1.46);
+    const height=w*frameH/frameW;
+    const ratio=min(2,window.devicePixelRatio||1,frameW/w);
+    dim={w,height,cx:width*(small ? .49:width<1120 ? .746:.719),cy:small?h*.45:h*.483,small,width};
+    surface.width=Math.round(w*ratio);
+    surface.height=Math.round(height*ratio);
+    surface.style.width=w+'px';
+    surface.style.height=height+'px';
+    if(active)active.label=bubble.offsetWidth;
   }
   function stop() {
     cancelAnimationFrame(frame);
@@ -353,10 +293,11 @@
     const {w,height,cx,cy,small,width}=dim;
     const x=cx+height*state.x, y=cy+height*state.y;
     const size=state.size;
-    canvas.style.transform='translate3d('+(x-w/2)+'px,'+(y-height/2)+'px,0) scale('+size+')';
-    render(state,t);
-    const labelX=min(width-active.label-9,cx+height*(small?.18:.21));
-    const labelY=max(10,cy-height*(small?.39:.35)+sin(t*3)*4);
+    canvas.style.transform='translate3d('+(x-w/2)+'px,'+(y-height/2)+'px,0) rotate('+state.roll+'rad) scale('+size+')';
+    canvas.style.opacity=state.opacity;
+    render(state);
+    const labelX=max(8,min(width-active.label-16,cx+height*(small ? .10:.19)));
+    const labelY=max(12,cy-height*(small ? .47:.448)+sin(t*3)*3);
     bubble.style.opacity=state.speak;
     bubble.style.transform='translate3d('+labelX+'px,'+labelY+'px,0) scale('+(state.speak*.3+.7)+')';
     foam.forEach((b,i)=>{
@@ -373,10 +314,6 @@
     stop();
     measure();
     active={entrance:arrive(),gesture:greet(),exit:depart(),pace:.72+Math.random()*.36,speed:.94+Math.random()*.16};
-    if(baked){
-      active.clip=clip();
-      active.gesture=[0,2,3][active.clip];
-    }
     bubble.style.opacity=0;
     bubble.textContent=greetings[saying()];
     stage.hidden=false;
@@ -393,46 +330,39 @@
       play();
     }
   }
-  // On devices without WebGL, play poses rendered from the same rig.
-  async function fallback() {
-    try {
-      const ctx=canvas.getContext('2d');
-      if(!ctx) throw Error('Canvas unavailable');
-      const sheets=await Promise.all([0,1,2,3].map(async i=>{
-        const img=new Image();
-        img.src='/assets/finnie-pose-'+i+'.webp';
-        await img.decode();
-        return img;
-      }));
-      render=(state,t)=>{
-        let index;
-        if (t<1.04) index=Math.floor(t*10.8);
-        else if(t<1.78) index=12+Math.min(7,Math.floor((t-1.04)*8/.74));
-        else if(t<4.11) index=20+12*active.clip+Math.round(11*clamp((t-1.78)/2.32));
-        else if(t<5.5) index=56+Math.min(7,Math.floor((t-4.11)*8/1.39));
-        else index=Math.floor((t-5.5)*11);
-        const w=canvas.width,h=canvas.height;
-        ctx.clearRect(0,0,w,h);
-        ctx.save();
-        ctx.translate(w/2,h/2);
-        ctx.rotate(.06*sin(4*t)+(active.entrance===2?.55*sin(PI*clamp(t/1.8)):0));
-        if(t>=5.5)ctx.scale(-1,1);
-        ctx.drawImage(sheets[index>>4],(index%4)*384,Math.floor((index%16)/4)*232,384,232,-w/2,-h/2,w,h);
-        ctx.restore();
-      };
-      baked=true;
+
+  // Reuse the exact same silhouette when motion is disabled. No WebGL or
+  // animation loop is needed to display the still pose.
+  const portrait=document.createElement('canvas');
+  portrait.className='finnie-portrait';
+  portrait.setAttribute('aria-hidden','true');
+  let sheet,drawStill;
+  function rest(){
+    measure(portrait);
+    portrait.style.transform='translate('+(dim.cx-dim.w/2)+'px,'+(dim.cy-dim.height/2)+'px)';
+    drawStill({swim:[0,0,0,0]});
+  }
+  function initialise(){
+    stop();
+    if(!sheet)return;
+    try{
+      if(motion.matches){
+        drawStill??=softwareRenderer(portrait,sheet);
+        rest();
+        hero.append(portrait);
+        hero.classList.add('finnie-rest');
+        return;
+      }
+      portrait.remove();
+      hero.classList.remove('finnie-rest');
+      render??=meshRenderer(canvas,sheet)||softwareRenderer(canvas,sheet);
+      hero.classList.remove('finnie-still');
       armed=true;
       position();
-    } catch {hero.classList.add('finnie-still');}
-  }
-  function initialise() {
-    stop();
-    if(motion.matches) return;
-    try {render=renderer(canvas);} catch(e) {console.warn('FINNIE',e);}
-    if(!render){fallback();return;}
-    hero.classList.remove('finnie-still');
-    armed=true;
-    position();
+    }catch(e){
+      hero.classList.add('finnie-still');
+      console.warn('FINNIE',e);
+    }
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented || e.button!==0 || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return;
@@ -454,11 +384,16 @@
     e.preventDefault();stop();render=null;hero.classList.add('finnie-still');
   });
   canvas.addEventListener('webglcontextrestored',initialise);
-  motion.addEventListener('change',()=>{
-    if(motion.matches) stop();
-    else if(render){armed=true;position();}
-    else initialise();
-  });
-  new ResizeObserver(()=>{if(active)measure();}).observe(hero);
-  initialise();
+  motion.addEventListener('change',initialise);
+  new ResizeObserver(()=>{
+    if(active)measure();
+    else if(portrait.isConnected)rest();
+  }).observe(hero);
+  stage.hidden=true;
+  const source=new Image();
+  source.src='/assets/finnie-reference.webp';
+  source.decode().then(()=>{
+    sheet=skin(source);
+    initialise();
+  }).catch(()=>hero.classList.add('finnie-still'));
 })();
