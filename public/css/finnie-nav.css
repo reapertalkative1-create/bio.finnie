@@ -1,0 +1,72 @@
+/* A 64px bar keeps the CV editor's side-by-side workspace at viewport height. */
+.fn-header, .cv-editor .pu-header.fn-header {
+  --fn-accent:#66edff;
+  position:sticky;top:0;z-index:40;
+  color:white;background:linear-gradient(110deg,#071c35 0%,#0b304c 65%,#0d4160);
+  box-shadow:inset 0 -1px #7be8ff35,0 3px 16px #02274725;
+  font:750 15px/1.25 "Nunito Sans",system-ui,sans-serif;
+}
+.cv-editor.christmas-editor .pu-header.fn-header,.cv-editor.tet-editor .pu-header.fn-header {--fn-accent:#ffe49d}
+.fn-bar,.fn-brand,.fn-nav,.fn-actions,.fn-header .fn-link,.fn-header .fn-hr,.fn-header .fn-account,.fn-header button.fn-menu {
+  display:flex;align-items:center;white-space:nowrap;
+}
+.fn-bar{max-width:1280px;padding:0 clamp(16px,3vw,40px);margin:auto;height:64px;gap:clamp(24px,5vw,80px)}
+.fn-header a,.fn-header button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+.fn-header [hidden]{display:none!important}
+.fn-brand{gap:10px;flex:none}
+.fn-brand img,.fn-footer-logo{display:block;object-fit:cover;border-radius:13px;box-shadow:0 0 0 1px #8bdafc70}
+.fn-brand img{width:44px;height:50px}
+.fn-brand span{font-weight:1000;letter-spacing:.025em;font-size:21px}
+.fn-brand b{color:var(--fn-accent);font-weight:inherit}
+.fn-nav{flex:1;gap:4px}
+.fn-more{display:contents}
+.fn-header .fn-link,.fn-header .fn-account,.fn-header .fn-hr,.fn-header button.fn-menu{
+  gap:7px;padding:0 13px;min-height:38px;border:0;border-radius:11px;
+  background:none;color:#e1f1ff;box-shadow:none;letter-spacing:0;
+  transition:background .15s,color .15s;
+}
+.fn-header .fn-link svg,.fn-header .fn-hr svg,.fn-menu svg{display:block;width:19px;height:19px;flex:none}
+.fn-header .fn-link:hover,.fn-header .fn-account:hover,.fn-header button.fn-menu:hover{background:#ffffff13;color:white}
+.fn-header .fn-link[aria-current]{background:#68dbff22;color:var(--fn-accent);box-shadow:inset 0 0 0 1px #8fdefc29}
+.fn-actions{margin-left:auto;gap:6px}
+.fn-header .fn-hr{background:var(--fn-accent);color:#062944;font-weight:900;padding:0 16px}
+.fn-header .fn-hr:hover{background:#a8f5ff}
+.fn-header .fn-account{font-size:14px;padding:0 9px}
+.fn-header button.fn-menu{display:none}
+.fn-header :is(a,button):focus-visible{outline:3px solid #ffd379;outline-offset:2px}
+.fn-header .fn-actions .motion-toggle{position:static;min-height:34px;font-size:13px;padding:4px 10px;background:#e1f5ff;color:#0c426b;box-shadow:none;border-radius:10px;border:none}
+.fn-header .motion-toggle .ui-icon{width:22px;height:22px}
+.fn-header .motion-toggle span{font:inherit;margin:0}
+.fn-practice .shell{padding-top:0}
+.fn-practice .fn-typing-title{font:1000 clamp(36px,4.4vw,60px)/1.14 "Nunito Sans",sans-serif;letter-spacing:-.045em;text-align:center;color:#0b429b;paint-order:stroke fill;-webkit-text-stroke:6px white;text-shadow:0 5px 0 #07519d,0 8px 12px #024b9e4d;margin:clamp(14px,2.2vh,26px) auto clamp(18px,2.5vh,30px)}
+.fn-typing-title span{color:#ffca30;-webkit-text-stroke:6px #064698}
+@media(min-width:981px) and (max-width:1170px){
+  .fn-bar{gap:18px;padding:0 16px}
+  .fn-header .fn-link,.fn-header .fn-hr{padding:0 9px}
+  .fn-actions{gap:2px}
+}
+@media(max-width:980px){
+  .fn-bar{justify-content:space-between;gap:8px}
+  .fn-nav{flex:0;gap:8px}
+  .fn-more{display:none}
+  .fn-header button.fn-menu{display:flex;justify-content:center;width:40px;padding:0;background:#ffffff12;border:1px solid #ffffff25}
+  .fn-expanded .fn-more{position:absolute;right:12px;top:calc(100% + 6px);display:grid;gap:5px;padding:10px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 88px);overflow:auto;border-radius:16px;background:#0b2c47;box-shadow:0 10px 38px #031a3860;border:1px solid #31718b}
+  .fn-header .fn-more .fn-link{min-height:44px}
+  .fn-actions{margin:0;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #ffffff26;padding:8px 4px 2px}
+  .fn-header .fn-hr{justify-content:center;width:100%;min-height:42px}
+  .fn-header .fn-link[aria-current]{color:var(--fn-accent)}
+}
+@media(max-width:520px){
+  .fn-bar{padding:0 12px}
+  .fn-brand{gap:8px}
+  .fn-brand span{font-size:18px}
+  .fn-brand img{width:39px;height:45px;border-radius:11px}
+  .fn-header .fn-home{padding:0 10px;font-size:14px;gap:5px}
+  .fn-header .fn-home svg{width:17px}
+}
+@media(max-width:360px){
+  .fn-bar{padding:0 8px}
+  .fn-header .fn-home svg{display:none}
+  .fn-brand span{font-size:16px}
+}
+@media print{.fn-header{display:none!important}}

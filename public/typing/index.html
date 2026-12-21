@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#00a6eb">
   <title>Finnie HR | Test đánh máy</title>
-  <link rel="icon" href="assets/brand-mark.svg">
   <link rel="stylesheet" href="style.css?v=word-score-2">
   <link rel="stylesheet" href="keyboard.css">
   <link rel="stylesheet" href="motion.css">
@@ -55,8 +54,27 @@
     .motion-off .finnie-contact-link{animation:none;transition:none}
     @media(prefers-reduced-motion:reduce){.finnie-contact-link{animation:none;transition:none}}
   </style>
+<link rel="stylesheet" href="/css/fonts.css?rev=mobile-touch">
+<link rel="icon" type="image/webp" href="/assets/finnie-logo.webp">
+<link rel="stylesheet" href="/css/finnie-nav.css">
+<script defer src="/js/finnie-nav.js"></script>
 </head>
-<body>
+<body class="fn-practice">
+<header class="fn-header">
+  <div class="fn-bar">
+    <a class="fn-brand" href="/" aria-label="FINNIE HR · Về trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="44" height="50"><span>FINNIE <b>HR</b></span></a>
+    <nav class="fn-nav" aria-label="Điều hướng chính">
+      <a class="fn-link fn-home" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Trang chủ</a>
+      <button class="fn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="fn-more"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="fn-more" id="fn-more">
+        <a class="fn-link fn-jobs" href="/#jobs"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/></svg>Việc làm</a>
+        <a class="fn-link fn-typing" href="/typing/" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15.5h8"/></svg>Đánh máy</a>
+        <a class="fn-link fn-cv" href="/cv"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 12h8M8 16h6"/></svg>Tạo CV</a>
+        <div class="fn-actions"><button id="motionToggle" class="motion-toggle" type="button" aria-pressed="true"><img class="ui-icon motion-on-icon" src="assets/icons/motion.svg" alt="" aria-hidden="true" width="64" height="64"><img class="ui-icon motion-off-icon" hidden src="assets/icons/motion-off.svg" alt="" aria-hidden="true" width="64" height="64"><span id="motionLabel">Hiệu ứng động</span></button><a class="fn-account" href="/admin">Admin</a><a class="fn-hr" href="https://t.me/finnhr" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 18-7-4 18-6-5-4 2 1-5-5-3ZM8 13l8-5-5 8"/></svg>Liên hệ HR</a></div>
+      </div>
+    </nav>
+  </div>
+</header>
   <div class="scene" aria-hidden="true">
   <img class="cloud c1" src="assets/cloud-wide.webp" alt="">
   <img class="cloud c2" src="assets/cloud-small.webp" alt="">
@@ -70,9 +88,9 @@
   <img class="bubble b1" src="assets/bubble.webp" alt="">
   <img class="bubble b2" src="assets/bubbles.webp" alt="">
 </div>
-<button id="motionToggle" class="motion-toggle" type="button" aria-pressed="true"><img class="ui-icon motion-on-icon" src="assets/icons/motion.svg" alt="" aria-hidden="true" width="64" height="64"><img class="ui-icon motion-off-icon" hidden src="assets/icons/motion-off.svg" alt="" aria-hidden="true" width="64" height="64"><span id="motionLabel">Hiệu ứng động</span></button>
+
   <div class="shell">
-    <a href="/" class="finnie-home-link" style="display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.45rem .8rem;margin-bottom:.5rem;border-radius:999px;border:1px solid #89dbea;background:#08344c;color:#eaffff;font-weight:700;text-decoration:none">← Trang chủ FINNIE HR</a><header class="brand"><h1 class="sr-only">Finnie HR – Test đánh máy</h1><img src="assets/finnie-hr-2k.svg" alt="Finnie HR – Test Đánh Máy" width="2560" height="853"></header>
+    <h1 class="fn-typing-title">Finnie <span>Typing</span></h1>
     <main class="panel">
       <section class="stats" aria-label="Thống kê đánh máy">
         <div class="metric"><img class="ui-icon" src="assets/icons/time.svg" alt="" aria-hidden="true" width="64" height="64"><div><span>Thời gian</span><div class="value"><strong id="time">60</strong> <small>giây</small></div></div></div>
