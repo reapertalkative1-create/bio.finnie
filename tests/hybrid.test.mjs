@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import worker,{maintain,passwordHash,seal,unseal} from '../src/worker.mjs';
 const sql=readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8');const origFetch=globalThis.fetch;
 const hash=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
-function fixture(){const db=new DatabaseSync(':memory:');db.exec(sql);db.exec(readFileSync(new URL('../migrations/0005_cv_edit.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../migrations/0002_security.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../scripts/local-share.sql',import.meta.url),'utf8'));const wrap=(q,params=[])=>({bind(...v){return wrap(q,v);},async first(){return db.prepare(q).get(...params)||null;},async all(){return {results:db.prepare(q).all(...params)};},async run(){return {meta:{changes:Number(db.prepare(q).run(...params).changes)}};}});const r2=new Map(),drive=new Map();let fail=false,badHash=false,loseResponse=false,idSeq=0;const env={DB:{prepare:q=>wrap(q),async batch(stmts){db.exec('BEGIN');try{const out=[];for(const st of stmts)out.push(await st.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}},CV_BUCKET:{async put(k,v){r2.set(k,Uint8Array.from(v));},async get(k){const v=r2.get(k);return v?{arrayBuffer:async()=>v.slice().buffer}:null;},async delete(k){r2.delete(k);}},DATA_KEY:'a'.repeat(64),GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test',GOOGLE_REFRESH_TOKEN:'test',GOOGLE_FOLDER_ID:'folder',RECENT_LIMIT:'100'};
+function fixture(){const db=new DatabaseSync(':memory:');db.exec(sql);db.exec(readFileSync(new URL('../migrations/0005_cv_edit.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../migrations/0002_security.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../scripts/local-share.sql',import.meta.url),'utf8'));const wrap=(q,params=[])=>({bind(...v){return wrap(q,v);},async first(){return db.prepare(q).get(...params)||null;},async all(){return {results:db.prepare(q).all(...params)};},async run(){return {meta:{changes:Number(db.prepare(q).run(...params).changes)}};}});const r2=new Map(),drive=new Map();let fail=false,badHash=false,loseResponse=false,idSeq=0;const env={DB:{prepare:q=>wrap(q),async batch(stmts){db.exec('BEGIN');try{const out=[];for(const st of stmts)out.push(await st.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}},CV_BUCKET:{async put(k,v){r2.set(k,Uint8Array.from(v));},async get(k){const v=r2.get(k);return v?{arrayBuffer:async()=>v.slice().buffer}:null;},async delete(k){r2.delete(k);}},PBKDF2_LOCAL_FALLBACK:'1',DATA_KEY:'a'.repeat(64),GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test',GOOGLE_REFRESH_TOKEN:'test',GOOGLE_FOLDER_ID:'folder',RECENT_LIMIT:'100'};
  globalThis.fetch=async(url,opts={})=>{const u=new URL(url);if(u.hostname==='oauth2.googleapis.com')return Response.json({access_token:'token'});if(fail)return new Response('',{status:503});if(u.pathname.endsWith('/generateIds'))return Response.json({ids:['drive-'+(++idSeq)]});if(u.pathname==='/upload/drive/v3/files'){const b=Buffer.from(await opts.body.arrayBuffer()),boundary=opts.headers['Content-Type'].split('boundary=')[1];const start=b.indexOf('\r\n\r\n')+4,end=b.indexOf('\r\n--'+boundary,start),m=JSON.parse(b.subarray(start,end).toString());if(drive.has(m.id))return new Response('',{status:409});const mediaStart=b.indexOf('\r\n\r\n',end)+4,mediaEnd=b.indexOf('\r\n--'+boundary,mediaStart),bytes=b.subarray(mediaStart,mediaEnd);drive.set(m.id,{m,bytes,sha:await hash(bytes)});if(loseResponse){loseResponse=false;throw Error('network interrupted after commit');}return Response.json({id:m.id});}const id=u.pathname.split('/').at(-1),f=drive.get(id);if(!f)return new Response('',{status:404});if(opts.method==='DELETE'){drive.delete(id);return new Response(null,{status:204});}if(u.searchParams.get('alt')==='media')return new Response(f.bytes);return Response.json({...f.m,size:String(f.bytes.length),sha256Checksum:badHash?'0'.repeat(64):f.sha,trashed:false});};
  return {env,db,r2,drive,setFail:v=>fail=v,setBadHash:v=>badHash=v,lose:()=>loseResponse=true,close(){globalThis.fetch=origFetch;db.close();}};}
 async function seed(f,n){for(let i=1;i<=n;i++){const id='00000000-0000-4000-8000-'+String(i).padStart(12,'0'),b=await seal(f.env,new Uint8Array([255,216,...Array(30).fill(i%256),255,217]),id+':image');await f.env.CV_BUCKET.put(id,b);f.db.prepare('INSERT INTO records(id,created_at,fullname,position,introducer,search_text,meta,bytes,sha256,storage) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,'2026-01-01T00:00:00Z','Candidate '+i,'HR','','candidate '+i,'unused',b.length,await hash(b),'r2');}}
@@ -211,4 +211,39 @@ test('Admin login prefers the authenticated Node connector and never retries a r
  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,1);
  assert.equal(local.mock.callCount(),0);
  assert.deepEqual(requests,Array(2).fill(['https://connector.example.test/internal/security/hash','error',600000]));
+});
+
+test('Workers with no connector fail clearly before spending CPU on a 600000-round hash',async t=>{
+ const {pbkdf2Sync}=await import('node:crypto');
+ const f=fixture();
+ t.after(()=>f.close());
+ const pw='test-only-password',salt='bf'.repeat(16);
+ const stored='600000:'+salt+':'+pbkdf2Sync(pw,Buffer.from(salt,'hex'),600000,32,'sha256').toString('hex');
+ f.db.prepare("INSERT INTO admin_security(id,username,verifier,updated_at) VALUES(1,'demo',?,?)").run(stored,new Date().toISOString());
+ delete f.env.PBKDF2_LOCAL_FALLBACK;
+ const hash=t.mock.method(crypto.subtle,'deriveBits');
+ const login=()=>worker.fetch(new Request('https://finnie.test/api/login',{method:'POST',headers:{'X-Finnie-Request':'1','Content-Type':'application/json'},body:JSON.stringify({user:'demo',password:pw})}),f.env,{});
+ const cases=[
+  [{},/BRIDGE_URL.*BRIDGE_TOKEN/],
+  [{BRIDGE_URL:'https://connector.example.test'},/BRIDGE_TOKEN/],
+  [{BRIDGE_URL:'https://connector.example.test',BRIDGE_TOKEN:'invalid'},/BRIDGE_TOKEN/]
+ ];
+ for(const [vars,message] of cases){
+  Object.assign(f.env,vars);
+  const response=await login();
+  assert.equal(response.status,503);
+  assert.match((await response.json()).error,message);
+  assert.equal(response.headers.has('set-cookie'),false);
+ }
+ assert.equal(hash.mock.callCount(),0);
+ assert.equal(f.db.prepare('SELECT verifier FROM admin_security WHERE id=1').get().verifier,stored);
+});
+
+test('Telegram inbox routes protect admin session and CSRF; send only selected existing peer',async()=>{
+ const f=fixture();try{const salt='b'.repeat(32),pw='strong-demo-password';f.env.ADMIN_VERIFIER=salt+':'+await passwordHash(pw,salt);f.env.STAFF_VERIFIER=f.env.ADMIN_VERIFIER;f.env.LOCAL_FAST=true;const sent=[];f.env.TELEGRAM={chatDialogs:async()=>({dialogs:[]}),chatMessages:async id=>({id}),chatReply:async(id,text)=>{sent.push([id,text]);return {message:{id:'1'}};}};
+ const req=(path,b,headers={})=>worker.fetch(new Request('http://localhost:8787'+path,{method:'POST',headers:{'X-Finnie-Request':'1',...headers},body:JSON.stringify(b)}),f.env,{waitUntil(){}});
+ const login=async user=>(await req('/api/login',{user,password:pw})).headers.get('set-cookie').split(';')[0];const admin=await login('finn'),staff=await login('staff');
+ assert.equal((await req('/api/telegram/chat/dialogs',{})).status,401);assert.equal((await req('/api/telegram/chat/dialogs',{},{Cookie:staff})).status,403);assert.equal((await req('/api/telegram/chat/reply',{id:'123',text:'hi'},{Cookie:admin,Origin:'https://evil.test'})).status,403);
+ assert.deepEqual(await (await req('/api/telegram/chat/dialogs',{},{Cookie:admin})).json(),{dialogs:[]});assert.equal((await req('/api/telegram/chat/reply',{id:'bad',text:'hi'},{Cookie:admin})).status,400);assert.equal((await req('/api/telegram/chat/reply',{id:'123',text:'hi'},{Cookie:admin})).status,200);assert.deepEqual(sent,[['123','hi']]);
+ }finally{f.close();}
 });
