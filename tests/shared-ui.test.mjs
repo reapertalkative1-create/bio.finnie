@@ -102,3 +102,21 @@ test('Home groups the four FINNIE support topics and retains the HR contact link
     assert.ok(readFileSync(new URL('../public/' + file, import.meta.url)).length);
   }
 });
+
+test('Full homepage articles have working local contents links and keep all four outlines', () => {
+  const html = read('public/home.html');
+  const articles = [...html.matchAll(/<article class="guide-copy" data-topic="([^"]+)"[\s\S]*?<\/article>/g)];
+  const outlines = {'ung-vien':[6,8], 'nhan-vien':[5,3], 'huong-dan':[8,4], contact:[6,0]};
+  assert.equal(articles.length,4);
+  for (const [article,id] of articles) {
+    const headings = [...article.matchAll(/<h([45]) id="([^"]+)"/g)];
+    assert.deepEqual(['4','5'].map(level=>headings.filter(h=>h[1]===level).length), outlines[id]);
+    const keys = headings.map(h=>h[2]);
+    assert.equal(new Set(keys).size,keys.length);
+    assert.deepEqual([...article.matchAll(/class="to-h[45]"><a href="#([^"]+)"/g)].map(x=>x[1]),keys);
+    assert.ok(keys.every(key=>key.startsWith(id+'-')));
+    assert.doesNotMatch(article,/8k|tuyendung8|s\.w\.org|niga|bavet|mộc bài/i);
+    assert.ok(article.replace(/<[^>]+>/g,'').length > 3000);
+  }
+  assert.ok(readFileSync(new URL('../public/assets/finnie-guide.webp',import.meta.url)).length);
+});
