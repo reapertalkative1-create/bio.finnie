@@ -50,6 +50,108 @@
     return sheet;
   }
 
+  // Animate the lids and jaw on a small local texture in the same UV space
+  // as the head. Never repaint the reference artwork or the static portrait.
+  function expressionPainter(sheet,upload){
+    const patch=document.createElement('canvas');
+    const x0=256,y0=368;
+    patch.width=512;patch.height=368;
+    const c=patch.getContext('2d');
+    c.translate(-x0,-y0);
+    function ramp(x,y,x1,y1,...colors){
+      const grad=c.createLinearGradient(x,y,x1,y1);
+      colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v));
+      return grad;
+    }
+    const eyes=[
+      {
+        area:new Path2D('M269 514 C269 437 304 384 349 377 C391 371 391 422 369 475 Q346 488 337 523 Q309 532 269 514Z'),
+        skin:ramp(272,440,377,472,'#acdafa','#72b8f8','#4ca1ee'),
+        open:[271,514,288,420,375,340,379,427],
+        closed:[282,491,299,453,337,436,362,456],
+        floor:[270,519,292,529,321,530,341,524]
+      },{
+        area:new Path2D('M578 566 C565 492 616 437 685 456 C755 477 772 569 710 629 Q688 625 658 619 Q620 606 578 574Z'),
+        skin:ramp(586,555,738,507,'#2084e4','#1471cf','#1254ae'),
+        open:[579,558,577,403,790,449,728,597],
+        closed:[590,554,627,502,688,525,719,586],
+        floor:[575,570,611,604,651,627,717,632]
+      }
+    ];
+    function blink(eye,amount){
+      if(amount<.002)return;
+      const {area,skin,open,closed,floor}=eye;
+      const line=open.map((v,i)=>v+(closed[i]-v)*amount);
+      const lower=floor.map((v,i)=>v+(closed[i]-v)*amount);
+      c.save();
+      c.clip(area);
+      c.globalAlpha=min(1,amount*5);
+      c.fillStyle=skin;
+      // Upper lid travels farther than the lower lid. At closure the
+      // two edges meet on the same curved lash, with no white seam.
+      const cover=(p,top)=>{
+        c.beginPath();
+        c.moveTo(250,top?340:660);
+        c.lineTo(250,p[1]);c.lineTo(p[0],p[1]);
+        c.bezierCurveTo(...p.slice(2));
+        c.lineTo(775,p[7]);c.lineTo(775,top?340:660);
+        c.closePath();c.fill();
+      };
+      cover(line,true);cover(lower,false);
+      if(amount>.94)c.fill(area);
+      c.restore();
+      c.save();
+      c.globalAlpha=min(1,amount*4);
+      c.strokeStyle='#102447';c.lineWidth=9+3*amount;
+      c.filter='blur(1.5px)';
+      c.lineCap='round';c.shadowColor='#08245199';c.shadowBlur=5;
+      c.beginPath();c.moveTo(line[0],line[1]);c.bezierCurveTo(...line.slice(2));c.stroke();
+      c.restore();
+    }
+    const chin=ramp(382,732,511,610,'#e2dad8','#efe6e4','#e1dadc','#c8c1c6');
+    const inside=ramp(400,549,439,691,'#873a44','#4c1220','#863740');
+    function jaw(close){
+      if(close<.002)return;
+      c.save();
+      c.globalAlpha=ease(close/.24);
+      const h=1-close;
+      // Feather the rim into the cheek while retaining the fixed upper lip.
+      const outside=new Path2D('M348 555 C393 508 448 600 541 595 C507 689 467 728 393 705 C365 694 354 655 348 555Z');
+      c.filter='blur(7px)';c.fillStyle=chin;c.fill(outside);
+      c.filter='blur(2px)';
+      c.fill(new Path2D('M352 559 C394 518 446 606 536 596 C500 678 462 722 397 700 C367 690 360 641 352 559Z'));
+      const mouth=new Path2D();
+      mouth.moveTo(355,559);
+      mouth.bezierCurveTo(396,514+6*close,444,611,532,598);
+      mouth.bezierCurveTo(478,621+64*h,423,600+139*h,387,580+108*h);
+      mouth.quadraticCurveTo(366,570+86*h,355,559);
+      mouth.closePath();
+      c.shadowColor='#884a5288';c.shadowBlur=6;c.shadowOffsetY=4;
+      c.fillStyle=inside;c.fill(mouth);c.shadowBlur=0;c.shadowOffsetY=0;
+      c.clip(mouth);
+      const lift=close*34;
+      c.fillStyle=ramp(445,609-lift,430,706-lift,'#963743','#d2626c','#fb9190');
+      c.beginPath();c.moveTo(378,703-lift);
+      c.bezierCurveTo(371,625-lift,417,599-lift,444,621-lift);
+      c.quadraticCurveTo(477,612-lift,509,638-lift);
+      c.lineTo(500,721);c.lineTo(379,721);c.fill();
+      c.restore();
+    }
+    let neutral=true;
+    return face=>{
+      const [left,right,close]=face||[0,0,0];
+      const idle=max(left,right,close)<.002;
+      if(idle && neutral)return;
+      c.clearRect(x0,y0,patch.width,patch.height);
+      c.drawImage(sheet,x0,y0,patch.width,patch.height,x0,y0,patch.width,patch.height);
+      blink(eyes[0],left);
+      blink(eyes[1],right);
+      jaw(close);
+      upload(patch,x0,y0);
+      neutral=idle;
+    };
+  }
+
   // Each vertex carries depth and local joint weights. Vertical fluke
   // strokes trail the peduncle, while the two pectoral fins pivot separately.
   function meshRenderer(canvas,sheet){
@@ -80,7 +182,9 @@
           z=-60.;
           p=vec2(332.,747.)+turn(swim.x)*(p-vec2(332.,747.));
         }else{
-          float tail=smoothstep(962.,1210.,p.x);
+          // Keep the mushroom brim still above the moving tail.
+          float tail=smoothstep(962.,1210.,p.x)*
+            max(smoothstep(1076.,1090.,p.x),smoothstep(581.,659.,p.y));
           float reach=clamp((p.x-970.)/480.,0.,1.);
           float pump=swim.z*tail;
           z-=tail*(85.+125.*reach);
@@ -139,7 +243,11 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     const swim=gl.getUniformLocation(program,'swim'),head=gl.getUniformLocation(program,'head');
+    const paint=expressionPainter(sheet,(patch,x,y)=>{
+      gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patch);
+    });
     return state=>{
+      paint(state.face);
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform4fv(swim,state.swim);
@@ -155,7 +263,10 @@
     if(!c)throw Error('Canvas unavailable');
     const tail=new Path2D('M1086 0 H1536 V785 L1086 492 Z');
     const trunk=new Path2D('M0 0 H1086 V490 L1536 783 V1072 H336 V784 H0 Z');
+    let overlay;
+    const paint=expressionPainter(sheet,(patch,x,y)=>{overlay={patch,x,y};});
     return state=>{
+      paint(state.face);
       c.setTransform(canvas.width/frameW,0,0,canvas.height/frameH,0,0);
       c.clearRect(0,0,frameW,frameH);
       c.translate((frameW-W)/2,(frameH-H)/2);
@@ -179,10 +290,12 @@
       c.save();
       c.clip(trunk);
       c.drawImage(sheet,0,0);
+      if(overlay && state.face && max(...state.face)>.002)
+        c.drawImage(overlay.patch,overlay.x,overlay.y);
       c.restore();
     };
   }
-  // Each return draws from three independent shuffled decks. The next round
+  // Draw the route and greeting from independent shuffled decks. The next round
   // never starts with the last pose, even after a same-tab navigation.
   const pick = n => Math.floor(Math.random()*n);
   function deck(size,key) {
@@ -203,7 +316,13 @@
       return last;
     };
   }
-  const arrive=deck(5,'in'), greet=deck(6,'pose'), depart=deck(4,'out');
+  // Each leg meets a real edge of the banner. A through route keeps the
+  // snout ahead of the tail without flipping the character mid-stroke.
+  const routes=[
+    ['left','right'],['right','left'],['top','left'],
+    ['top','right'],['left','top'],['right','top']
+  ];
+  const route=deck(routes.length,'route'),greet=deck(10,'pose'),bend=deck(4,'curve');
   const greetings=['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'];
   const saying=deck(greetings.length,'text');
   const stage=document.createElement('div');
@@ -219,47 +338,96 @@
     return b;
   });
 
-  function poseAt(t,visit) {
-    const {entrance,gesture,exit,pace}=visit;
-    const at=ease(t/1.78), away=ease((t-4.37)/1.85);
-    const g=clamp((t-1.76)/2.51);
-    const pulse=sin(PI*g)**2;
-    const beat=tau*pace*t;
-    const wave=(1-cos(3*tau*g))*.5*pulse;
-    const glide=(1-at)+away;
-    const stroke=.42+.58*glide;
-    let x=0,y=0,roll=0,zoom=0,yaw=0,nod=0;
-    let far=.044+.04*sin(beat), near=.055*cos(beat);
+  function visit(){
+    const [entrance,exit]=routes[route()];
+    return {entrance,exit,gesture:greet(),curve:bend(),phrase:saying(),
+      pace:.91+Math.random()*.26,speed:.955+Math.random()*.095,
+      phase:tau*Math.random(),depth:.48+Math.random()*.18,
+      blinkAt:1.12+Math.random()*.34,winkAt:2.8+Math.random()*.62};
+  }
+
+  function expression(t,v){
+    // Short downstroke and slower reopening, with a separate goodbye blink.
+    const blink=(start,hold)=>ease((t-start)/.095)*(1-ease((t-start-.095-hold)/.16));
+    const both=max(blink(v.blinkAt,.042),blink(4.16,.052));
+    const wink=blink(v.winkAt,.135);
+    const side=v.gesture%3;
+    const left=max(both,side===0?0:wink),right=max(both,side===1?0:wink);
+    const count=[2,2,4,4][v.phrase];
+    const syllable=(t-1.69)*(count===2?2.36:2.68);
+    const talk=ease((t-1.49)/.19)*(1-ease((syllable-count)/.40));
+    const gap=cos(PI*clamp(syllable/count)*count)**2;
+    const laugh=.52*blink(3.63,.03);
+    return [left,right,max(.876*talk*gap,laugh)];
+  }
+
+  function poseAt(t,v,box,trail=false){
+    const {entrance,exit,curve,gesture,pace,phase,depth}=v;
+    const {cx,cy,width,height}=box;
+    const mirror=entrance==='left'||exit==='right'?-1:1;
+    const u=clamp(t/1.86),r=clamp((t-4.37)/1.87);
+    const start=(1-u)**2*(1+.56*u),away=r*r*(1.56-.56*r);
+    const glide=start+away;
+    const fly=clamp((t-1.86)/2.46);
+    const pulse=sin(PI*fly)**2;
+    // Accelerate before leaving, glide between strokes and let the tail
+    // tips lag the root. Keep the pitch and the fin beat out of phase.
+    const cruise=1-ease((t-1.02)/.95)+ease((t-3.91)/1.02);
+    const beat=phase+tau*pace*(t+.17*sin(1.13*t)+.48*r*r);
+    const kick=sin(beat)+.14*sin(2*beat-.6);
+    const wave=(1-cos(3*tau*fly))*.5*pulse;
+    let x=0,lift=0,roll=0,zoom=0,yaw=0,nod=0;
+    let far=.058+.052*sin(beat-.64),near=.065*cos(beat-.76);
     switch(gesture){
-      case 0: far+=.37*wave; roll=.115*pulse;break;
-      case 1: far+=.31*wave;near-=.134*wave; y=-.038*wave;break;
-      case 2: nod=.16*pulse*sin(2*tau*g); roll=-.16*pulse; y=.055*pulse; break;
-      case 3: roll=.128*pulse*sin(tau*2*g);far+=.36*wave;near-=.12*(pulse-wave);break;
-      case 4: zoom=.088*pulse;near-=.13*wave;y=-.04*pulse; yaw=.12*pulse;break;
-      case 5: roll=.15*pulse;far+=.39*pulse;near-=.14*pulse;nod=-.09*pulse;break;
+      case 0:far+=.37*wave;roll=.12*pulse;break;
+      case 1:far+=.31*wave;near-=.145*wave;lift=.046*wave;break;
+      case 2:nod=.16*pulse*sin(2*tau*fly);roll=-.16*pulse;lift=.033*pulse;break;
+      case 3:roll=.16*pulse*sin(tau*2*fly);far+=.36*wave;near-=.12*(pulse-wave);break;
+      case 4:zoom=.079*pulse;near-=.13*wave;lift=.036*pulse;yaw=.12*pulse;break;
+      case 5:roll=.17*pulse;far+=.36*pulse;near-=.14*pulse;nod=-.09*pulse;break;
+      case 6:x=.049*sin(tau*fly)*pulse;roll=.22*sin(tau*fly)*pulse;far+=.34*wave;break;
+      case 7:zoom=-.095*pulse;lift=.058*wave;nod=-.13*wave;far+=.38*pulse;break;
+      case 8:roll=.19*pulse*cos(tau*fly);far+=.37*wave;near-=.12*pulse;yaw=-.11*pulse;break;
+      case 9:zoom=.061*wave;lift=.056*pulse;far+=.35*wave;roll=-.12*wave;break;
     }
-    const arc=sin(PI*at),start=1-at;
-    switch(entrance){
-      case 0:x=1.5*start;y+=.18*arc;roll-=.24*arc;break;
-      case 1:x=.32*start;y+=1.3*start-.065*arc;roll+=.57*start;break;
-      case 2:x=1.39*start;y+=-.97*start+.17*arc;roll-=.36*start;break;
-      case 3:x=.22*start;y+=-1.2*start+.09*arc;roll-=.65*start;break;
-      case 4:x=1.22*start;y+=1.12*start-.12*arc;roll+=.32*arc;break;
+
+    // Distances use the actual hero bounds rather than a fixed offset. The
+    // whole silhouette clears the chosen edge even on ultrawide screens.
+    const edgeX=side=>side==='left'?-cx/height-.43:(width-cx)/height+.43;
+    const edgeY=cy/height+.40;
+    const bendIn=sin(PI*start),bendOut=sin(PI*away);
+    const amplitude=[.046,.119,.076,.15][curve];
+    if(entrance==='top'){
+      x+=mirror*(.13+.055*curve)*bendIn;
+      lift+=edgeY*start;
+      roll-=.70*start+.20*bendIn;
+    }else{
+      x+=edgeX(entrance)*start;
+      lift+=amplitude*bendIn*(1+.33*cos(PI*curve*start))+.025*start;
+      roll+=.17*bendIn*cos(PI*start*1.5);
     }
-    const leaving=sin(PI*away);
-    switch(exit){
-      case 0:x-=.27*away;y-=1.25*away;roll+=.71*away;break;
-      case 1:x-=.15*away;y+=1.27*away;roll-=.96*away;break;
-      case 2:x-=.58*away;y-=1.24*away-.15*leaving;roll+=.56*leaving;break;
-      case 3:x+=.53*away-.17*leaving;y+=1.47*away;roll-=1.62*away;break;
+    if(exit==='top'){
+      x-=mirror*(.085+.047*curve)*bendOut;
+      lift+=edgeY*away;
+      roll+=1.09*ease(r);
+    }else{
+      x+=edgeX(exit)*away;
+      lift+=(.048+amplitude)*away;
+      roll+=(.10+.04*curve)*bendOut;
     }
+    const bob=.014*(1+sin(beat-.42))+.009*(1+sin(t*2.15+phase));
+    // Ease into a level or rising departure. No route uses the bottom.
+    const atRest=.014*(1+sin(phase+tau*pace*(4.37+.17*sin(1.13*4.37))-.42))
+      +.009*(1+sin(4.37*2.15+phase));
+    const y=-lift-(r?atRest:bob);
+    const strength=.50+.48*cruise;
     return {
-      x,y:y+.017*sin(3*t),size:1+zoom-.47*start-.49*away,
-      roll:roll+.029*sin(beat*.62),
-      head:[yaw+.045*sin(beat*.54),nod+.028*cos(beat*.6)],
-      swim:[far,near,.18*stroke*sin(beat),.20*stroke*sin(beat-1.18)],
-      speak:ease((t-1.44)/.34)*(1-ease((t-3.94)/.31)),
-      opacity:ease(t/.62)*(1-ease((t-5.05)/.95))
+      x,y,mirror,size:1+zoom-(1-depth)*glide-.043*bendOut,
+      roll:mirror*(roll+.048*sin(beat-1.3)+.018*sin(2.16*t)),
+      head:[yaw+.063*sin(beat*.53),nod+.049*cos(beat*.6)],
+      swim:[far,near,.19*strength*kick,.229*strength*sin(beat-1.28)],
+      face:trail?null:expression(t,v),
+      speak:ease((t-1.44)/.34)*(1-ease((t-3.94)/.31))
     };
   }
   let render,active,frame=0,began=0,last=0,armed=true,dim;
@@ -289,33 +457,49 @@
     frame=requestAnimationFrame(tick);
     if(now-last<1000/42) return;
     last=now;
-    const state=poseAt(t,active);
+    const state=poseAt(t,active,dim);
     const {w,height,cx,cy,small,width}=dim;
     const x=cx+height*state.x, y=cy+height*state.y;
     const size=state.size;
-    canvas.style.transform='translate3d('+(x-w/2)+'px,'+(y-height/2)+'px,0) rotate('+state.roll+'rad) scale('+size+')';
-    canvas.style.opacity=state.opacity;
+    canvas.style.transform='translate3d('+(x-w/2)+'px,'+(y-height/2)+'px,0) rotate('+state.roll+'rad) scale('+(state.mirror*size)+','+size+')';
+    // Swim behind the copy without obscuring the job links.
+    const contrast=small?1:.46+.54*ease((x/width-.39)/.23);
+    canvas.style.opacity=contrast;
     render(state);
-    const labelX=max(8,min(width-active.label-16,cx+height*(small ? .10:.19)));
+    const labelX=state.mirror>0
+      ? max(8,min(width-active.label-16,cx+height*(small ? .10:.19)))
+      : max(small?16:width*.50,cx-height*(small ? .10:.19)-active.label);
     const labelY=max(12,cy-height*(small ? .47:.448)+sin(t*3)*3);
     bubble.style.opacity=state.speak;
     bubble.style.transform='translate3d('+labelX+'px,'+labelY+'px,0) scale('+(state.speak*.3+.7)+')';
+    // Advect small bubbles from earlier positions of the tail, so they
+    // trail the swimmer rather than remaining glued to its face.
     foam.forEach((b,i)=>{
-      const u=(t*.49+i*.31)%1, side=i%2?-1:1;
-      const radius=(.23+.22*u)*height;
-      const dx=side*radius*(.64+.5*sin(i*5.57+u*1.1));
-      const dy=height*(.34-.73*u);
-      b.style.opacity=sin(u*PI)*.8*ease(t)*(1-ease((t-4.7)/1.1));
-      b.style.transform='translate3d('+(x+dx)+'px,'+(y+dy)+'px,0) scale('+(u*.62+.25+(i%4)*.23)+')';
+      const period=.87+.12*(i%5);
+      const age=(t+i*.271)%period;
+      const u=age/period;
+      const past=poseAt(max(0,t-age),active,dim,true);
+      const theta=past.roll;
+      const tx=.387*past.mirror*past.size;
+      const ty=(-.048+.155*past.swim[2])*past.size;
+      const dx=past.x+tx*cos(theta)-ty*sin(theta)+.037*sin(7*i+3*u);
+      const dy=past.y+ty*cos(theta)+tx*sin(theta)-u*(.21+.048*(i%4))+.053*cos(i*3);
+      const scale=(.12+.2*u+.16*(i%4))*past.size;
+      b.style.opacity=.78*sin(PI*u)*ease((t-age)*3)*(1-ease((t-5.45)/.7));
+      b.style.transform='translate3d('+(cx+dx*height)+'px,'+(cy+dy*height)+'px,0) scale('+scale+')';
     });
   }
   function play() {
     if (motion.matches || document.hidden || !render) return;
     stop();
     measure();
-    active={entrance:arrive(),gesture:greet(),exit:depart(),pace:.72+Math.random()*.36,speed:.94+Math.random()*.16};
+    active=visit();
+    const facingRight=active.entrance==='left'||active.exit==='right';
+    bubble.style.borderRadius=facingRight?'1.35em 1.35em .28em 1.35em':'';
+    bubble.style.transformOrigin=facingRight?'bottom right':'';
+    canvas.style.opacity=0;
     bubble.style.opacity=0;
-    bubble.textContent=greetings[saying()];
+    bubble.textContent=greetings[active.phrase];
     stage.hidden=false;
     active.label=bubble.offsetWidth;
     began=last=0;
