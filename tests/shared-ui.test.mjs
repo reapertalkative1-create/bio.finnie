@@ -77,12 +77,28 @@ test('All public FINNIE pages use the same logo, navigation and correct active r
     assert.match(html,/rel="icon" type="image\/webp" href="\/assets\/finnie-logo.webp"/);
     assert.match(html,/href="\/css\/finnie-nav.css"/);
     assert.match(html,/src="\/js\/finnie-nav.js"/);
-    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),['/','/#jobs','/typing/','/cv']);
+    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),['/','/#jobs','/typing/','/cv',...(page==='home'?['#chinh-sach']:[])]);
     assert.equal((bar.match(/aria-current="page"/g)||[]).length,1);
     assert.ok(bar.includes('href="'+current+'" aria-current="page"'));
     assert.match(bar,/fn-home.*Trang chủ<\/a>/);
     assert.equal((bar.match(/id="fn-more"/g)||[]).length,1);
     if (current==='/cv') for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(bar.includes('id="'+id+'"'));
     if (current==='/typing/') assert.match(bar,/id="motionToggle"/);
+  }
+});
+
+test('Home groups the four FINNIE support topics and retains the HR contact links', () => {
+  const html = read('public/home.html');
+  const block = html.match(/<section [^>]*id="chinh-sach"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(block);
+  assert.deepEqual([...block.matchAll(/<details name="support" id="([^"]+)"/g)].map(m => m[1]),
+    ['ung-vien', 'nhan-vien', 'huong-dan', 'contact']);
+  assert.match(block, /href="https:\/\/t.me\/finnhr"/);
+  assert.match(block, /href="https:\/\/t.me\/vieclamonl_finn"/);
+  assert.match(block, /href="\/cv"/);
+  assert.doesNotMatch(block, /8k/i);
+  for (const file of ['assets/finnie-shield.webp', 'css/support.css', 'js/support.js']) {
+    assert.ok(html.includes('/' + file));
+    assert.ok(readFileSync(new URL('../public/' + file, import.meta.url)).length);
   }
 });

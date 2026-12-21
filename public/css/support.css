@@ -1,0 +1,76 @@
+/* Homepage only */
+.support{display:grid;grid-template-columns:44% minmax(0,1fr);gap:clamp(30px,4vw,68px);align-items:center;padding:clamp(26px,4vw,60px) 0 clamp(50px,7vw,90px);border-top:1px solid #285069;font-family:"Nunito Sans",system-ui,sans-serif;position:relative;isolation:isolate}
+.support:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 50%,#0a618750,transparent 70%);pointer-events:none}
+.reef{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;background:#04213c;box-shadow:0 22px 60px #00122380,0 0 0 1px #56dcf250}
+.reef img{display:block;width:100%;height:auto}
+.reef-note{position:relative;background:linear-gradient(transparent,#041733ee 61%,#041733);padding:18% 7% 6%;margin-top:-25%}
+.reef-note strong{display:flex;align-items:center;color:#ffe095;gap:9px;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.reef-note svg{width:20px;height:20px}
+.reef-note p{font-size:clamp(16px,1.35vw,20px);font-weight:750;margin:6px 0 0;line-height:1.45;text-wrap:pretty}
+.support svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.guide h2{margin:8px 0 24px;font-weight:950}
+.guide h2 span{color:#73eff4}
+.guide details{--tone:#65eff0;border:1px solid #7dd9f339;border-radius:18px;background:#0d2c46;transition:background .25s,border-color .25s,box-shadow .25s}
+.guide details+details{margin-top:11px}
+.guide details:nth-of-type(2){--tone:#bdadff}
+.guide details:nth-of-type(3){--tone:#ffda87}
+.guide details:nth-of-type(4){--tone:#84d5ff}
+.guide details[open]{border-color:color-mix(in srgb,var(--tone) 53%,transparent);background:linear-gradient(115deg,#103854,#0b2944);box-shadow:0 10px 25px #00132d42}
+.guide summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:15px 19px;font-size:clamp(16px,1.35vw,19px);font-weight:850;line-height:1.28;border-radius:inherit;transition:color .2s}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.guide summary svg{flex:none;width:40px;height:40px;padding:8px;border-radius:13px;color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,transparent);transition:transform .3s}
+.guide summary:after{content:"";width:10px;height:10px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;color:var(--tone);margin:0 4px 4px auto;transform:rotate(45deg);transition:transform .3s}
+.guide [open] summary{color:var(--tone)}
+.guide [open] summary:after{transform:translateY(5px) rotate(225deg)}
+.guide-copy{padding:0 22px 20px;color:#d2e5f3;line-height:1.6;font-size:16px;overflow-wrap:anywhere}
+.guide-copy p,.guide-copy ol{margin:0}
+.guide-copy ol{padding-left:1.25em}
+.guide-copy li::marker{color:var(--tone);font-weight:900}
+.guide-copy p+p,.guide-copy li+li{margin-top:9px}
+.guide-copy b{color:white}
+.guide-copy a:not(.button){text-decoration:underline;text-underline-offset:3px;color:var(--tone);font-weight:800}
+.guide-copy .contact-actions{margin-top:16px}
+.guide-copy .button{font-size:15px;padding:10px 15px}
+@media(hover:hover){
+  .guide summary:hover{color:var(--tone)}
+  .guide summary:hover svg{transform:translateY(-2px) rotate(-8deg)}
+  .guide details:hover{border-color:var(--tone)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .guide [open] .guide-copy{animation:unfold .32s ease-out}
+  .reef:before,.reef:after{position:absolute;content:"";pointer-events:none}
+  .reef:before{inset:0;background:linear-gradient(110deg,transparent 38%,#c7fcff32 50%,transparent 62%);animation:sea-light 8s ease-in-out infinite}
+  .reef:after{top:47.5%;left:73%;width:12%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,55% 44%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 44%);animation:shield-spark 4s ease-in-out infinite}
+  .foam{position:absolute;inset:0;pointer-events:none}
+  .foam i{position:absolute;bottom:0;left:8%;width:14px;aspect-ratio:1;border-radius:50%;box-shadow:inset 1px 2px 3px #fff9,inset -2px -2px 4px #5ceffc80;animation:sea-rise 9s linear infinite}
+  .foam i:nth-child(2){left:16%;width:9px;animation-delay:-4s}
+  .foam i:nth-child(3){left:93%;width:23px;animation-delay:-6s;animation-duration:12s}
+  .foam i:nth-child(4){left:80%;width:12px;animation-delay:-7s}
+  .foam i:nth-child(5){left:89%;width:6px;animation-delay:-3s}
+  .foam i:nth-child(6){left:6%;width:25px;animation-delay:-9s;animation-duration:13s}
+  .foam i:nth-child(7){left:84%;width:14px;animation-delay:-1s;animation-duration:7s}
+  .support.arrive .reef,.support.arrive .guide details{animation:unfold .6s ease-out backwards}
+  .support.arrive details:nth-of-type(2){animation-delay:.08s}
+  .support.arrive details:nth-of-type(3){animation-delay:.16s}
+  .support.arrive details:nth-of-type(4){animation-delay:.24s}
+}
+@keyframes unfold{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sea-light{0%,58%{transform:translateX(-90%)}95%,100%{transform:translateX(90%)}}
+@keyframes sea-rise{0%{bottom:2%;opacity:0}25%{opacity:.7}60%{transform:translateX(12px)}100%{bottom:98%;opacity:0}}
+@keyframes shield-spark{0%,50%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-20deg)}70%{opacity:.92;transform:translate(-50%,-50%) scale(1) rotate(12deg)}}
+@media(min-width:981px) and (max-width:1090px){.fn-header .fn-link{font-size:14px;padding:0 7px}.fn-bar{gap:12px}.fn-brand span{font-size:18px}}
+@media(max-width:960px){.support{grid-template-columns:40% minmax(0,1fr);gap:24px}.guide summary{gap:11px;padding:12px}.guide-copy{font-size:15px;padding:0 16px 16px}}
+@media(max-width:760px){
+  .support{grid-template-columns:minmax(0,1fr);gap:20px;max-width:560px}
+  .guide{display:contents}
+  .guide .eyebrow{grid-row:1}
+  .guide h2{grid-row:2;margin:-12px 0 0}
+  .reef{border-radius:20px}
+  .reef img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 44%}
+  .reef-note{padding:58px 18px 18px;margin-top:-72px}
+  .reef-note strong{font-size:12px}
+  .guide details+details{margin-top:-10px}
+  .guide summary svg{width:35px;height:35px;padding:6px}
+  .guide-copy .button{width:100%}
+}
