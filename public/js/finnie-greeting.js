@@ -431,6 +431,7 @@
     };
   }
   let render,active,frame=0,began=0,last=0,armed=true,dim;
+  let nextVisit=null;
   function measure(surface=canvas){
     const width=hero.clientWidth,small=width<=650;
     const h=small?min(420,max(340,width*.85)):hero.clientHeight-32;
@@ -445,6 +446,8 @@
     if(active)active.label=bubble.offsetWidth;
   }
   function stop() {
+    clearTimeout(nextVisit);
+    nextVisit=null;
     cancelAnimationFrame(frame);
     stage.hidden=true;
     active=null;
@@ -453,7 +456,7 @@
     if (!active) return;
     if (!began) began=now;
     const t=(now-began)*.001*active.speed;
-    if (t>6.24) {stop();return;}
+    if (t>6.24) {stop();position();return;}
     frame=requestAnimationFrame(tick);
     if(now-last<1000/42) return;
     last=now;
@@ -506,12 +509,19 @@
     frame=requestAnimationFrame(tick);
   }
   function position() {
-    if (scrollY>8) {
-      armed=true;
-      if (active && scrollY>hero.offsetHeight*.52) stop();
-    } else if (scrollY<=3 && armed && !document.hidden && render) {
+    if (scrollY>8) armed=true;
+    if (motion.matches || document.hidden || !render) return;
+    if (scrollY>hero.offsetHeight*.52) {
+      if (active || nextVisit!==null) stop();
+    } else if (scrollY<=3 && armed) {
       armed=false;
       play();
+    } else if (!active && nextVisit===null) {
+      // Start one fresh pause after each swim. A manual greeting cancels it.
+      nextVisit=setTimeout(()=>{
+        nextVisit=null;
+        if (scrollY<=hero.offsetHeight*.52) play();
+      },5000+pick(5001));
     }
   }
 
