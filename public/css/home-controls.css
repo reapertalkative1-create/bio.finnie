@@ -1,0 +1,64 @@
+/* Public actions */
+.ui-icon{display:inline-block;width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.details,#job-pages button,.vacancy-open span,.footer [href="#home"]{display:inline-flex;align-items:center;gap:7px}
+.details .ui-icon,#job-pages .ui-icon,.footer .ui-icon{width:16px;height:16px}
+.vacancy-open .ui-icon{width:14px;height:14px;fill:currentColor}
+.shortcut{--tint:#72f7e0;--wash:#0a7779}
+.shortcut[data-link="typing"]{--tint:#c4b9ff;--wash:#594caa}
+.shortcut.benefit-card{--tint:#ffda8d;--wash:#a4671e}
+.shortcut[data-link="channel"]{--tint:#82d9ff;--wash:#136ec3}
+.shortcut-ico{
+  color:var(--tint);border:1px solid color-mix(in srgb,currentColor 32%,transparent);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--wash) 58%,#123047),color-mix(in srgb,var(--wash) 17%,#0b2238));
+  box-shadow:inset 0 1px 0 #ffffff1c,0 5px 12px #02193036
+}
+.shortcut-ico svg{height:62%;width:62%;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #00192966)}
+.shortcut .arrow{display:flex;color:#9ec8dc}
+.shortcut:hover,.shortcut:focus-visible{border-color:var(--tint)}
+.shortcut:hover .arrow{color:var(--tint)}
+@media(prefers-reduced-motion:no-preference){
+  .shortcut :is(.arrow,.shortcut-ico svg),.details .ui-icon{transition:transform .22s ease,color .22s}
+  .shortcut:hover .arrow{transform:translate(2px,-2px)}
+  .shortcut:hover .shortcut-ico svg{transform:scale(1.08)}
+  .details:hover .ui-icon{transform:translateX(3px)}
+}
+#job-dialog .close,#policy-reader .reader-close,body:not(.job-desk) #benefits .benefit-close,
+#filters #clear-query{
+  display:grid;place-items:center;width:40px;height:40px;padding:0;flex:none;
+  background:#9adaff10;color:#cae8f7;border:1px solid #ade1ff44;border-radius:12px;transition:background .2s,color .2s,border-color .2s
+}
+#job-dialog .close:hover,#policy-reader .reader-close:hover,body:not(.job-desk) #benefits .benefit-close:hover,
+#filters #clear-query:hover{border-color:#76efe7a6;background:#58e2ec26;color:#91fff7}
+:is(.close,.reader-close) .ui-icon{width:20px;height:20px;stroke-width:2}
+
+/* Instant job search */
+.filters{--field:#081f34;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,26%,380px);gap:10px;margin-bottom:18px;color-scheme:dark}
+.search,.department{min-width:0;position:relative;display:flex;align-items:center;min-height:52px;background:var(--field);color:#a3c7dc;border:1px solid #42708b;border-radius:14px;box-shadow:0 4px 16px #04172838;transition:border-color .2s,box-shadow .2s}
+.search:hover,.department:hover{border-color:#699bb4}
+.filters :is(.search,.department):focus-within{border-color:#70efeb;box-shadow:0 0 0 3px #52e8ee26}
+.search{gap:12px;padding:0 8px 0 16px}
+.search label{color:#73e9e8;cursor:text;display:flex}
+.search label svg{width:21px;height:21px}
+#query,#filters select{margin:0;outline:0;min-width:0;width:100%;height:48px;appearance:none;border:none;border-radius:12px;background:transparent;color:#eefaff;font:inherit}
+#query{padding:0;caret-color:#69f7ee;flex:1}
+#query::placeholder{color:#a1bcd0;opacity:1}
+#query::-webkit-search-cancel-button{appearance:none}
+#query:is(:autofill,:-webkit-autofill){
+  -webkit-text-fill-color:#eefaff;box-shadow:inset 0 0 0 100px var(--field);
+  caret-color:#69f7ee;background-clip:content-box
+}
+#filters #clear-query{height:34px;width:34px;border-radius:10px;background:transparent;border-color:transparent}
+#query:placeholder-shown + #clear-query{display:none}
+#filters select{cursor:pointer;padding:0 44px 0 16px;overflow:hidden;text-overflow:ellipsis}
+#filters select option{background:var(--field);color:#eefaff}
+.department .ui-icon{position:absolute;right:15px;color:#77e9ef}
+@media(min-width:1061px) and (max-width:1199px){.shortcut .arrow{display:none}}
+@media(max-width:650px){
+ .filters{grid-template-columns:minmax(0,1fr);gap:8px}
+ #query,#filters select{font-size:16px;height:46px}
+ .search,.department{min-height:48px}
+ .shortcut-ico{border-radius:12px}
+ .hero-actions .button{gap:6px;padding-inline:10px}
+ .hero-actions .ui-icon{width:16px;height:16px}
+}
+@media(max-width:360px){.hero-actions .button{padding-inline:7px;font-size:12px}}

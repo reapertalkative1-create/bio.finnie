@@ -17,6 +17,15 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     if(text) n.textContent = text;
     return n;
   }
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use = document.createElementNS(svg.namespaceURI,'use');
+    svg.setAttribute('class','ui-icon');
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href','#ui-'+name);
+    svg.append(use);
+    return svg;
+  }
   function artwork(job,full) {
     const video = job.media.type.startsWith('video/');
     const node = el(video?'video':'img',full?'vacancy-media':'vacancy-cover');
@@ -69,7 +78,11 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       const cover = el('button','vacancy-open');
       cover.setAttribute('aria-label','Xem tệp của '+j.title);
       cover.append(artwork(j,false));
-      if(j.media.type.startsWith('video/')) cover.append(el('span','','▶ Xem video'));
+      if(j.media.type.startsWith('video/')) {
+        const label = el('span');
+        label.append(icon('play'),'Xem video');
+        cover.append(label);
+      }
       cover.onclick = () => show(j);
       article.append(cover);
     }
@@ -82,7 +95,8 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     if(j.location || j.mode) article.append(el('div','vacancy-info',[j.location,j.mode].filter(Boolean).join(' · ')));
     const tags = el('div','job-meta');
     for(const tag of split(j.tags,',').slice(0,4)) tags.append(el('span','',tag));
-    const bottom = el('div','job-bottom'), action = el('button','details','Chi tiết →');
+    const bottom = el('div','job-bottom'), action = el('button','details','Chi tiết');
+    action.append(icon('right'));
     action.dataset.job = j.id;
     action.setAttribute('aria-label','Chi tiết '+j.title);
     action.onclick = () => show(j);
@@ -194,6 +208,11 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
     resetPage();
   };
   for(const breakpoint of [mobile,tablet]) breakpoint.addEventListener('change',resetPage);
+  $('clear-query').onclick = () => {
+    q.value = '';
+    q.focus({preventScroll:true});
+    resetPage();
+  };
   q.oninput = cat.onchange = resetPage;
   $('filters').onsubmit = e => {e.preventDefault();resetPage();};
   dialog.querySelector('.close').onclick = () => dialog.close();

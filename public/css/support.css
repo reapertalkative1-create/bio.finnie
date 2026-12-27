@@ -2,7 +2,38 @@
 .support{display:grid;grid-template-columns:44% minmax(0,1fr);gap:clamp(30px,4vw,68px);align-items:center;padding:clamp(26px,4vw,60px) 0 clamp(50px,7vw,90px);border-top:1px solid #285069;font-family:"Nunito Sans",system-ui,sans-serif;position:relative;isolation:isolate}
 .support:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 50%,#0a618750,transparent 70%);pointer-events:none}
 .reef{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;background:#04213c;box-shadow:0 22px 60px #00122380,0 0 0 1px #56dcf250}
+.reef-image{position:relative}
 .reef img{display:block;width:100%;height:auto}
+.reef .shield-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:none;mix-blend-mode:screen}
+.rim-glow,.rim-sweep{fill:none;stroke:#62ffff;stroke-width:4;filter:blur(3px)}
+.rim-sweep{stroke:white;stroke-width:2;filter:drop-shadow(0 0 5px #93ffff);stroke-dasharray:45 670;opacity:0}
+.check-glow{stroke:#ffe69c;stroke-width:25;filter:blur(12px);opacity:.52}
+.spark{opacity:.8}
+.glass-sheen,.spark.second,.spark.third{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .rim-sweep{animation:rim-light 6s ease-in-out infinite}
+  .glass-sheen{animation:glass-light 6s ease-in-out infinite}
+  .check-glow{animation:check-light 3s ease-in-out infinite alternate}
+  .spark{animation:crystal 6s ease-in-out infinite}
+  .spark.second{animation-delay:-3.8s}
+  .spark.third{animation-delay:-4.9s}
+}
+@keyframes rim-light{
+  0%,21%{stroke-dashoffset:48;opacity:0}
+  31%,65%{opacity:1}
+  78%,100%{stroke-dashoffset:-667;opacity:0}
+}
+@keyframes glass-light{
+  0%,8%{transform:translateX(80px) skewX(-17deg);opacity:0}
+  19%,34%{opacity:.89}
+  45%,100%{transform:translateX(600px) skewX(-17deg);opacity:0}
+}
+@keyframes check-light{from{opacity:.28}to{opacity:.84}}
+@keyframes crystal{
+  0%,19%,56%,100%{opacity:0;transform:scale(.25) rotate(-13deg)}
+  31%{opacity:1;transform:scale(1.1) rotate(6deg)}
+  41%{opacity:.6;transform:scale(.7) rotate(14deg)}
+}
 .reef-note{position:relative;background:linear-gradient(transparent,#041733ee 61%,#041733);padding:18% 7% 6%;margin-top:-25%}
 .reef-note strong{display:flex;align-items:center;color:#ffe095;gap:9px;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 .reef-note svg{width:20px;height:20px}
@@ -39,9 +70,6 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .guide [open] .guide-copy{animation:unfold .32s ease-out}
-  .reef:before,.reef:after{position:absolute;content:"";pointer-events:none}
-  .reef:before{inset:0;background:linear-gradient(110deg,transparent 38%,#c7fcff32 50%,transparent 62%);animation:sea-light 8s ease-in-out infinite}
-  .reef:after{top:47.5%;left:73%;width:12%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,55% 44%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 44%);animation:shield-spark 4s ease-in-out infinite}
   .foam{position:absolute;inset:0;pointer-events:none}
   .foam i{position:absolute;bottom:0;left:8%;width:14px;aspect-ratio:1;border-radius:50%;box-shadow:inset 1px 2px 3px #fff9,inset -2px -2px 4px #5ceffc80;animation:sea-rise 9s linear infinite}
   .foam i:nth-child(2){left:16%;width:9px;animation-delay:-4s}
@@ -56,9 +84,7 @@
   .support.arrive details:nth-of-type(4){animation-delay:.24s}
 }
 @keyframes unfold{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes sea-light{0%,58%{transform:translateX(-90%)}95%,100%{transform:translateX(90%)}}
 @keyframes sea-rise{0%{bottom:2%;opacity:0}25%{opacity:.7}60%{transform:translateX(12px)}100%{bottom:98%;opacity:0}}
-@keyframes shield-spark{0%,50%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-20deg)}70%{opacity:.92;transform:translate(-50%,-50%) scale(1) rotate(12deg)}}
 @media(min-width:981px) and (max-width:1090px){.fn-header .fn-link{font-size:14px;padding:0 7px}.fn-bar{gap:12px}.fn-brand span{font-size:18px}}
 @media(max-width:960px){.support{grid-template-columns:40% minmax(0,1fr);gap:24px}.guide summary{gap:11px;padding:12px}.guide-copy{font-size:15px;padding:0 16px 16px}}
 @media(max-width:760px){
@@ -67,7 +93,8 @@
   .guide .eyebrow{grid-row:1}
   .guide h2{grid-row:2;margin:-12px 0 0}
   .reef{border-radius:20px}
-  .reef img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 44%}
+  .reef-art{aspect-ratio:1.12;overflow:hidden}
+  .reef-image{transform:translateY(-4.714%)}
   .reef-note{padding:58px 18px 18px;margin-top:-72px}
   .reef-note strong{font-size:12px}
   .guide details+details{margin-top:-10px}

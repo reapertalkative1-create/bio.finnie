@@ -7,7 +7,7 @@
   // The template is static. Policy text from the API is rendered exclusively as text nodes.
   dialog.innerHTML = `<header>
     <div><small>FINNIE HR</small><h2 id="benefitsTitle">Chế độ phúc lợi</h2></div>
-    <button type="button" class="benefit-close" aria-label="Đóng phúc lợi">×</button>
+    <button type="button" class="benefit-close" aria-label="Đóng phúc lợi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button>
   </header>
   <div class="benefit-modes" role="group" aria-label="Chế độ làm việc">
     <button type="button" data-mode="online" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20"/></svg>Online</button>

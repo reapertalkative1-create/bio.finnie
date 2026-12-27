@@ -133,3 +133,16 @@ test('Full homepage articles have working local contents links and keep all four
   }
   assert.ok(readFileSync(new URL('../public/assets/finnie-guide.webp',import.meta.url)).length);
 });
+
+test('Homepage uses SVG shortcut icons and an instant, dark search without a submit button', () => {
+  const html = read('public/home.html');
+  const controls = read('public/css/home-controls.css');
+  const form = html.match(/<form class="filters"[\s\S]*?<\/form>/)[0];
+  assert.doesNotMatch(form,/Tìm việc|type="submit"/);
+  assert.match(form,/id="query"[^>]*autocomplete="off"/);
+  assert.match(form,/id="clear-query" type="button" aria-label="Xóa từ khóa"/);
+  assert.match(controls,/:autofill/);
+  assert.equal((html.match(/<span class="shortcut-ico" aria-hidden="true"><svg/g)||[]).length,4);
+  assert.match(html,/class="shield-light"/);
+  assert.doesNotMatch(html,/[▤⌨⌕×✈]/);
+});
