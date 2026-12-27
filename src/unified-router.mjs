@@ -1,4 +1,6 @@
-import {currentCVLink} from './cv-link.mjs';
+import {currentCVLink, defaultCVLink} from './cv-link.mjs';
+import {renderCVFrame} from './cv-frame.mjs';
+const ontopOrigin = new URL(defaultCVLink).origin;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -31,7 +33,12 @@ export function createUnifiedWorker(cv) {
         const headers={...SECURITY,'Cache-Control':'no-store'};
         try {
           const location=await currentCVLink(env.DB,url.origin);
-          return new Response(null,{status:302,headers:{...headers,Location:location}});
+          // Keep other admin-configured providers on their own sites.
+          if (new URL(location).origin !== ontopOrigin)
+            return new Response(null,{status:302,headers:{...headers,Location:location}});
+          headers['Content-Type']='text/html; charset=utf-8';
+          headers['Content-Security-Policy'] += '; frame-src ' + ontopOrigin;
+          return new Response(req.method==='HEAD' ? null : renderCVFrame(location), {headers});
         } catch {
           return new Response(req.method==='HEAD'?null:'Chưa thể mở trang tạo CV. Vui lòng thử lại.',{status:503,headers});
         }

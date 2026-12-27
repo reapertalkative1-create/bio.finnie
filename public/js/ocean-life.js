@@ -21,6 +21,11 @@
   };
   // Species, start X, swim lane, heading, optional narrow-screen lane and X.
   const scenes = [
+    { layer: '.cv-sea', paths: [
+      ['shark', .079, .22, 1], ['dolphin', .91, .29, -1], ['manta', .95, .59, -1],
+      ['clownfish', .069, .75, 1], ['bluetang', .954, .84, -1],
+      ['butterfly', .13, .39, -1], ['anthias', .034, .49, 1], ['yellowtang', .90, .11, -1]
+    ] },
     { layer: '.hero-sea', paths: [
       ['shark', .22, .10, 1, .09], ['whale', .46, .46, -1, .79],
       ['dolphin', .34, .78, 1, 1.02, .68], ['manta', .52, .18, -1, .13, .82],
@@ -40,6 +45,7 @@
   ].map(scene => ({ ...scene, el: document.querySelector(scene.layer), fish: [] }))
    .filter(scene => scene.el);
   if (!scenes.length) return;
+  const narrowCV = scenes[0].layer === '.cv-sea' ? matchMedia('(max-width: 989px)') : null;
 
   const support = document.querySelector('#chinh-sach');
   const footer = document.querySelector('.footer');
@@ -74,9 +80,9 @@
         else minX = w * .71 + pad;
       }
       if (jobs && (!small || lane > .40)) minX = Math.max(pad, w * (small ? .64 : .34));
-      if (!hero && !jobs && !small && lane < .8) minX = w * .46 + pad;
-      const top = jobs ? (small ? 25 : 84) : hero ? 0 : bedStart;
-      const range = jobs ? (small ? 135 : 160) : hero ? art : h - bedStart - 15;
+      if (scene.layer === '.deep-sea' && !small && lane < .8) minX = w * .46 + pad;
+      const top = scene.layer === '.cv-sea' ? 0 : jobs ? (small ? 25 : 84) : hero ? 0 : bedStart;
+      const range = scene.layer === '.cv-sea' ? h : jobs ? (small ? 135 : 160) : hero ? art : h - bedStart - 15;
       const homeY = top + range * lane;
       const initial = small ? f.mobileX : f.start;
       const x = f.bounds && (f.bounds.width <= 650) === small ? f.x / f.bounds.width : initial;
@@ -220,7 +226,7 @@
   function sync() {
     cancelAnimationFrame(ticket);
     ticket = 0;
-    if (motion.matches) {
+    if (motion.matches || narrowCV?.matches) {
       watch.disconnect();
       for (const scene of scenes) {
         for (const f of scene.fish) f.node.remove();
@@ -231,7 +237,8 @@
     }
     if (document.hidden) return;
     if (!sheets.size) {
-      for (const name of Object.keys(animals)) {
+      const species = new Set(scenes.flatMap(scene => scene.paths.map(path => path[0])));
+      for (const name of species) {
         const img = new Image();
         img.src = '/assets/swim-' + name + '.webp';
         sheets.set(name,img);
@@ -253,6 +260,7 @@
   window.addEventListener('pointerout', e => { if (!e.relatedTarget) pointer = null; });
   window.addEventListener('blur', () => { pointer = null; });
   document.addEventListener('visibilitychange',sync);
+  narrowCV?.addEventListener('change',sync);
   motion.addEventListener('change',sync);
   sync();
 })();

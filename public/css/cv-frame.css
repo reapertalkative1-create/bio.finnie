@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{height:100dvh;display:flex;flex-direction:column;isolation:isolate;background:#04375d;color:white;font:600 15px/1.4 "Nunito Sans",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+
+.fn-header .fn-bar{max-width:none;padding:0 clamp(26px,3vw,64px)}
+@media(max-width:1170px){.fn-header .fn-bar{padding-inline:16px}}
+.water,.water::before,.water::after,.shoal{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.water{z-index:-1;top:64px;background:linear-gradient(145deg,#073763,#046185 55%,#05395f)}
+.water::before,.water::after{content:"";background-size:cover;background-repeat:no-repeat}
+.water::before{background-image:linear-gradient(90deg,#03234952,#00263710),url("/assets/finnie-reef.webp");background-position:64% top;bottom:18%;mask-image:linear-gradient(black 15%,#000a 58%,transparent)}
+.water::after{background-image:linear-gradient(#01375748,#01244655),url("/assets/finnie-seabed.webp");background-position:center bottom;top:24%;mask-image:linear-gradient(transparent,#000a 50%,black)}
+.shoal{z-index:1}
+main{width:min(934px,calc(100% - 64px));margin:clamp(14px,2.7vh,32px) auto;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;box-shadow:0 16px 46px #00153069,0 0 0 1px #aff6ff60;background:#092c46}
+.toolbar,.origin,.actions,.actions a,.actions button{display:flex;align-items:center}
+.toolbar{padding:11px 16px 11px 20px;gap:10px;justify-content:space-between;background:linear-gradient(110deg,#08283f,#0b405c)}
+.origin{gap:10px;font-size:14px;font-weight:650;color:#e0f5ff}
+.origin strong,.origin svg{color:#83f4ef}
+.origin strong{font-weight:900}
+.actions{gap:9px}
+.actions a,.actions button{justify-content:center;gap:7px;background:#e8faff0a;border:1px solid #a2e5ff52;border-radius:9px;padding:0 12px;min-height:35px;color:#effaff;font-weight:800;font-size:13px}
+.actions button{width:36px;padding:0}
+.actions :is(a,button):hover{background:#a2e5ff24}
+.actions :focus-visible{outline:3px solid #ffd17a;outline-offset:2px}
+.toolbar svg{flex:none;width:17px;height:17px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke:currentColor}
+.origin svg{width:21px;height:21px}
+.form{flex:1 1 0;min-height:0;position:relative;background:#f4f8fc}
+iframe{width:100%;height:100%;border:0;display:block;background:#f4f8fc}
+.loading{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:16px;background:#f4f8fc;color:#164c67;text-align:center;pointer-events:none;padding:25px}
+.loading::before{content:"";height:26px;width:26px;border:3px solid #c5e4f1;border-top-color:#0078ae;border-radius:50%;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading::before{animation:none}}
+[hidden]{display:none!important}
+body.wide .fn-header{display:none}
+body.wide main{width:100%;margin:0;border-radius:0}
+body.wide .toolbar{padding-block:6px}
+@media(max-width:980px){main{width:calc(100% - 28px);margin:14px auto;border-radius:15px}}
+@media(min-width:651px){.mobile{display:none}}
+@media(max-width:650px){
+  main{width:calc(100% - 14px);margin:8px auto max(8px,env(safe-area-inset-bottom));border-radius:12px}
+  .toolbar{padding:7px 9px 7px 12px;gap:5px}
+  .origin{font-size:13px;gap:6px}
+  .origin svg{width:17px;height:17px}
+  .actions{gap:6px}
+  .actions a,.actions button{min-height:34px;padding:0 9px;font-size:12px}
+  .actions button{width:34px;padding:0}
+  .extra{display:none}
+  .fn-header .fn-bar{padding:0 12px}
+}
+@media(max-width:370px){.actions a{padding-inline:6px}.origin{font-size:12px}.origin svg{display:none}}
+@media(max-height:490px){main{margin:0;width:100%;border-radius:0}.toolbar{padding-block:4px}.fn-header .fn-bar{height:50px}.fn-brand img{height:38px;width:33px}}

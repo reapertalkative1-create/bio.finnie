@@ -214,7 +214,11 @@ test('Only an admin can change the external CV destination for all visitors',asy
   assert.equal((await (await get(path,'admin')).json()).url,initial);
   for(const url of ['','http://bad.invalid','javascript:alert(1)','https://user:pw@example.org/','https://test.invalid/cv','//example.org','https://example.org/\r\nLocation:x'])
     assert.equal((await set(url)).status,400);
-  for(const url of ['https://first.example/r/1?x=2&y=3','https://second.example/r/2#go']){
+  assert.equal((await set('https://hr.ontop-system.site/r/new?x=2&y=3#go')).status,200);
+  const html=await (await get('/cv?private=abc')).text();
+  assert.ok(html.includes('href="https://hr.ontop-system.site/r/new?x=2&amp;y=3#go"'));
+  assert.ok(!html.includes(initial) && !html.includes('private=abc'));
+  for(const url of ['https://first.example/r/1?x=2&y=3','https://second.example/r/2#go','https://hr.ontop-system.site.fake.example/']){
     assert.equal((await set(url)).status,200);
     assert.equal((await (await get(path,'admin')).json()).url,url);
     for(const p of ['/cv','/cv/','/cv-tet.html','/cv?private=abc']){
