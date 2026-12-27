@@ -168,7 +168,12 @@
         // Fade the stroke into a fixed shoulder. No second mesh can
         // drift away from the cheek when the head turns in depth.
         float span=min(0.,p.x-201.-.59*(p.y-570.))*smoothstep(528.,540.,p.y);
-        p+=span*sin(swim.x)*vec2(.25,.86);
+        // Turn the outer flipper as a unit so its rounded tip keeps its shape.
+        if(span<0.){
+          vec2 shoulder=vec2(246.,617.);
+          vec2 raised=shoulder+turn(.72*swim.x)*(p-shoulder)-vec2(37.,28.)*swim.x;
+          p=mix(p,raised,min(-span/82.,1.));
+        }
         {
           // Keep the mushroom brim still above the moving tail.
           float tail=smoothstep(962.,1210.,p.x)*
@@ -248,7 +253,13 @@
     if(!c)throw Error('Canvas unavailable');
     const tail=new Path2D('M1086 0 H1536 V785 L1086 492 Z');
     // A narrow overlap along the stationary hinge covers subpixel antialiasing.
-    const wing=new Path2D('M0 530 H179.4 L499.18 1072 H0Z');
+    // Approximate the bend with adjoining bands. The outer band translates
+    // with the tip while the inside edge stays on the original shoulder line.
+    const bands=[[0,48,0,48],[48,98,48,86],[98,160,86,104]].map(([start,end,lift,tip])=>{
+      const a=179.4-start,b=175.4-end;
+      const clip=new Path2D(`M${a} 530 l159.3 270 H${b+159.3} L${b} 530 Z`);
+      return {clip,start,lift,slope:(tip-lift)/(end-start)};
+    });
     const trunk=new Path2D('M0 0 H1086 V490 L1536 783 V1072 H495.18 L175.4 530 H0 Z');
     let overlay;
     const paint=expressionPainter(sheet,(patch,x,y)=>{overlay={patch,x,y};});
@@ -258,14 +269,18 @@
       c.clearRect(0,0,frameW,frameH);
       c.translate((frameW-W)/2,(frameH-H)/2);
       c.imageSmoothingQuality='high';
-      const stroke=sin(state.swim[0]);
-      c.save();
-      c.translate(201,570);
-      c.transform(1+.25*stroke,.86*stroke,-.25*.59*stroke,1-.59*.86*stroke,0,0);
-      c.translate(-201,-570);
-      c.clip(wing);
-      c.drawImage(sheet,0,0);
-      c.restore();
+      const stroke=state.swim[0];
+      const reach=stroke*(stroke>0 ? .19 : -.18);
+      for(const {clip,start,lift,slope} of bands){
+        const dy=stroke*slope*1.32,dx=reach*slope;
+        c.save();
+        c.translate(201-start-reach*lift,570-1.32*lift*stroke);
+        c.transform(1+dx,dy,-.59*dx,1-.59*dy,0,0);
+        c.translate(start-201,-570);
+        c.clip(clip);
+        c.drawImage(sheet,0,530,350,270,0,530,350,270);
+        c.restore();
+      }
       c.save();
       // Project an oscillating fluke with the hinge line held fixed at
       // y = 490 + (x - 1086) * 293/450. Its root meets the body at every angle.
@@ -381,18 +396,24 @@
     const kick=sin(beat)+.14*sin(2*beat-.6);
     const wave=(1-cos(3*tau*fly))*.5*pulse;
     let x=0,lift=0,roll=0,zoom=0,yaw=0,nod=0;
-    let far=.058+.052*sin(beat-.64),near=.065*cos(beat-.76);
+    // Every pose gets three full waves. Fade only the entry and release,
+    // otherwise the first and last strokes disappear under the body bob.
+    const envelope=ease(fly/.14)*ease((1-fly)/.14);
+    const phaseShift=.22*sin(tau*fly+phase);
+    const salute=.12-(.56+.026*sin(beat*.43))*cos(3*tau*fly+phaseShift);
+    const far=(.058+.052*sin(beat-.64))*(1-envelope)+salute*envelope;
+    let near=.065*cos(beat-.76);
     switch(gesture){
-      case 0:far+=.37*wave;roll=.12*pulse;break;
-      case 1:far+=.31*wave;near-=.145*wave;lift=.046*wave;break;
+      case 0:roll=.12*pulse;break;
+      case 1:near-=.145*wave;lift=.046*wave;break;
       case 2:nod=.16*pulse*sin(2*tau*fly);roll=-.16*pulse;lift=.033*pulse;break;
-      case 3:roll=.16*pulse*sin(tau*2*fly);far+=.36*wave;near-=.12*(pulse-wave);break;
+      case 3:roll=.16*pulse*sin(tau*2*fly);near-=.12*(pulse-wave);break;
       case 4:zoom=.079*pulse;near-=.13*wave;lift=.036*pulse;yaw=.12*pulse;break;
-      case 5:roll=.17*pulse;far+=.36*pulse;near-=.14*pulse;nod=-.09*pulse;break;
-      case 6:x=.049*sin(tau*fly)*pulse;roll=.22*sin(tau*fly)*pulse;far+=.34*wave;break;
-      case 7:zoom=-.095*pulse;lift=.058*wave;nod=-.13*wave;far+=.38*pulse;break;
-      case 8:roll=.19*pulse*cos(tau*fly);far+=.37*wave;near-=.12*pulse;yaw=-.11*pulse;break;
-      case 9:zoom=.061*wave;lift=.056*pulse;far+=.35*wave;roll=-.12*wave;break;
+      case 5:roll=.17*pulse;near-=.14*pulse;nod=-.09*pulse;break;
+      case 6:x=.049*sin(tau*fly)*pulse;roll=.22*sin(tau*fly)*pulse;break;
+      case 7:zoom=-.095*pulse;lift=.058*wave;nod=-.13*wave;break;
+      case 8:roll=.19*pulse*cos(tau*fly);near-=.12*pulse;yaw=-.11*pulse;break;
+      case 9:zoom=.061*wave;lift=.056*pulse;roll=-.12*wave;break;
     }
 
     // Distances use the actual hero bounds rather than a fixed offset. The
