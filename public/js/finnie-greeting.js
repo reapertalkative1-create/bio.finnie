@@ -9,8 +9,7 @@
   const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const W=1536,H=1072,frameW=1840,frameH=1392;
-  // Outline follows the brim across the former coral and the gap between
-  // the flukes. Isolate the rear flipper so it can wave behind the cheek.
+  // One continuous silhouette, including the original flipper and shoulder.
   const hull=new Path2D(`M235 524
     Q211 514 184 482 C126 450 93 396 103 343 Q106 319 138 289
     Q143 244 194 210 Q216 167 251 151 Q308 101 396 123
@@ -26,9 +25,8 @@
     C1450 515 1367 572 1266 576 Q1244 579 1237 600
     C1172 767 1072 866 940 924
     C1006 1017 886 1023 757 958
-    Q488 944 344 768 C255 684 193 579 235 524 Z`);
-  const farFin=new Path2D(`M227 572 C136 537 59 521 84 602
-    C120 702 235 767 348 768 Q235 644 227 572 Z`);
+    Q488 944 344 768 C235 767 120 702 84 602
+    C59 521 136 537 223 568 Q224 542 235 524 Z`);
   function skin(source){
     const sheet=document.createElement('canvas');
     sheet.width=W; sheet.height=H;
@@ -37,16 +35,6 @@
     c.clip(hull);
     c.drawImage(source,0,0);
     c.restore();
-    // Reserve the transparent lower-left corner of the atlas for the fin.
-    c.translate(-50,254);
-    const extension=c.createLinearGradient(245,571,318,760);
-    extension.addColorStop(0,'#77c8ff');
-    extension.addColorStop(.78,'#4477b5');
-    extension.addColorStop(1,'#a5bcc9');
-    c.fillStyle=extension;
-    c.fill(new Path2D('M216 569 Q310 586 355 701 L344 763 Q232 670 216 569 Z'));
-    c.clip(farFin);
-    c.drawImage(source,0,0);
     return sheet;
   }
 
@@ -167,21 +155,21 @@
       gl.deleteShader(shader);
     }
     compile(gl.VERTEX_SHADER,`
-      attribute vec3 point;
+      attribute vec2 point;
       uniform vec4 swim;
       uniform vec2 head;
       varying vec2 uv;
       mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
       void main(){
         vec2 p=point.xy;
-        bool fin=point.z>0.;
-        uv=(p+(fin?vec2(-50.,254.):vec2(0.)))/vec2(1536.,1072.);
+        uv=p/vec2(1536.,1072.);
         vec2 radial=(p-vec2(558.,504.))/vec2(520.,502.);
         float z=265.*sqrt(max(.025,1.-dot(radial,radial)));
-        if(fin){
-          z=-60.;
-          p=vec2(332.,747.)+turn(swim.x)*(p-vec2(332.,747.));
-        }else{
+        // Fade the stroke into a fixed shoulder. No second mesh can
+        // drift away from the cheek when the head turns in depth.
+        float span=min(0.,p.x-201.-.59*(p.y-570.))*smoothstep(528.,540.,p.y);
+        p+=span*sin(swim.x)*vec2(.25,.86);
+        {
           // Keep the mushroom brim still above the moving tail.
           float tail=smoothstep(962.,1210.,p.x)*
             max(smoothstep(1076.,1090.,p.x),smoothstep(581.,659.,p.y));
@@ -212,20 +200,18 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const verts=[],triangles=[];
-    function grid(x,y,w,h,cols,rows,fin){
-      const first=verts.length/3;
+    function grid(x,y,w,h,cols,rows){
+      const first=verts.length/2;
       for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
-        const ix=verts.length/3;
-        verts.push(x+w*i/cols,y+h*j/rows,fin);
+        const ix=verts.length/2;
+        verts.push(x+w*i/cols,y+h*j/rows);
         if(i<cols && j<rows){
-          if(!fin && x+w*i/cols<336 && y+h*j/rows>=784) continue;
           const k=ix+cols+1;
           triangles.push(ix,ix+1,k,ix+1,k+1,k);
         }
       }
     }
-    grid(54,531,326,247,16,12,1);
-    grid(0,0,W,H,96,67,0);
+    grid(0,0,W,H,96,67);
     function buffer(target,data){
       gl.bindBuffer(target,gl.createBuffer());
       gl.bufferData(target,data,gl.STATIC_DRAW);
@@ -234,7 +220,7 @@
     buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles));
     const point=gl.getAttribLocation(program,'point');
     gl.enableVertexAttribArray(point);
-    gl.vertexAttribPointer(point,3,gl.FLOAT,false,0,0);
+    gl.vertexAttribPointer(point,2,gl.FLOAT,false,0,0);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
@@ -256,13 +242,14 @@
     };
   }
 
-  // Same source for software rendering. Keep the flipper in its own plane
-  // and pivot the flukes behind the narrowest section of the tail.
+  // Canvas fallback uses the same shoulder line and stroke as WebGL.
   function softwareRenderer(canvas,sheet){
     const c=canvas.getContext('2d');
     if(!c)throw Error('Canvas unavailable');
     const tail=new Path2D('M1086 0 H1536 V785 L1086 492 Z');
-    const trunk=new Path2D('M0 0 H1086 V490 L1536 783 V1072 H336 V784 H0 Z');
+    // A narrow overlap along the stationary hinge covers subpixel antialiasing.
+    const wing=new Path2D('M0 530 H179.4 L499.18 1072 H0Z');
+    const trunk=new Path2D('M0 0 H1086 V490 L1536 783 V1072 H495.18 L175.4 530 H0 Z');
     let overlay;
     const paint=expressionPainter(sheet,(patch,x,y)=>{overlay={patch,x,y};});
     return state=>{
@@ -271,10 +258,13 @@
       c.clearRect(0,0,frameW,frameH);
       c.translate((frameW-W)/2,(frameH-H)/2);
       c.imageSmoothingQuality='high';
-      const pivot=(x,y,a)=>{c.translate(x,y);c.rotate(a);c.translate(-x,-y);};
+      const stroke=sin(state.swim[0]);
       c.save();
-      pivot(332,747,state.swim[0]);
-      c.drawImage(sheet,4,785,326,247,54,531,326,247);
+      c.translate(201,570);
+      c.transform(1+.25*stroke,.86*stroke,-.25*.59*stroke,1-.59*.86*stroke,0,0);
+      c.translate(-201,-570);
+      c.clip(wing);
+      c.drawImage(sheet,0,0);
       c.restore();
       c.save();
       // Project an oscillating fluke with the hinge line held fixed at
@@ -323,8 +313,22 @@
     ['top','right'],['left','top'],['right','top']
   ];
   const route=deck(routes.length,'route'),greet=deck(10,'pose'),bend=deck(4,'curve');
-  const greetings=['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'];
-  const saying=deck(greetings.length,'text');
+  const header=document.querySelector('.fn-header');
+  let phrases=['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'];
+  let saying=deck(phrases.length,'text');
+  const settings=fetch('/api/greetings',{cache:'no-store'}).then(async response=>{
+    if(!response.ok)return;
+    const data=await response.json();
+    if(!Array.isArray(data.phrases)||!data.phrases[data.selected])return;
+    phrases=data.phrases;
+    saying=data.random?deck(phrases.length,'text'):()=>data.selected;
+    // A slow connection may finish after the first swim starts.
+    if(!stage.hidden && (!data.random || !phrases.includes(bubble.textContent))){
+      const phrase=phrases[saying()];
+      if(active)active.phrase=phrase;
+      showGreeting(phrase,bubble.classList.contains('tail-right'));
+    }
+  }).catch(()=>{}); // The original greetings still work offline.
   const stage=document.createElement('div');
   stage.className='finnie-visit';
   stage.setAttribute('aria-hidden','true');
@@ -340,7 +344,7 @@
 
   function visit(){
     const [entrance,exit]=routes[route()];
-    return {entrance,exit,gesture:greet(),curve:bend(),phrase:saying(),
+    return {entrance,exit,gesture:greet(),curve:bend(),phrase:phrases[saying()],
       pace:.91+Math.random()*.26,speed:.955+Math.random()*.095,
       phase:tau*Math.random(),depth:.48+Math.random()*.18,
       blinkAt:1.12+Math.random()*.34,winkAt:2.8+Math.random()*.62};
@@ -353,7 +357,7 @@
     const wink=blink(v.winkAt,.135);
     const side=v.gesture%3;
     const left=max(both,side===0?0:wink),right=max(both,side===1?0:wink);
-    const count=[2,2,4,4][v.phrase];
+    const count=max(2,min(6,v.phrase.split(/\s+/).length));
     const syllable=(t-1.69)*(count===2?2.36:2.68);
     const talk=ease((t-1.49)/.19)*(1-ease((syllable-count)/.40));
     const gap=cos(PI*clamp(syllable/count)*count)**2;
@@ -426,15 +430,15 @@
       roll:mirror*(roll+.048*sin(beat-1.3)+.018*sin(2.16*t)),
       head:[yaw+.063*sin(beat*.53),nod+.049*cos(beat*.6)],
       swim:[far,near,.19*strength*kick,.229*strength*sin(beat-1.28)],
-      face:trail?null:expression(t,v),
-      speak:ease((t-1.44)/.34)*(1-ease((t-3.94)/.31))
+      face:trail?null:expression(t,v)
     };
   }
   let render,active,frame=0,began=0,last=0,armed=true,dim;
   let nextVisit=null;
+  const artHeight=width=>min(420,max(340,width*.85));
   function measure(surface=canvas){
     const width=hero.clientWidth,small=width<=650;
-    const h=small?min(420,max(340,width*.85)):hero.clientHeight-32;
+    const h=small?artHeight(width):hero.clientHeight-32;
     const w=small?min(width*1.066,h*1.39):min(width*(width<1120 ? .53:.596),h*1.46);
     const height=w*frameH/frameW;
     const ratio=min(2,window.devicePixelRatio||1,frameW/w);
@@ -443,13 +447,37 @@
     surface.height=Math.round(height*ratio);
     surface.style.width=w+'px';
     surface.style.height=height+'px';
-    if(active)active.label=bubble.offsetWidth;
+    placeGreeting();
+  }
+  // Keep the entire message below the sticky navigation, even after scrolling
+  // partway down the hero. The available width excludes the desktop headline.
+  function placeGreeting(){
+    if(!dim || stage.hidden)return;
+    const {width,height,cx,cy,small}=dim;
+    const right=bubble.classList.contains('tail-right');
+    const box=stage.getBoundingClientRect();
+    const top=max(0,(header?.getBoundingClientRect().bottom||0)-box.top);
+    if(motion.matches)stage.style.visibility=top>visitLimit()?'hidden':'visible';
+    const x=cx+(right?-1:1)*height*(small ? .10 : .19)-(right?bubble.offsetWidth:0);
+    const left=max(small?14:width*.51,min(width-bubble.offsetWidth-14,x));
+    const y=cy-height*.33-bubble.offsetHeight-14;
+    // Reserve room for wrapped text above the eyes on compact screens.
+    dim.offset=small ? min(30,max(0,bubble.offsetHeight-56)*.55) : 0;
+    const bottom=min(box.height,innerHeight-box.top)-bubble.offsetHeight-12;
+    bubble.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(max(top+14,min(bottom,y)))+'px,0)';
+  }
+  function showGreeting(phrase,right){
+    bubble.classList.toggle('tail-right',right);
+    bubble.textContent=phrase;
+    stage.hidden=false;
+    placeGreeting();
   }
   function stop() {
     clearTimeout(nextVisit);
     nextVisit=null;
     cancelAnimationFrame(frame);
     stage.hidden=true;
+    stage.style.visibility='';
     active=null;
   }
   function tick(now) {
@@ -462,19 +490,13 @@
     last=now;
     const state=poseAt(t,active,dim);
     const {w,height,cx,cy,small,width}=dim;
-    const x=cx+height*state.x, y=cy+height*state.y;
+    const x=cx+height*state.x, y=cy+height*state.y+dim.offset;
     const size=state.size;
     canvas.style.transform='translate3d('+(x-w/2)+'px,'+(y-height/2)+'px,0) rotate('+state.roll+'rad) scale('+(state.mirror*size)+','+size+')';
     // Swim behind the copy without obscuring the job links.
     const contrast=small?1:.46+.54*ease((x/width-.39)/.23);
     canvas.style.opacity=contrast;
     render(state);
-    const labelX=state.mirror>0
-      ? max(8,min(width-active.label-16,cx+height*(small ? .10:.19)))
-      : max(small?16:width*.50,cx-height*(small ? .10:.19)-active.label);
-    const labelY=max(12,cy-height*(small ? .47:.448)+sin(t*3)*3);
-    bubble.style.opacity=state.speak;
-    bubble.style.transform='translate3d('+labelX+'px,'+labelY+'px,0) scale('+(state.speak*.3+.7)+')';
     // Advect small bubbles from earlier positions of the tail, so they
     // trail the swimmer rather than remaining glued to its face.
     foam.forEach((b,i)=>{
@@ -489,7 +511,7 @@
       const dy=past.y+ty*cos(theta)+tx*sin(theta)-u*(.21+.048*(i%4))+.053*cos(i*3);
       const scale=(.12+.2*u+.16*(i%4))*past.size;
       b.style.opacity=.78*sin(PI*u)*ease((t-age)*3)*(1-ease((t-5.45)/.7));
-      b.style.transform='translate3d('+(cx+dx*height)+'px,'+(cy+dy*height)+'px,0) scale('+scale+')';
+      b.style.transform='translate3d('+(cx+dx*height)+'px,'+(cy+dy*height+dim.offset)+'px,0) scale('+scale+')';
     });
   }
   function play() {
@@ -498,20 +520,20 @@
     measure();
     active=visit();
     const facingRight=active.entrance==='left'||active.exit==='right';
-    bubble.style.borderRadius=facingRight?'1.35em 1.35em .28em 1.35em':'';
-    bubble.style.transformOrigin=facingRight?'bottom right':'';
     canvas.style.opacity=0;
-    bubble.style.opacity=0;
-    bubble.textContent=greetings[active.phrase];
-    stage.hidden=false;
-    active.label=bubble.offsetWidth;
+    showGreeting(active.phrase,facingRight);
     began=last=0;
     frame=requestAnimationFrame(tick);
   }
+  function visitLimit(){
+    const width=hero.clientWidth;
+    return width<=650 ? artHeight(width)-148 : hero.offsetHeight*.52;
+  }
   function position() {
+    placeGreeting();
     if (scrollY>8) armed=true;
     if (motion.matches || document.hidden || !render) return;
-    if (scrollY>hero.offsetHeight*.52) {
+    if (scrollY>visitLimit()) {
       if (active || nextVisit!==null) stop();
     } else if (scrollY<=3 && armed) {
       armed=false;
@@ -520,7 +542,7 @@
       // Start one fresh pause after each swim. A manual greeting cancels it.
       nextVisit=setTimeout(()=>{
         nextVisit=null;
-        if (scrollY<=hero.offsetHeight*.52) play();
+        if (scrollY<=visitLimit()) play();
       },5000+pick(5001));
     }
   }
@@ -545,6 +567,7 @@
         rest();
         hero.append(portrait);
         hero.classList.add('finnie-rest');
+        showGreeting(phrases[saying()],false);
         return;
       }
       portrait.remove();
@@ -571,7 +594,7 @@
   window.addEventListener('scroll',position,{passive:true});
   window.addEventListener('pageshow',e=>{if(e.persisted){armed=true;position();}});
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden) {if(active)armed=true;stop();}
+    if(document.hidden) {if(active)armed=true;if(!motion.matches)stop();}
     else position();
   });
   canvas.addEventListener('webglcontextlost',e=>{
@@ -579,6 +602,8 @@
   });
   canvas.addEventListener('webglcontextrestored',initialise);
   motion.addEventListener('change',initialise);
+  new ResizeObserver(placeGreeting).observe(bubble);
+  window.addEventListener('resize',placeGreeting);
   new ResizeObserver(()=>{
     if(active)measure();
     else if(portrait.isConnected)rest();
@@ -586,7 +611,7 @@
   stage.hidden=true;
   const source=new Image();
   source.src='/assets/finnie-reference.webp';
-  source.decode().then(()=>{
+  Promise.all([source.decode(),Promise.race([settings,new Promise(resolve=>setTimeout(resolve,1200))])]).then(()=>{
     sheet=skin(source);
     initialise();
   }).catch(()=>hero.classList.add('finnie-still'));

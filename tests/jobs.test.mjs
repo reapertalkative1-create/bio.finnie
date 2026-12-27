@@ -256,3 +256,29 @@ test('Benefit defaults, admin-only saves, stale updates and public reads of both
   assert.deepEqual(await read(),{online,offline,version:2});
   assert.deepEqual(await (await get(path,'admin')).json(),await read());
 });
+
+test('Dolphin greetings are public, versioned and editable only by an admin',async t=>{
+  const {get}=fixture(t);
+  const path='/api/admin/greetings';
+  const read=async()=> (await get('/api/greetings')).json();
+  const save=(data,role='admin',url=path)=>get(url,role,{'X-Finnie-Request':'1','Content-Type':'application/json'},'PUT',JSON.stringify(data));
+  const data=await read();
+  assert.equal(data.random,true);
+  assert.equal(data.phrases.length,4);
+  assert.equal((await get(path)).status,401);
+  assert.equal((await save(data,'staff')).status,403);
+  assert.equal((await save(data,'admin','/api/greetings')).status,405);
+  assert.equal((await get(path,'admin',{},'PUT',JSON.stringify(data))).status,403);
+  for(const invalid of [{phrases:[]},{phrases:[' ']},{phrases:['a',' a ']},{phrases:['a\nb']},
+    {phrases:['x'.repeat(61)]},{phrases:Array.from({length:51},(_,i)=>String(i))},
+    {phrases:[2]},{selected:-1},{selected:4},{random:1},{version:-1}])
+    assert.equal((await save({...data,...invalid})).status,400);
+  const fixed={phrases:['Chúc một ngày vui!', '🐬'.repeat(60)],selected:1,random:false,version:0};
+  assert.equal((await save(fixed)).status,200);
+  assert.deepEqual(await read(),{...fixed,version:1});
+  assert.equal((await save(data)).status,409);
+  assert.equal((await save({...data,version:1})).status,200);
+  assert.equal((await save({...fixed,version:1})).status,409);
+  assert.deepEqual(await read(),{...data,version:2});
+  assert.deepEqual(await (await get(path,'admin')).json(),await read());
+});

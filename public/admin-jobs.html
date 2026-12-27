@@ -9,12 +9,15 @@
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/jd-batch.css?rev=1"><link rel="stylesheet" href="/css/benefits.css?rev=2">
 <script defer src="/js/benefits.js?rev=1"></script>
+<link rel="stylesheet" href="/css/greetings.css?rev=1">
+<script defer src="/js/admin-greetings.js?rev=1"></script>
 </head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
   <nav class="desk-switch" aria-label="Không gian quản trị">
     <a href="/admin/jobs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 5 18 0M12 13v3"/></svg>Quản lý việc làm</a>
     <a id="benefitsNav" href="#phuc-loi" aria-haspopup="dialog" aria-label="Chế độ phúc lợi"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C12 5 10 2 7.5 2a3 3 0 0 0 0 6H12Zm0 0c0-3 2-6 4.5-6a3 3 0 0 1 0 6H12Z"/></svg>Phúc lợi</a>
+    <a id="greetingsNav" href="#loi-chao" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18l-5 3V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5zM8 9h8m-8 4h5"/></svg>Lời chào</a>
     <a href="#cvLink" id="cvLinkNav"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 15l6-6m-5-3 2-2a5 5 0 1 1 7 7l-3 3m-2 4-2 2a5 5 0 1 1-7-7l3-3"/></svg>Link tạo CV</a>
   </nav>
   <nav class="admin-nav"><button class="v5-nav" id="securityNav" type="button">Bảo mật</button><button class="v5-nav" id="logout" type="button">Đăng xuất</button></nav>
@@ -169,6 +172,23 @@
   </div>
   <footer><p id="postError" role="alert"></p><button type="submit" value="draft" id="draft">Lưu nháp</button><button type="submit" value="published" class="desk-primary" id="publish">Đăng tin</button></footer>
  </form>
+</dialog>
+<dialog id="greetings" aria-labelledby="greetTitle">
+  <header><h2 id="greetTitle">Lời chào của cá heo</h2><button type="button" id="greetClose" aria-label="Đóng">×</button></header>
+  <fieldset disabled>
+    <div class="greet-sea"><span class="finnie-hello" id="greetPreview" aria-live="polite"></span></div>
+    <div class="greet-line"><label for="greetText">Danh sách lời chào</label><small id="greetCount"></small></div>
+    <textarea id="greetText" rows="5" aria-describedby="greetHint" placeholder="Nhập lời chào…"></textarea>
+    <small id="greetHint">Mỗi dòng một câu, tối đa 60 ký tự mỗi câu.</small>
+    <label for="greetPick">Câu đang xem</label>
+    <div class="greet-pick">
+      <select id="greetPick"></select>
+      <button type="button" id="greetShuffle"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg>Chọn ngẫu nhiên</button>
+    </div>
+    <label class="greet-auto"><input type="checkbox" id="greetAuto">Tự đổi câu ngẫu nhiên mỗi lần cá xuất hiện</label>
+    <small id="greetMode"></small>
+  </fieldset>
+  <footer><span id="greetStatus" role="status"></span><button type="button" id="greetSave" disabled>Lưu lời chào</button></footer>
 </dialog>
 <script src="/js/dialog.js?rev=mobile-touch"></script>
 <script src="/js/api.js?rev=mobile-touch"></script>

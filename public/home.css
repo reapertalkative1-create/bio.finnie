@@ -152,15 +152,9 @@ body{
 .finnie-visit>*{position:absolute;left:0;top:0;pointer-events:none}
 .finnie-visit canvas{max-width:none;max-height:none;transform-origin:center}
 .finnie-visit i{width:14px;height:14px;border-radius:50%;box-shadow:inset 1px 1px 3px #cfffff90,0 0 8px #a5ffff4f;border:1px solid #cfffffb0;background:radial-gradient(circle at 28% 22%,white 0 4%,transparent 22%)}
-.finnie-hello{
-  padding:.56em .94em;border-radius:1.35em 1.35em 1.35em .28em;
-  font:950 clamp(16px,1.35vw,25px)/1.23 'Nunito Sans',system-ui,sans-serif;
-  color:#053866;white-space:nowrap;transform-origin:bottom left;max-width:calc(100% - 24px);
-  background:linear-gradient(#fff,#dcfbff);border:2px solid #fff;
-  box-shadow:0 6px 24px #02427845,inset 0 -3px 0 #c1eff9;
-}
+.finnie-rest .finnie-visit :is(canvas,i){display:none}
+.finnie-rest .finnie-visit{z-index:2}
 @media(max-width:650px){
-  .finnie-hello{font-size:14px;padding:.5em .73em}
   .finnie-visit{height:var(--art-height)}
 }
 .finnie-portrait{position:absolute;top:0;left:0;z-index:1;max-width:none;pointer-events:none}

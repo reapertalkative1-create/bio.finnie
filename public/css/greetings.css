@@ -1,0 +1,77 @@
+/* Shared by the swimming mascot and the live editor preview. */
+.finnie-hello{
+  box-sizing:border-box;display:flex;align-items:center;gap:.56em;
+  width:max-content;max-width:min(45%,22em);z-index:2;
+  padding:.54em 1em .54em .6em;border:2px solid #fff;border-radius:1.55em;
+  font:950 clamp(16px,1.32vw,23px)/1.32 'Nunito Sans',system-ui,sans-serif;
+  color:#063d68;text-shadow:0 1px white;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+  background:linear-gradient(165deg,#fff 24%,#ecffff 62%,#c1f7ff);
+  box-shadow:0 0 0 3px #8bf8ff8c,0 7px 18px #00376152,inset 0 -3px 1px #76dadf70;
+}
+.finnie-hello::before{
+  content:"✦";flex:none;width:1.62em;line-height:1.62;text-align:center;
+  color:white;text-shadow:0 1px 3px #00699d66;border-radius:50%;
+  background:radial-gradient(circle at 32% 18%,#86f6fa,#08b4d0 50%,#0877c0);
+  box-shadow:inset 0 2px 3px #ffffff8c,0 2px 4px #04698927;
+}
+.finnie-hello::after{
+  content:"";position:absolute;bottom:-.7em;left:1.5em;
+  width:.75em;height:.75em;border-radius:50%;background:#e1ffff;
+  border:1px solid #fff;box-shadow:-.48em .65em 0 -.17em #e5ffff,0 2px 6px #0565a55c;
+}
+.finnie-hello.tail-right::after{left:auto;right:1.5em;transform:scaleX(-1)}
+@media(max-width:650px){
+  .finnie-hello{max-width:calc(100% - 28px);font-size:14px;padding:.44em .85em .44em .5em}
+}
+#greetings{
+  width:min(550px,94vw);padding:0;max-height:92vh;max-height:92dvh;
+  border:0;border-radius:22px;color:#123552;background:#fff;
+  box-shadow:0 22px 74px #00162c42;overscroll-behavior:contain;
+}
+#greetings::backdrop{background:#031933a8;backdrop-filter:blur(5px)}
+#greetings :where(header,footer,.greet-line,.greet-pick,.greet-auto,button){
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#greetings :is(header,footer){padding:16px 24px}
+#greetings h2{font-size:21px;line-height:1.25;margin:0;font-weight:950}
+#greetings fieldset{min-width:0;padding:0 24px 20px;margin:0;border:0}
+#greetings .greet-sea{
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:106px;padding:20px 8px 32px;margin-bottom:18px;
+  border-radius:15px;background:radial-gradient(ellipse at 76% 0%,#1aaacaaa,transparent 62%),linear-gradient(120deg,#052752,#065688);
+}
+.greet-sea .finnie-hello{position:relative;min-width:0;max-width:min(100%,22em);font-size:16px}
+#greetings label{display:block;font-size:14px;font-weight:850}
+#greetings small{display:block;font-size:13px;color:#526d83}
+#greetings :is(textarea,select){
+  display:block;width:100%;min-width:0;padding:10px 12px;border:1px solid #bfd3e1;
+  background:#fbfdff;border-radius:10px;font-size:15px;line-height:1.55;
+}
+#greetings textarea{margin:6px 0;resize:vertical;min-height:78px}
+#greetings :focus-visible{outline:3px solid #02acd6;outline-offset:2px}
+#greetHint{margin-bottom:16px}
+#greetings .greet-pick{margin:6px 0 16px}
+#greetings button{
+  border:1px solid #b7dfed;border-radius:10px;color:#056392;background:#edfaff;
+  font-size:14px;font-weight:850;padding:10px 14px;justify-content:center;gap:6px;white-space:nowrap;
+}
+#greetings #greetClose{padding:0;width:34px;height:34px;font-size:22px;background:#f1f6fa;border-color:transparent}
+#greetings .greet-auto{display:flex;justify-content:flex-start;cursor:pointer}
+#greetAuto{width:17px;height:17px;accent-color:#007db6;margin:0;flex:none}
+#greetMode{margin:4px 0 0 27px}
+#greetings footer{background:#f1f8fc;border-top:1px solid #dce9f2}
+#greetStatus{font-weight:750;color:#175576;font-size:13px}
+#greetings #greetSave{color:white;border-color:transparent;background:#0676ab}
+#greetings button:enabled:hover{filter:brightness(.94)}
+@media(min-width:791px) and (max-width:1120px){
+  .job-desk .desk-switch a{padding:9px 7px;font-size:13px;gap:4px}
+}
+@media(max-width:480px){
+  .job-desk .desk-switch{display:grid;grid-template-columns:repeat(2,1fr)}
+  .job-desk .desk-switch a{padding:8px 3px}
+  #greetings :is(header,footer){padding:13px 15px}
+  #greetings fieldset{padding:0 15px 14px}
+  #greetings .greet-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  #greetings :is(textarea,select){font-size:16px}
+  #greetings .greet-sea{margin-bottom:13px;min-height:92px}
+  #greetings .finnie-hello{font-size:14px}
+}
