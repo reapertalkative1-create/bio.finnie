@@ -1,3 +1,4 @@
+import {benefits} from './benefits.mjs';
 import {editCVLink} from './cv-link.mjs';
 import {jobRoute} from './jobs.mjs';
 import {CHRISTMAS_URL,christmasAsset} from './christmas-asset.mjs';
@@ -119,6 +120,11 @@ async function editRoute(req,e,ctx,id,action){
 }
 
 async function route(req,e,ctx){const u=new URL(req.url),p=u.pathname,m=req.method;if(p===CHRISTMAS_URL&&(m==='GET'||m==='HEAD'))return christmasAsset(req,e);if(p===TET_URL&&(m==='GET'||m==='HEAD'))return tetAsset(req,e);if(p==='/api/render/notice'&&m==='GET')return json(await bandwidthNotice(e));if(!['GET','HEAD'].includes(m))csrf(req);if(p==='/api/cv-theme')return json(await cvTheme(req,e,()=>auth(req,e,true)));
+ if(p==='/api/benefits' || p==='/api/admin/benefits'){
+   if(p==='/api/admin/benefits')await auth(req,e,true);
+   else if(m!=='GET')throw error(405,'Thao tác không hợp lệ.');
+   return benefits(req,e.DB,{error,json,bounded});
+ }
  if(p==='/api/admin/cv-link'){
    await auth(req,e,true);
    return editCVLink(req,e.DB,{bounded,error,json});

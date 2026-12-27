@@ -1,4 +1,4 @@
-import {bindCategory,createBatch} from './jd-batch.js?rev=auto-category-1';
+import {bindCategory,createBatch} from './jd-batch.js?rev=optional-division-1';
 
 (() => {
   const $ = id => document.getElementById(id);
@@ -76,7 +76,8 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=auto-category-1';
     }
     const name = el('div');
     const meta = el('small');
-    meta.append(el('b',job.division || 'Chưa phân loại','post-division'), ' · ', [job.category,job.mode].filter(Boolean).join(' · '));
+    if(job.division) meta.append(el('b',job.division,'post-division'), ' · ');
+    meta.append([job.category,job.mode].filter(Boolean).join(' · '));
     name.append(el('strong',job.title),meta);
     if(job.jd) {
       const view = el('button',job.review?'Xem JD · Có ghi chú':'Xem JD','jd-open');
@@ -235,11 +236,6 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=auto-category-1';
     e.preventDefault();
     if(saving || importing) return;
     const body = new FormData(form), status = e.submitter?.value || 'draft';
-    if(status === 'published' && !body.get('division')) {
-      $('postError').textContent = 'Chọn Tiền đài hoặc Hậu đài trước khi đăng tin.';
-      form.elements.namedItem('division').focus();
-      return;
-    }
     if(!body.get('description').trim() && !body.get('jd').trim()) {
       $('postError').textContent = 'Nhập mô tả công việc hoặc JD chi tiết.';
       form.elements.namedItem('description').focus();

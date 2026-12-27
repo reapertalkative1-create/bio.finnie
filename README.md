@@ -15,7 +15,13 @@ Một Worker Cloudflare, một tên miền và toàn bộ mã nguồn của hai 
 
 Mở [Admin](https://bio.finnhr.workers.dev/admin), chọn **Nhập nhiều JD** và chọn hoặc kéo thả các tệp DOCX, PDF có lớp chữ hoặc TXT UTF-8. Mỗi tệp tạo một tin riêng. Bạn cũng có thể chọn **Dán nhiều JD từ văn bản**, đặt tên vị trí ở đầu mỗi JD, ngăn cách các JD bằng một dòng `---` rồi bấm **Thêm vào danh sách**. Trình duyệt trích xuất nội dung trước khi lưu, không tải tệp gốc lên máy chủ.
 
-Chọn các tin, đặt khối và bộ phận chung rồi bấm **Áp dụng**. Có thể sửa riêng tiêu đề, khối, bộ phận và nội dung từng dòng. Xem lại các bảng trong PDF. Khi lưu nháp có thể để trống khối. Khi đăng tin cần chọn khối và xác nhận số lượng. Nếu có lỗi, các tin đã lưu sẽ được khóa để tránh gửi lại.
+Khối tuyển dụng là tùy chọn. Tin không chọn khối vẫn đăng được và không hiện nhãn khối. Khi nhập nhiều tin, chọn **Giữ nguyên** để giữ các lựa chọn riêng hoặc **Không chọn khối** rồi bấm **Áp dụng** để bỏ khối cho các tin đã chọn. Có thể sửa riêng tiêu đề, khối, bộ phận và nội dung từng dòng. Xem lại các bảng trong PDF trước khi đăng. Nếu có lỗi, các tin đã lưu sẽ được khóa để tránh gửi lại.
+
+## Chế độ phúc lợi
+
+Mở [Chế độ phúc lợi](https://bio.finnhr.workers.dev/#phuc-loi) để đọc hai mục Online và Offline. Trong Admin, chọn **Phúc lợi**, sửa nội dung từng mục và chọn **Xem trước** hoặc **Lưu thay đổi**. Dòng bắt đầu bằng `## ` tạo tiêu đề, dòng bắt đầu bằng `- ` tạo gạch đầu dòng.
+
+Nội dung mặc định nằm trong `src/benefits.mjs`. Lần lưu đầu tiên tạo bảng D1 `site_benefits`. Mỗi lần lưu kiểm tra phiên bản để tránh ghi đè thay đổi của người khác.
 
 ## Cấu hình Cloudflare — bảo toàn dữ liệu
 

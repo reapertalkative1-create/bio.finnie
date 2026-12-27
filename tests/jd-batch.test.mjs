@@ -27,11 +27,18 @@ test('Batch import preserves Vietnamese TXT, validates size, extension and encod
     new File(['x'.repeat(30001)],'x.txt'),new File([],'x.docx'),new File([new Uint8Array(10485761)],'x.pdf')])
     await assert.rejects(()=>extract(file));
 });
-test('A draft needs a department but only publication requires a division',()=>{
+test('Batch publication allows an empty division and keeps other fields required',()=>{
   const job={...make('Media'),division:''};
-  assert.equal(missing(job,'draft'),undefined);
-  assert.equal(missing(job,'published'),'division');
-  for(const key of ['category','jd','title']) assert.equal(missing({...job,[key]:''},'draft'),key);
+  assert.equal(missing(job),undefined);
+  assert.equal(missing(make('Media')),undefined);
+  for(const key of ['category','jd','title']) assert.equal(missing({...job,[key]:''}),key);
+});
+test('Bulk publishing preserves mixed division choices',async()=>{
+  const entries=['','Tiền đài','Hậu đài'].map((division,i)=>({job:{...make('Tin '+i),division}}));
+  const sent=[];
+  const saved=await saveSelected(entries,'published',[],async body=>sent.push(body.get('division')),()=>{});
+  assert.equal(saved,3);
+  assert.deepEqual(sent,['','Tiền đài','Hậu đài']);
 });
 test('Only selected fields are submitted. Duplicate rows are skipped and failed rows can be retried',async()=>{
   const entries=['Media','Dev','Nhân sự','Nhân sự','CSKH'].map(title=>({job:make(title)}));

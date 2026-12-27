@@ -162,6 +162,12 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       const response = await fetch('/api/jobs',{cache:'no-store'});
       if(!response.ok) throw Error();
       jobs = (await response.json()).items;
+      const available = new Set(jobs.map(j=>j.division).filter(Boolean));
+      $('divisions').hidden = !available.size;
+      for(const button of divisions) {
+        const value = button.dataset.division;
+        button.hidden = !!value && !available.has(value);
+      }
       cat.replaceChildren(new Option('Tất cả bộ phận',''));
       for(const value of new Set(jobs.map(j=>j.category))) cat.add(new Option(value,value));
       render();
@@ -177,8 +183,9 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
   function changePage(delta) {
     page += delta;
     render();
-    $('divisions').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-    $('divisions').scrollIntoView({block:'start'});
+    const target = $('divisions').hidden ? $('count') : $('divisions').querySelector('[aria-pressed=true]');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
   }
   $('job-prev').onclick = () => changePage(-1);
   $('job-next').onclick = () => changePage(1);

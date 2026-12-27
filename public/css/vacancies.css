@@ -20,10 +20,11 @@
  .vacancy-open:hover .vacancy-cover{transform:scale(1.035)}
 }
 
-.job-toolbar,#divisions,#job-pages:not([hidden]),.vacancy-labels{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.job-toolbar,#divisions:not([hidden]),#job-pages:not([hidden]),.vacancy-labels{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .job-toolbar{justify-content:space-between;margin-bottom:16px;gap:12px}
 .job-toolbar .count{margin:0}
-#divisions{scroll-margin-top:12px}
+#divisions,#jobs #count{scroll-margin-top:12px}
+#divisions button[hidden]{display:none}
 #divisions button,#job-pages button{background:#0d2b43;color:#cee8fa;border:1px solid #345972;border-radius:10px;font-size:14px;font-weight:800;padding:9px 15px}
 #divisions b{display:inline-block;background:#ffffff13;border-radius:20px;margin-left:4px;padding:1px 7px;font-size:12px}
 #divisions button:hover,#job-pages button:enabled:hover{border-color:#60f0ff}

@@ -72,7 +72,7 @@ test('Job divisions stay independent of department and survive edits from older 
   assert.equal(draft.status,201);
   const {id}=await draft.json();
   const publish={id,status:'published'};
-  for(const division of ['','Sales','Tiền đài khác']) {
+  for(const division of ['Sales','Tiền đài khác']) {
     assert.equal((await save({...publish,division})).status,400);
   }
   assert.equal((await save({...publish,division:'Tiền đài'})).status,200);
@@ -84,6 +84,21 @@ test('Job divisions stay independent of department and survive edits from older 
   const [job]=await list();
   assert.equal(job.division,'Hậu đài');
   assert.equal(job.category,'Sáng tạo');
+  assert.equal((await save({...publish,version:4,division:''})).status,200);
+  assert.equal((await list())[0].division,'');
+  assert.equal((await list(true)).find(j=>j.id===id).division,'');
+});
+
+test('Publish without a division and classify later without changing the department',async t=>{
+  const {save,list}=fixture(t);
+  const res=await save({division:'',status:'published'});
+  assert.equal(res.status,201);
+  const {id}=await res.json();
+  const [job]=await list();
+  assert.equal(job.division,'');
+  assert.equal(job.category,'Sáng tạo');
+  assert.equal((await save({id,division:'Hậu đài',status:'published'})).status,200);
+  assert.equal((await list())[0].division,'Hậu đài');
 });
 
 test('A full-length job title can be saved as its department without clipping',async t=>{
@@ -210,4 +225,34 @@ test('Only an admin can change the external CV destination for all visitors',asy
     }
   }
   assert.equal(db.prepare('SELECT count(*) n FROM cv_link').get().n,1);
+});
+
+test('Benefit defaults, admin-only saves, stale updates and public reads of both modes',async t=>{
+  const {db,get}=fixture(t);
+  const path='/api/admin/benefits';
+  const read=async()=> (await get('/api/benefits')).json();
+  const write=(data,role='admin',url=path)=>get(url,role,{'X-Finnie-Request':'1','Content-Type':'application/json'},'PUT',JSON.stringify(data));
+  const data=await read();
+  assert.equal(data.version,0);
+  for(const text of [data.online,data.offline]) assert.match(text,/20\/10\/2026/);
+  assert.match(data.online,/8 ngày phép/);
+  assert.match(data.online,/500\.000 VND/);
+  assert.match(data.offline,/15 ngày phép/);
+  assert.match(data.offline,/24 tháng/);
+  assert.match(data.offline,/Gia hạn visa/);
+  assert.equal((await get(path)).status,401);
+  assert.equal((await write(data,'staff')).status,403);
+  assert.equal((await write(data,'admin','/api/benefits')).status,405);
+  assert.equal((await get(path,'admin',{},'PUT',JSON.stringify(data))).status,403);
+  for(const invalid of [{offline:' '},{online:'x'.repeat(20001)},{version:-1}])
+    assert.equal((await write({...data,...invalid})).status,400);
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='site_benefits'").get().n,0);
+  const online='## Online\nNội dung mới',offline='## Offline\nĐã cập nhật';
+  assert.equal((await write({...data,online})).status,200);
+  assert.deepEqual(await read(),{...data,online,version:1});
+  assert.equal((await write(data)).status,409);
+  assert.equal((await write({online,offline,version:1})).status,200);
+  assert.equal((await write({...data,version:1})).status,409);
+  assert.deepEqual(await read(),{online,offline,version:2});
+  assert.deepEqual(await (await get(path,'admin')).json(),await read());
 });

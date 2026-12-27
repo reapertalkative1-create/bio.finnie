@@ -1,0 +1,71 @@
+.shortcuts:has(.benefit-card){grid-template-columns:repeat(4,minmax(0,1fr))}
+.shortcut.benefit-card .shortcut-ico{color:#ffdf95;border-color:#f7d78459;background:#91663142}
+.shortcut.benefit-card .shortcut-ico svg{width:26px;height:26px}
+@media(min-width:1061px) and (max-width:1340px){
+ .shortcuts:has(.benefit-card) .shortcut{padding:15px 12px;gap:9px}
+ .shortcuts:has(.benefit-card) .shortcut-ico{flex-basis:42px;width:42px;height:42px}
+}
+@media(max-width:1060px){.shortcuts:has(.benefit-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.shortcuts:has(.benefit-card){grid-template-columns:1fr}}
+@media(max-width:1050px){
+ .job-desk .desk-switch a{font-size:13px;padding:9px 7px;gap:4px}
+ .job-desk .desk-switch a svg{display:none}
+}
+@media(max-width:440px){
+ .job-desk .desk-switch a{padding:10px 2px;font-size:12px}
+ .job-desk .desk-switch{gap:2px}
+}
+#benefits{
+ --panel:#092138;--surface:#10304a;--line:#28516c;--fg:#f2fbff;--body:#c1d9e9;--accent:#78ede7;--active:#04283b;
+ background:radial-gradient(ellipse 90% 180px at 85% 0%,#14576e66,transparent),var(--panel);
+ color:var(--fg);width:min(742px,94vw);max-width:none;max-height:min(88dvh,920px);
+ margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;
+ box-shadow:0 26px 95px #00122266;overflow:hidden;font:15px/1.6 'Nunito Sans',system-ui,sans-serif
+}
+.job-desk #benefits{
+ --panel:#fff;--surface:#f3f8fc;--line:#cfdfeb;--fg:#112e47;--body:#39566c;--accent:#076da5;--active:white;
+ background:var(--panel)
+}
+#benefits[open]{display:flex;flex-direction:column}
+#benefits::backdrop{background:#031526b8;backdrop-filter:blur(6px)}
+#benefits [hidden]{display:none!important}
+#benefits :is(header,footer,.benefit-modes){display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+#benefits header{padding:19px 26px 15px}
+#benefits h2{margin:0;font-size:26px;line-height:1.25;letter-spacing:-.03em;font-weight:950}
+#benefits header small{color:var(--accent);font-size:11px;letter-spacing:.15em;font-weight:900}
+#benefits button{cursor:pointer;color:var(--fg);font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 16px}
+#benefits button:enabled:hover{border-color:var(--accent)}
+#benefits button:disabled{opacity:.55;cursor:default}
+#benefits button:focus-visible,#benefits textarea:focus-visible{outline:3px solid #51c5ef;outline-offset:2px}
+#benefits .benefit-close{padding:0;width:38px;height:38px;font-size:23px;line-height:1}
+#benefits .benefit-modes{margin:0 26px 16px;background:var(--surface);padding:4px;gap:4px;border-radius:14px;border:1px solid var(--line)}
+#benefits [data-mode]{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;border-color:transparent;background:transparent;color:var(--body);padding:8px}
+#benefits [aria-pressed=true][data-mode],#benefits .benefit-save{background:var(--accent);color:var(--active);border-color:transparent}
+#benefits [data-mode] svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#benefits .benefit-content,#benefits .benefit-editor{overflow:auto;overscroll-behavior:contain;padding:0 26px 22px;color:var(--body);overflow-wrap:anywhere;min-height:0;scrollbar-color:var(--line) transparent}
+#benefits .benefit-content{counter-reset:benefit}
+#benefits .benefit-content section{position:relative;margin-top:12px;padding:16px 18px 16px 66px;border-radius:15px;background:var(--surface);border:1px solid var(--line)}
+#benefits .benefit-content section:before{counter-increment:benefit;content:counter(benefit,decimal-leading-zero);position:absolute;left:15px;top:15px;color:var(--accent);font-weight:900;font-size:14px;background:#30c8dc15;border-radius:10px;display:grid;place-items:center;width:36px;height:36px}
+#benefits .benefit-content h3{font-size:17px;color:var(--fg);margin:0;line-height:1.45;font-weight:900}
+#benefits .benefit-content :is(p,ul){margin:5px 0 0}
+#benefits .benefit-content>p{font-size:14px;margin-top:0}
+#benefits .benefit-content strong,#benefits li::marker{color:var(--accent)}
+#benefits ul{padding-left:19px}
+#benefits li+li{margin-top:6px}
+#benefits .benefit-editor label{display:block;color:var(--fg);font-weight:800}
+#benefits textarea{display:block;font:inherit;font-size:16px;resize:vertical;width:100%;min-height:120px;height:41dvh;margin:7px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)}
+#benefits footer{padding:15px 26px;border-top:1px solid var(--line)}
+#benefits .benefit-feedback{font-size:14px;color:var(--fg);margin:0 26px 14px}
+#benefits .benefit-feedback:empty{display:none}
+#benefits .benefit-retry{margin:0 26px 24px}
+@media(max-width:540px){
+ #benefits{font-size:14px;max-height:94dvh;border-radius:16px}
+ #benefits header,#benefits footer{padding:14px}
+ #benefits .benefit-modes,#benefits .benefit-feedback{margin:0 14px 12px}
+ #benefits .benefit-content,#benefits .benefit-editor{padding:0 14px 14px}
+ #benefits h2{font-size:22px}
+ #benefits .benefit-content section{padding:13px}
+ #benefits .benefit-content section:before{top:11px;left:11px;width:29px;height:29px;font-size:12px}
+ #benefits .benefit-content h3{padding-left:36px;min-height:29px;font-size:16px}
+ #benefits footer button{font-size:13px;padding:10px}
+}

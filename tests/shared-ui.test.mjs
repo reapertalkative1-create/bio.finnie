@@ -77,10 +77,13 @@ test('All public FINNIE pages use the same logo, navigation and correct active r
     assert.match(html,/rel="icon" type="image\/webp" href="\/assets\/finnie-logo.webp"/);
     assert.match(html,/href="\/css\/finnie-nav.css"/);
     assert.match(html,/src="\/js\/finnie-nav.js"/);
-    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),['/','/#jobs','/typing/','/cv',...(page==='home'?['#chinh-sach']:[])]);
+    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),[...(page==='home'?[]:['/']),'/#jobs','/typing/','/cv',...(page==='home'?['#phuc-loi','#chinh-sach']:[])]);
     assert.equal((bar.match(/aria-current="page"/g)||[]).length,1);
     assert.ok(bar.includes('href="'+current+'" aria-current="page"'));
-    assert.match(bar,/fn-home.*Trang chủ<\/a>/);
+    if(page==='home') {
+      assert.doesNotMatch(bar,/class="fn-link fn-home"/);
+      assert.match(html,/class="shortcut benefit-card".*Chế độ phúc lợi/);
+    } else assert.match(bar,/fn-home.*Trang chủ<\/a>/);
     assert.equal((bar.match(/id="fn-more"/g)||[]).length,1);
     if (current==='/cv') for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(bar.includes('id="'+id+'"'));
     if (current==='/typing/') assert.match(bar,/id="motionToggle"/);

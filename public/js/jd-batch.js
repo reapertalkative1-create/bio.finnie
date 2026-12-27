@@ -41,10 +41,9 @@ export function bindCategory(title,category,custom = false) {
   return sync;
 }
 
-export function missing(job,status) {
+export function missing(job) {
   if (!job.title) return 'title';
   if (!job.category) return 'category';
-  if (status==='published' && !job.division) return 'division';
   if (!job.jd) return 'jd';
 }
 
@@ -78,6 +77,8 @@ export function createBatch({api,request,refresh}) {
   const picker=$('batchFiles'), drop=$('batchDrop'), close=$('batchClose');
   const draft=$('batchDraft'), publish=$('batchPublish'), apply=$('batchApply');
   const category=$('batchCategory'), division=$('batchDivision');
+  // An empty bulk selection preserves individual choices. Only "clear" resets them.
+  const selectedDivision=()=>division.value==='clear' ? '' : division.value;
   let busy=false, known;
   const entries = () => [...rows.children].filter(row=>!row.dataset.locked);
   const check = row => row.querySelector('.batch-select');
@@ -120,7 +121,7 @@ export function createBatch({api,request,refresh}) {
     field(row,'title').value=job.title;
     field(row,'jd').value=job.jd;
     field(row,'category').value=category.value.trim();
-    field(row,'division').value=division.value;
+    field(row,'division').value=selectedDivision();
     bindCategory(field(row,'title'),field(row,'category'),!!category.value.trim());
     check(row).onchange=count;
     const preview=row.querySelector('.batch-preview'), reader=row.querySelector('.vacancy-jd'), text=field(row,'jd');
@@ -186,7 +187,7 @@ export function createBatch({api,request,refresh}) {
     if(!division.value && !category.value.trim()) return message('Chọn khối hoặc nhập bộ phận để áp dụng.');
     const list=selected();
     for(const row of list) {
-      if(division.value) field(row,'division').value=division.value;
+      if(division.value) field(row,'division').value=selectedDivision();
       if(category.value.trim()) {
         const department=field(row,'category');
         department.value=category.value.trim();
@@ -206,10 +207,10 @@ export function createBatch({api,request,refresh}) {
     }
     const list=selected().map(row=>({row,job:jobOf(row)}));
     if(!list.length)return;
-    const labels={title:'vị trí tuyển dụng',category:'bộ phận',division:'khối tuyển dụng',jd:'nội dung JD'};
+    const labels={title:'vị trí tuyển dụng',category:'bộ phận',jd:'nội dung JD'};
     let first;
     for(const {row,job} of list) {
-      const name=missing(job,status);
+      const name=missing(job);
       if(!name)continue;
       mark(row,'Thiếu '+labels[name]+'.','error');
       first??=field(row,name);
