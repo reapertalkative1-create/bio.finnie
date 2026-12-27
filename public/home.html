@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#061a31"><title>FINNIE HR — Việc làm cùng Finnie</title>
+<script src="/js/ocean-theme.js"></script>
 <link rel="stylesheet" href="/home.css?rev=sun-rays-1">
 <link rel="stylesheet" href="/css/vacancies.css?rev=optional-division-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1">
@@ -16,6 +17,7 @@
 <script defer src="/js/benefits.js?rev=icons-1"></script>
 <link rel="stylesheet" href="/css/greetings.css?rev=2">
 <link rel="stylesheet" href="/css/home-controls.css?rev=1">
+<link rel="stylesheet" href="/css/ocean-theme.css">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -35,6 +37,27 @@
   <div class="fn-bar">
     <a class="fn-brand" href="/" aria-current="page" aria-label="FINNIE HR · Về trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="44" height="50"><span>FINNIE <b>HR</b></span></a>
     <nav class="fn-nav" aria-label="Điều hướng chính">
+      <button id="ocean-toggle" type="button" role="switch" aria-label="Chế độ tối" aria-checked="false" hidden>
+        <svg viewBox="0 0 64 32" aria-hidden="true" focusable="false">
+          <g class="sky-day" fill="#e5fcff">
+            <path d="M36 16a4 4 0 0 1 4-4 5.5 5.5 0 0 1 10.6-1A4 4 0 0 1 55 16Z"/>
+            <path d="M26 21q1-3 4-3 3-6 8 0 3 0 4 3Z" opacity=".65"/>
+          </g>
+          <g class="sky-night" fill="#e6fbff">
+            <path d="M16 5q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Zm13 9q0 3.5 3.5 3.5Q29 17.5 29 21q0-3.5-3.5-3.5Q29 17.5 29 14Z"/>
+            <circle cx="10" cy="19" r="1.2"/><circle cx="25" cy="7" r="1"/><circle cx="36" cy="11" r=".8"/>
+          </g>
+          <g class="sky-orb">
+            <g class="sky-sun" fill="#ffe680" stroke="#fff6b2" stroke-linecap="round">
+              <circle cx="16" cy="15" r="7.6"/>
+              <path d="M16 3.6v1.6m0 19.6v1.6M4.6 15h1.6m19.6 0h1.6M8 7l1.1 1.1m13.8 13.8L24 23M8 23l1.1-1.1M22.9 8.1 24 7" stroke-width="1.6"/>
+            </g>
+            <path class="sky-moon" fill="#fffbe9" d="M19.5 5.8a10 10 0 1 0 6.8 14.1A9.1 9.1 0 0 1 19.5 5.8Z"/>
+          </g>
+          <path fill="#72f7ff" opacity=".47" d="M0 24Q10 20 24 25T48 24T64 22V32H0Z"/>
+          <path fill="#1976b8" opacity=".78" d="M0 25Q16 31 32 26T64 27V32H0Z"/>
+        </svg>
+      </button>
       <button class="fn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="fn-more"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <div class="fn-more" id="fn-more">
         <a class="fn-link fn-jobs" href="/#jobs"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/></svg>Việc làm</a>
@@ -51,6 +74,7 @@
 <section class="hero">
   <div class="hero-sea sea-scene" aria-hidden="true">
     <div class="sea-light"><i></i></div>
+    <div class="night-water"><i></i><i></i></div>
     <svg class="sea-shoal" viewBox="0 0 500 140" focusable="false"><use href="#reef-school"/></svg>
     <div class="sea-air"></div>
   </div>
