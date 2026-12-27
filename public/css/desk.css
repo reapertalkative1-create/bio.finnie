@@ -200,3 +200,19 @@ body:has(#jobEditor[open]){overflow:hidden}
  #jobEditor[open],.posting-panel{animation:desk-arrive .21s ease-out}
  @keyframes desk-arrive{from{opacity:0;transform:translateY(7px)}}
 }
+
+/* Recruitment settings */
+.job-desk .sec-dialog input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #b7ccdb;border-radius:10px;background:#fff;font-size:16px}
+.job-desk .sec-dialog input:focus{outline:3px solid #069bec35;border-color:#148ac4}
+.job-desk .sec-dialog label{display:block;font-size:14px;font-weight:800;margin:12px 0 6px}
+.job-desk .sec-dialog button{border:0;font-weight:800;border-radius:10px}
+.job-desk .sec-dialog .sec-head{padding-bottom:0}
+.job-desk .sec-dialog .sec-content{padding-top:10px}
+.job-desk .sec-dialog :is(#secClose,#secSave,#saveLink){padding:11px 16px}
+.job-desk .sec-dialog #secSave{margin-top:15px;background:#0875ae;color:white}
+.job-desk .sec-dialog :is(#cvLinkError,#secError){color:#a52a43;font-size:14px}
+#cvLinkHint{margin:0 0 18px;color:var(--muted)}
+.link-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:22px}
+.link-actions a{color:var(--accent);font-weight:800;text-decoration:none}
+.link-actions a:hover{text-decoration:underline}
+@media(max-width:420px){.job-desk .sec-dialog :is(.sec-head,.sec-content){padding-inline:16px}.link-actions{font-size:13px}}

@@ -69,7 +69,7 @@ const image = () => new File([readFileSync(new URL('../public/assets/cv-search.w
 test('Job administration requires an admin session and same-site writes',async t=>{
   const {get,save,list,db} = fixture(t);
   assert.equal((await list()).length,6);
-  for(const page of ['/admin/jobs','/admin/jobs/','/admin-jobs.html']) {
+  for(const page of ['/admin','/admin/','/admin.html','/admin/jobs','/admin/jobs/','/admin-jobs.html']) {
     assert.equal((await get(page)).status,303);
     assert.equal((await get(page,'staff')).status,403);
     assert.equal(await (await get(page,'admin')).text(),'/admin-jobs.html');
@@ -157,4 +157,28 @@ test('A Word JD can stand alone without a placeholder description',async t=>{
   const [job]=await list();
   assert.equal(job.description,'');
   assert.equal(job.jd,jd);
+});
+
+test('Only an admin can change the external CV destination for all visitors',async t=>{
+  const {get,db} = fixture(t);
+  const path='/api/admin/cv-link', initial='https://hr.ontop-system.site/r/VdVzVFxlNm';
+  const set=(url,role='admin',headers={'X-Finnie-Request':'1'})=>get(path,role,headers,'PUT',JSON.stringify({url}));
+  assert.equal((await get(path)).status,401);
+  assert.equal((await set(initial,'staff')).status,403);
+  assert.equal((await set(initial,'admin',{})).status,403);
+  assert.equal((await set(initial,'admin',{'X-Finnie-Request':'1',Origin:'https://another.test'})).status,403);
+  assert.equal((await (await get(path,'admin')).json()).url,initial);
+  for(const url of ['','http://bad.invalid','javascript:alert(1)','https://user:pw@example.org/','https://test.invalid/cv','//example.org','https://example.org/\r\nLocation:x'])
+    assert.equal((await set(url)).status,400);
+  for(const url of ['https://first.example/r/1?x=2&y=3','https://second.example/r/2#go']){
+    assert.equal((await set(url)).status,200);
+    assert.equal((await (await get(path,'admin')).json()).url,url);
+    for(const p of ['/cv','/cv/','/cv-tet.html','/cv?private=abc']){
+      const r=await get(p);
+      assert.equal(r.status,302);
+      assert.equal(r.headers.get('Location'),url);
+      assert.equal(r.headers.get('Cache-Control'),'no-store');
+    }
+  }
+  assert.equal(db.prepare('SELECT count(*) n FROM cv_link').get().n,1);
 });

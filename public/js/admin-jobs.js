@@ -4,6 +4,44 @@
   const api = '/api/admin/jobs', request = window.FinnieAPI.request;
   const form = $('posting'), editor = $('jobEditor'), tabs = [...$('statuses').children];
   const states = {published:'Đang đăng', draft:'Bản nháp', sample:'Tin mẫu'};
+  const linkDialog=$('cvLink'), linkInput=$('cvURL'), saveLink=$('saveLink');
+  const linkAPI='/api/admin/cv-link';
+  let requestId=0, updating=false;
+  $('cvLinkNav').onclick=async e=>{
+    e.preventDefault();
+    if(linkDialog.open) return;
+    const id=++requestId;
+    linkInput.value='';
+    linkInput.disabled=saveLink.disabled=true;
+    $('cvLinkError').textContent='Đang tải liên kết…';
+    linkDialog.showModal();
+    try {
+      const data=await request(linkAPI);
+      if(id!==requestId || !linkDialog.open) return;
+      linkInput.value=data.url;
+      $('cvLinkError').textContent='';
+      linkInput.disabled=saveLink.disabled=false;
+      if(matchMedia("(pointer:fine)").matches) linkInput.select();
+    } catch(err) { if(id===requestId) $('cvLinkError').textContent=err.message; }
+  };
+  $('closeLink').onclick=()=>linkDialog.close();
+  linkDialog.oncancel=e=>{if(updating)e.preventDefault();};
+  $('cvLinkForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(saveLink.disabled) return;
+    $('cvLinkError').textContent='';
+    updating=saveLink.disabled=linkInput.disabled=$('closeLink').disabled=true;
+    saveLink.textContent='Đang lưu…';
+    try {
+      await request(linkAPI,{method:'PUT',body:JSON.stringify({url:linkInput.value.trim()})});
+      linkDialog.close();
+      notify('Đã cập nhật link tạo CV.');
+    } catch(err) { $('cvLinkError').textContent=err.message; }
+    finally {
+      updating=saveLink.disabled=linkInput.disabled=$('closeLink').disabled=false;
+      saveLink.textContent='Lưu liên kết';
+    }
+  };
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const pageSize = 10;
   let items = [], page = 0, filter = '', current, file, objectURL, removed, saving = false, epoch = 0, timer;

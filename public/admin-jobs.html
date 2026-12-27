@@ -4,15 +4,16 @@
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/dialog.css">
-<link rel="stylesheet" href="/css/desk.css?rev=1">
+<link rel="stylesheet" href="/css/security.css">
+<link rel="stylesheet" href="/css/desk.css?rev=cv-link-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1"></head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
   <nav class="desk-switch" aria-label="Không gian quản trị">
-    <a href="/admin" ><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l5 5v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2M14 3v6h6M8 13h8M8 17h5"/></svg>Quản lý CV</a>
     <a href="/admin/jobs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 5 18 0M12 13v3"/></svg>Quản lý việc làm</a>
+    <a href="#cvLink" id="cvLinkNav"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 15l6-6m-5-3 2-2a5 5 0 1 1 7 7l-3 3m-2 4-2 2a5 5 0 1 1-7-7l3-3"/></svg>Link tạo CV</a>
   </nav>
-  <nav class="admin-nav"><a href="/#jobs" target="_blank" rel="noopener" class="v5-nav">Trang chủ ↗</a><button class="v5-nav" id="logout" type="button">Đăng xuất</button></nav>
+  <nav class="admin-nav"><button class="v5-nav" id="securityNav" type="button">Bảo mật</button><button class="v5-nav" id="logout" type="button">Đăng xuất</button></nav>
 </header>
 <main class="as-workspace"><section class="admin-hero desk-title">
  <div><span class="as-kicker">FINNIE HR &nbsp; / &nbsp; TUYỂN DỤNG</span>
@@ -39,6 +40,29 @@
 </section>
 </main>
 <div id="jobNotice" role="status"></div>
+<dialog id="securityDialog" class="sec-dialog" aria-labelledby="securityTitle">
+ <header class="sec-head"><div><h2 id="securityTitle">Bảo mật</h2></div><button id="secClose" class="btn-outline" type="button">Đóng</button></header>
+ <div class="sec-content"><p class="sec-note">Gmail khôi phục: <strong id="secEmail">Đang tải…</strong></p>
+ <form class="sec-form" id="secChange" autocomplete="off">
+ <label for="secUsername">Tên đăng nhập</label><input id="secUsername" class="cv-input" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]{3,32}" autocomplete="username">
+ <label for="secCurrent">Mật khẩu hiện tại</label><input id="secCurrent" class="cv-input" type="password" required maxlength="200" autocomplete="current-password">
+ <label for="secNew">Mật khẩu mới <small>(để trống nếu chỉ đổi tên)</small></label><input id="secNew" class="cv-input" type="password" placeholder="Ít nhất 8 ký tự" minlength="8" maxlength="200" autocomplete="new-password">
+ <label for="secConfirm">Xác nhận mật khẩu mới</label><input id="secConfirm" class="cv-input" type="password" minlength="8" maxlength="200" autocomplete="new-password">
+ <div id="secOtpRow" hidden><label for="secCode">Mã xác thực hiện có</label><input id="secCode" class="cv-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
+ <button id="secSave" type="submit" class="btn-export-sm" disabled>Lưu thay đổi</button></form><p id="secError" class="admin-error" role="alert"></p></div>
+</dialog>
+<dialog id="cvLink" class="sec-dialog" aria-labelledby="cvLinkTitle">
+  <form id="cvLinkForm">
+    <header class="sec-head"><h2 id="cvLinkTitle">Link tạo CV</h2><button type="button" id="closeLink" aria-label="Đóng" class="sec-close">×</button></header>
+    <div class="sec-content">
+      <p id="cvLinkHint">Các nút Tạo CV trên Trang chủ, chi tiết việc làm và trang Đánh máy sẽ mở liên kết này.</p>
+      <label for="cvURL">Đường dẫn đến trang tạo CV</label>
+      <input type="url" id="cvURL" placeholder="https://…" required maxlength="2048" autocomplete="off" spellcheck="false" aria-describedby="cvLinkHint cvLinkError" disabled>
+      <p id="cvLinkError" role="alert"></p>
+      <div class="link-actions"><a href="/cv" target="_blank" rel="noopener noreferrer">Mở link đã lưu ↗</a><button class="desk-primary" id="saveLink" disabled>Lưu liên kết</button></div>
+    </div>
+  </form>
+</dialog>
 <dialog id="jobEditor" aria-labelledby="editTitle">
  <form id="posting">
   <header class="post-header"><h2 id="editTitle">Thêm tin tuyển dụng</h2><button type="button" class="plain" id="closePost" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -86,5 +110,6 @@
 <script src="/js/api.js?rev=mobile-touch"></script>
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
-<script src="/js/admin-jobs.js?rev=jd-pdf-1"></script>
+<script src="/js/security.js"></script>
+<script src="/js/admin-jobs.js?rev=cv-link-1"></script>
 </body></html>

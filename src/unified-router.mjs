@@ -1,4 +1,4 @@
-// Single origin. CV keeps its existing API, admin authentication and assets.
+import {currentCVLink} from './cv-link.mjs';
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -26,18 +26,31 @@ export function createUnifiedWorker(cv) {
       const url = new URL(req.url), p = url.pathname;
       if (p === '/' || p === '/index.html' || p === '/home.html') return asset(req,env,'/home.html');
       if (p === '/home.css' || p === '/home.js' || p === '/home-hero.webp') return asset(req,env,p);
-      if (p === '/cv/' && ['GET','HEAD'].includes(req.method)) return redirect(url,'/cv');
-      if (p === '/cv') {
-        if (!['GET','HEAD'].includes(req.method)) return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD',...SECURITY}});
-        url.pathname='/';
+      if (['/cv','/cv/','/cv-default.html','/cv-christmas.html','/cv-tet.html'].includes(p)) {
+        if (!['GET','HEAD'].includes(req.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+        const headers={...SECURITY,'Cache-Control':'no-store'};
+        try {
+          const location=await currentCVLink(env.DB,url.origin);
+          return new Response(null,{status:302,headers:{...headers,Location:location}});
+        } catch {
+          return new Response(req.method==='HEAD'?null:'Chưa thể mở trang tạo CV. Vui lòng thử lại.',{status:503,headers});
+        }
+      }
+      if (['/admin','/admin/','/admin.html'].includes(p)) {
+        url.pathname='/admin/jobs';
         return cv.fetch(new Request(url,req),env,ctx);
       }
+      // The combined site no longer accepts, manages or sends CV files.
+      if (/^\/api\/(records|stats|maintenance|cv-theme|cv|telegram\/send)(?:\/|$)/.test(p))
+        return Response.json({error:'FINNIE đã ngừng quản lý CV tại đây.'},{status:410,headers:SECURITY});
       if (p === '/typing' && ['GET','HEAD'].includes(req.method)) return redirect(url,'/typing/');
       if (p === '/typing/') return asset(req,env,'/typing/index.html');
       if (/^\/typing\/[A-Za-z0-9_.\/-]+$/.test(p)) return asset(req,env,p);
-      // Includes /api, /admin, login, original CV assets and authenticated internal bridge.
+      // Keep job management, authentication and the internal bridge.
       return cv.fetch(req,env,ctx);
     },
-    scheduled(event,env,ctx) { return cv.scheduled(event,env,ctx); }
+    scheduled(event,env,ctx) {
+      if (event.cron==='* * * * *') return cv.scheduled(event,env,ctx);
+    }
   };
 }
