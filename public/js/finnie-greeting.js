@@ -326,7 +326,7 @@
     if(!stage.hidden && (!data.random || !phrases.includes(bubble.textContent))){
       const phrase=phrases[saying()];
       if(active)active.phrase=phrase;
-      showGreeting(phrase,bubble.classList.contains('tail-right'));
+      showGreeting(phrase,facingRight);
     }
   }).catch(()=>{}); // The original greetings still work offline.
   const stage=document.createElement('div');
@@ -434,7 +434,7 @@
     };
   }
   let render,active,frame=0,began=0,last=0,armed=true,dim;
-  let nextVisit=null;
+  let nextVisit=null,facingRight=false;
   const artHeight=width=>min(420,max(340,width*.85));
   function measure(surface=canvas){
     const width=hero.clientWidth,small=width<=650;
@@ -449,25 +449,52 @@
     surface.style.height=height+'px';
     placeGreeting();
   }
-  // Keep the entire message below the sticky navigation, even after scrolling
-  // partway down the hero. The available width excludes the desktop headline.
+  // The callout belongs to the hero. Scrolling selects a different anchor
+  // only when the current one would collide with the header or viewport edge.
   function placeGreeting(){
     if(!dim || stage.hidden)return;
     const {width,height,cx,cy,small}=dim;
-    const right=bubble.classList.contains('tail-right');
     const box=stage.getBoundingClientRect();
     const top=max(0,(header?.getBoundingClientRect().bottom||0)-box.top);
     if(motion.matches)stage.style.visibility=top>visitLimit()?'hidden':'visible';
-    const x=cx+(right?-1:1)*height*(small ? .10 : .19)-(right?bubble.offsetWidth:0);
-    const left=max(small?14:width*.51,min(width-bubble.offsetWidth-14,x));
-    const y=cy-height*.33-bubble.offsetHeight-14;
-    // Reserve room for wrapped text above the eyes on compact screens.
-    dim.offset=small ? min(30,max(0,bubble.offsetHeight-56)*.55) : 0;
-    const bottom=min(box.height,innerHeight-box.top)-bubble.offsetHeight-12;
-    bubble.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(max(top+14,min(bottom,y)))+'px,0)';
+    const w=bubble.offsetWidth,h=bubble.offsetHeight;
+    dim.offset=small ? min(30,max(0,h-56)*.55) : 0;
+    const minX=small?14:width*.51,maxX=width-w-14;
+    const bound=x=>max(minX,min(maxX,x));
+    const dir=facingRight?1:-1;
+    const limit=small ? box.height*.82-10 : box.height-68;
+    const above=max(24,cy-height*.33-h-14);
+    const below=min(limit-h,cy+height*.32);
+    const middle=cy-h/2;
+    const fits=y=>y>=top+12 && y+h<=innerHeight-box.top-12;
+    let side,x,y,target;
+    if(fits(above)){
+      side='above';
+      target=cx-dir*height*.13;
+      x=bound(target-(facingRight?w-20:20));
+      y=above;
+    }else if(fits(below)){
+      side='below';
+      target=cx+dir*height*.19;
+      x=bound(target-(facingRight?20:w-20));
+      y=below;
+    }else{
+      // Short landscape viewports may only have space next to the dolphin.
+      side=facingRight?'left':'right';
+      x=facingRight?minX:maxX;
+      // Even on very short screens jump between fixed positions in the
+      // artwork instead of pinning the label under the navigation bar.
+      const step=max(1,min(64,innerHeight-box.top-top-h-24));
+      const next=Math.ceil((top+12)/step)*step;
+      y=fits(middle)?middle:min(next,box.height-h-8,visitLimit()+12);
+      target=x+w/2;
+    }
+    bubble.dataset.side=side;
+    bubble.style.setProperty('--pointer',Math.round(max(12,min(w-12,target-x)))+'px');
+    bubble.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
   }
   function showGreeting(phrase,right){
-    bubble.classList.toggle('tail-right',right);
+    facingRight=right;
     bubble.textContent=phrase;
     stage.hidden=false;
     placeGreeting();
@@ -519,9 +546,8 @@
     stop();
     measure();
     active=visit();
-    const facingRight=active.entrance==='left'||active.exit==='right';
     canvas.style.opacity=0;
-    showGreeting(active.phrase,facingRight);
+    showGreeting(active.phrase,active.entrance==='left'||active.exit==='right');
     began=last=0;
     frame=requestAnimationFrame(tick);
   }
