@@ -53,9 +53,10 @@ function fixture(t) {
     assert.equal(response.status,200);
     return (await response.json()).items;
   }
-  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',jd,review,description='Mô tả'}={}) {
+  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',division,jd,review,description='Mô tả'}={}) {
     const form = new FormData();
     for(const [key,value] of Object.entries({title,category:'Sáng tạo',description,status})) form.set(key,value);
+    if(division!==undefined) form.set('division',division);
     if(jd!==undefined) form.set('jd',jd);
     if(review!==undefined) form.set('review',review);
     if(file) form.set('media',file);
@@ -65,6 +66,26 @@ function fixture(t) {
   const del=(id,version)=>get(api+'/'+id,'admin',{'X-Finnie-Request':'1','If-Match':String(version)},'DELETE');
   return {db,get,save,list,del,files};
 }
+test('Job divisions stay independent of department and survive edits from older clients',async t=>{
+  const {save,list}=fixture(t);
+  const draft=await save({division:''});
+  assert.equal(draft.status,201);
+  const {id}=await draft.json();
+  const publish={id,status:'published'};
+  for(const division of ['','Sales','Tiền đài khác']) {
+    assert.equal((await save({...publish,division})).status,400);
+  }
+  assert.equal((await save({...publish,division:'Tiền đài'})).status,200);
+  assert.equal((await list())[0].division,'Tiền đài');
+  assert.equal((await list(true)).find(j=>j.id===id).division,'Tiền đài');
+  await save({...publish,version:2});
+  assert.equal((await list())[0].division,'Tiền đài');
+  await save({...publish,version:3,division:'Hậu đài'});
+  const [job]=await list();
+  assert.equal(job.division,'Hậu đài');
+  assert.equal(job.category,'Sáng tạo');
+});
+
 const image = () => new File([readFileSync(new URL('../public/assets/cv-search.webp',import.meta.url))],'cv.webp',{type:'image/webp'});
 test('Job administration requires an admin session and same-site writes',async t=>{
   const {get,save,list,db} = fixture(t);

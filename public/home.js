@@ -7,7 +7,10 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
   const grid = $('job-grid'), q = $('query'), cat = $('category'), dialog = $('job-dialog');
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const split = (s,sep) => s.split(sep).map(x=>x.trim()).filter(Boolean);
-  let jobs;
+  const divisions = [...$('divisions').children];
+  const mobile = matchMedia('(max-width:650px)'), tablet = matchMedia('(max-width:950px)');
+  const pageSize = () => mobile.matches ? 3 : tablet.matches ? 4 : 6;
+  let jobs, division = '', page = 0;
   function el(tag,cls,text) {
     const n = document.createElement(tag);
     if(cls) n.className = cls;
@@ -31,7 +34,7 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
   }
   function show(job) {
     const sample = job.status === 'sample', body = $('job-body');
-    $('jobKind').textContent = sample?'Vị trí minh họa':job.category;
+    $('jobKind').textContent = [sample?'Vị trí minh họa':'',job.division,job.category].filter(Boolean).join(' · ');
     $('job-title').textContent = job.title;
     body.replaceChildren();
     if(job.media) body.append(artwork(job,true));
@@ -70,12 +73,18 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       cover.onclick = () => show(j);
       article.append(cover);
     }
-    article.append(el('span','type',j.category),el('h3','',j.title));
+    const labels = el('div','vacancy-labels');
+    if(j.division) labels.append(el('span',j.division==='Tiền đài'?'type front':'type back',j.division));
+    labels.append(el('span','type',j.category));
+    const title = el('h3','',j.title);
+    title.title = j.title;
+    article.append(labels,title);
     if(j.location || j.mode) article.append(el('div','vacancy-info',[j.location,j.mode].filter(Boolean).join(' · ')));
     const tags = el('div','job-meta');
     for(const tag of split(j.tags,',').slice(0,4)) tags.append(el('span','',tag));
     const bottom = el('div','job-bottom'), action = el('button','details','Chi tiết →');
     action.dataset.job = j.id;
+    action.setAttribute('aria-label','Chi tiết '+j.title);
     action.onclick = () => show(j);
     bottom.append(el('span','',j.status==='sample'?'Liên hệ HR để xác nhận':j.salary||'Lương thỏa thuận'),action);
     // Word-only posts use a short excerpt. The complete JD stays in the details dialog.
@@ -119,13 +128,31 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
   function render() {
     if(!jobs) return;
     const keyword = norm(q.value.trim());
-    const results = jobs.filter(j=>(!cat.value || cat.value===j.category) && norm([j.title,j.category,j.tags,j.location,j.mode,j.description,j.tasks,j.jd].join(' ')).includes(keyword));
+    const subset = jobs.filter(j => (!cat.value || cat.value===j.category) &&
+      (!keyword || norm([j.title,j.category,j.division,j.tags,j.location,j.mode,j.description,j.tasks,j.jd].join(' ')).includes(keyword)));
+    for(const button of divisions) {
+      const value = button.dataset.division;
+      button.setAttribute('aria-pressed',String(value === division));
+      button.querySelector('b').textContent = value ? subset.filter(j=>j.division===value).length : subset.length;
+    }
+    const results = division ? subset.filter(j=>j.division===division) : subset;
+    const size = pageSize(), pages = Math.ceil(results.length/size);
+    page = Math.min(page,Math.max(0,pages-1));
+    const start = page*size, visible = results.slice(start,start+size);
+    $('job-pages').hidden = pages <= 1;
+    $('job-prev').disabled = page === 0;
+    $('job-next').disabled = page+1 >= pages;
+    $('job-page').textContent = pages ? 'Trang '+(page+1)+' / '+pages : '';
+    const range = pages > 1 ? (start+1)+'–'+(start+visible.length)+' trong ' : '';
     const sample = jobs.some(j=>j.status==='sample');
     $('jobBadge').hidden = !sample;
-    $('count').textContent = results.length+(sample?' vị trí minh họa':' vị trí');
-    sizeFilteredRows(results.length > 0 && results.length < jobs.length);
+    $('count').textContent = range+results.length+(sample?' vị trí minh họa':' vị trí');
+    // Base density on the full catalogue so filtering does not resize cards.
+    const compact = jobs.length > size;
+    grid.classList.toggle('compact',compact);
+    sizeFilteredRows(!compact && results.length > 0 && results.length < jobs.length);
     excerptSizer?.disconnect();
-    grid.replaceChildren(...results.map(card));
+    grid.replaceChildren(...visible.map(card));
     if(!results.length) grid.append(el('div','empty',jobs.length?'Không tìm thấy vị trí phù hợp. Hãy thử từ khóa khác.':'Hiện chưa có vị trí đang tuyển. Bạn có thể liên hệ FINNIE HR để hỏi về đợt tuyển tiếp theo.'));
   }
   async function loadJobs() {
@@ -146,8 +173,22 @@ document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link
       grid.replaceChildren(retry);
     }
   }
-  q.oninput = cat.onchange = render;
-  $('filters').onsubmit = e => {e.preventDefault();render();};
+  function resetPage() { page = 0; render(); }
+  function changePage(delta) {
+    page += delta;
+    render();
+    $('divisions').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    $('divisions').scrollIntoView({block:'start'});
+  }
+  $('job-prev').onclick = () => changePage(-1);
+  $('job-next').onclick = () => changePage(1);
+  for(const button of divisions) button.onclick = () => {
+    division = button.dataset.division;
+    resetPage();
+  };
+  for(const breakpoint of [mobile,tablet]) breakpoint.addEventListener('change',resetPage);
+  q.oninput = cat.onchange = resetPage;
+  $('filters').onsubmit = e => {e.preventDefault();resetPage();};
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   dialog.addEventListener('close',()=> $('job-body').replaceChildren());

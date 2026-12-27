@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#061a31"><title>FINNIE HR — Việc làm cùng Finnie</title>
 <link rel="stylesheet" href="/home.css?rev=one-ocean-1">
-<link rel="stylesheet" href="/css/vacancies.css?rev=compact-cards-6">
+<link rel="stylesheet" href="/css/vacancies.css?rev=job-divisions-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/fonts.css?rev=mobile-touch">
 <link rel="icon" type="image/webp" href="/assets/finnie-logo.webp">
@@ -83,7 +83,22 @@
     </div>
   </div>
 <div class="section-top"><div><div class="eyebrow">Cơ hội nghề nghiệp</div><h2>Việc làm nổi bật</h2><p>Tìm vị trí phù hợp với kỹ năng và định hướng của bạn.</p></div><span class="demo" id="jobBadge" hidden>Danh sách minh họa</span></div>
-<form class="filters" id="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Tìm vị trí công việc" placeholder="Tìm kiếm vị trí công việc..."></label><select id="category" aria-label="Bộ phận"><option value="">Tất cả bộ phận</option></select><button type="submit" class="button primary">Tìm việc</button></form><div class="count" id="count" role="status"></div><div class="job-grid" id="job-grid"></div></section>
+<form class="filters" id="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Tìm vị trí công việc" placeholder="Tìm kiếm vị trí công việc..."></label><select id="category" aria-label="Bộ phận"><option value="">Tất cả bộ phận</option></select><button type="submit" class="button primary">Tìm việc</button></form>
+<div class="job-toolbar">
+  <div id="divisions" role="group" aria-label="Lọc theo khối">
+    <button type="button" data-division="" aria-pressed="true">Tất cả <b></b></button>
+    <button type="button" data-division="Tiền đài" aria-pressed="false">Tiền đài <b></b></button>
+    <button type="button" data-division="Hậu đài" aria-pressed="false">Hậu đài <b></b></button>
+  </div>
+  <div class="count" id="count" role="status"></div>
+</div>
+<div class="job-grid" id="job-grid"></div>
+<div id="job-pages" role="group" aria-label="Phân trang việc làm" hidden>
+  <button type="button" id="job-prev">← Trước</button>
+  <span id="job-page"></span>
+  <button type="button" id="job-next">Sau →</button>
+</div>
+</section>
 <section class="wrap support" id="chinh-sach" aria-labelledby="support-title">
   <div class="reef">
     <img src="/assets/finnie-shield.webp" alt="Cá heo Finnie đội nón nấm, cầm khiên bảo vệ" width="1254" height="1254" loading="lazy" decoding="async">
@@ -355,4 +370,4 @@
 <script src="/js/jd-reader.js?rev=1" defer></script>
 <script defer src="/js/ocean-life.js?rev=3"></script>
 <script defer src="/js/finnie-greeting.js?rev=visits-1"></script>
-<script src="/home.js?rev=whole-ocean-1" defer></script></body></html>
+<script src="/home.js?rev=job-divisions-1" defer></script></body></html>

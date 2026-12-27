@@ -44,6 +44,10 @@ function view(row,admin) {
 function validate(form,error,current) {
   const content={};
   const prior=current?JSON.parse(current.content):{};
+  // Older clients omit division when editing a post. Keep its saved classification.
+  content.division=form.get('division')??prior.division??'';
+  if(!['','Tiền đài','Hậu đài'].includes(content.division) || (form.get('status')==='published' && form.has('division') && !content.division))
+    throw error(400,'Chọn Tiền đài hoặc Hậu đài.');
   for (const [name,max] of Object.entries({title:120,category:70,location:150,salary:100,mode:60,tags:250,description:6000,tasks:5000,jd:30000,review:2000})) {
     const raw=form.get(name)??(['jd','review'].includes(name)?prior[name]||'':'');
     const value=typeof raw==='string'?raw.replace(/\r\n?/g,'\n'):raw;

@@ -43,7 +43,8 @@
     }
   };
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-  const pageSize = 10;
+  const pageSize = 6;
+  const divisionFilter = $('divisionFilter');
   let items = [], page = 0, filter = '', current, file, objectURL, removed, saving = false, epoch = 0, timer;
   function el(tag, text, cls) {
     const node = document.createElement(tag);
@@ -73,7 +74,9 @@
       else { icon.textContent = '▶'; icon.title = 'Video'; }
     }
     const name = el('div');
-    name.append(el('strong',job.title),el('small',[job.category,job.mode].filter(Boolean).join(' · ')));
+    const meta = el('small');
+    meta.append(el('b',job.division || 'Chưa phân loại','post-division'), ' · ', [job.category,job.mode].filter(Boolean).join(' · '));
+    name.append(el('strong',job.title),meta);
     if(job.jd) {
       const view = el('button',job.review?'Xem JD · Có ghi chú':'Xem JD','jd-open');
       view.type='button';
@@ -101,13 +104,16 @@
     return root;
   }
   function draw() {
+    const term = normalize($('jobSearch').value.trim());
+    const division = divisionFilter.value;
+    const subset = items.filter(j => (!division || (j.division || 'none') === division) &&
+      (!term || normalize([j.title,j.category,j.division,j.location,j.tags].join(' ')).includes(term)));
     for(const tab of tabs) {
       const state = tab.dataset.state;
       tab.setAttribute('aria-pressed',String(state === filter));
-      tab.querySelector('b').textContent = items.filter(j => !state || j.status === state).length;
+      tab.querySelector('b').textContent = subset.filter(j => !state || j.status === state).length;
     }
-    const term = normalize($('jobSearch').value.trim());
-    const matches = items.filter(j => (!filter || j.status === filter) && normalize([j.title,j.category,j.location,j.tags].join(' ')).includes(term));
+    const matches = subset.filter(j => !filter || j.status === filter);
     const total = matches.length;
     page = Math.min(page,Math.max(0,Math.ceil(total/pageSize)-1));
     const start = page*pageSize;
@@ -225,6 +231,11 @@
     e.preventDefault();
     if(saving || importing) return;
     const body = new FormData(form), status = e.submitter?.value || 'draft';
+    if(status === 'published' && !body.get('division')) {
+      $('postError').textContent = 'Chọn Tiền đài hoặc Hậu đài trước khi đăng tin.';
+      form.elements.namedItem('division').focus();
+      return;
+    }
     if(!body.get('description').trim() && !body.get('jd').trim()) {
       $('postError').textContent = 'Nhập mô tả công việc hoặc JD chi tiết.';
       form.elements.namedItem('description').focus();
@@ -237,7 +248,7 @@
     body.set('status',status);
     if(file) body.set('media',file);
     else if(removed) body.set('remove','1');
-    const buttons = [...form.querySelectorAll('button,input,textarea')];
+    const buttons = [...form.querySelectorAll('button,input,textarea,select')];
     saving = true;
     buttons.forEach(b => b.disabled=true);
     $('postError').textContent = '';
@@ -247,15 +258,20 @@
       await request(current ? api+'/'+current.id : api,{method:current?'PUT':'POST',body,headers:current?{'If-Match':String(current.version)}:{}});
       editor.close();
       notify(status==='published'?'Đã cập nhật tin trên Trang chủ.':'Đã lưu bản nháp. Tin này không hiển thị trên Trang chủ.');
-      page=0; filter=''; $('jobSearch').value='';
+      page=0; filter=''; divisionFilter.value=''; $('jobSearch').value='';
       void load();
     } catch(err) { $('postError').textContent=err.message; }
     finally { saving=false; submit.textContent=label; buttons.forEach(b => b.disabled=false); }
   };
-  $('jobSearch').oninput = () => { page=0; draw(); };
+  divisionFilter.onchange = $('jobSearch').oninput = () => { page=0; draw(); };
   tabs.forEach(t=>t.onclick = () => { page=0; filter=t.dataset.state; draw(); });
-  $('older').onclick = () => { page--; draw(); };
-  $('newer').onclick = () => { page++; draw(); };
+  function changePage(delta) {
+    page += delta;
+    draw();
+    $('statuses').scrollIntoView({block:'start'});
+  }
+  $('older').onclick = () => changePage(-1);
+  $('newer').onclick = () => changePage(1);
   $('newJob').onclick = () => { if(!saving) compose(null); };
   $('refresh').onclick = load;
   $('logout').onclick = async () => {

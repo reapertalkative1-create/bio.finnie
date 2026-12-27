@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/dialog.css">
 <link rel="stylesheet" href="/css/security.css">
-<link rel="stylesheet" href="/css/desk.css?rev=cv-link-1">
+<link rel="stylesheet" href="/css/desk.css?rev=job-divisions-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1"></head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
@@ -30,6 +30,9 @@
     <button type="button" aria-pressed="false" data-state="draft">Bản nháp <b>0</b></button>
     <button type="button" aria-pressed="false" data-state="sample">Tin mẫu <b>0</b></button>
    </div>
+   <select id="divisionFilter" aria-label="Lọc theo khối">
+    <option value="">Tất cả khối</option><option>Tiền đài</option><option>Hậu đài</option><option value="none">Chưa phân loại</option>
+   </select>
    <label class="job-search"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input type="search" id="jobSearch" aria-label="Tìm tin" placeholder="Tìm vị trí, bộ phận, địa điểm"></label>
  </div>
  <p id="sampleInfo" hidden>Các tin mẫu trên Trang chủ sẽ chuyển về bản nháp khi bạn đăng tin thật đầu tiên.</p>
@@ -74,11 +77,14 @@
    </div>
    <div class="post-inputs">
     <label class="full">Vị trí tuyển dụng *<input name="title" maxlength="120" required placeholder="Ví dụ: Chuyên viên tuyển dụng"></label>
+    <label>Khối tuyển dụng *<select name="division">
+     <option value="">Chọn khối khi đăng tin</option><option>Tiền đài</option><option>Hậu đài</option>
+    </select></label>
     <label>Bộ phận *<input name="category" list="departments" maxlength="70" required placeholder="Chọn hoặc nhập mới"></label>
     <datalist id="departments"></datalist>
     <label>Địa điểm<input name="location" maxlength="150" placeholder="Tỉnh, thành phố hoặc từ xa"></label>
     <label>Mức lương<input name="salary" maxlength="100" placeholder="Thỏa thuận"></label>
-    <label>Hình thức<input name="mode" list="modes" maxlength="60" placeholder="Toàn thời gian"></label>
+    <label class="full">Hình thức<input name="mode" list="modes" maxlength="60" placeholder="Toàn thời gian"></label>
     <datalist id="modes"><option>Toàn thời gian</option><option>Bán thời gian</option><option>Từ xa</option><option>Kết hợp</option><option>Thực tập</option></datalist>
     <label class="full">Mô tả công việc<textarea name="description" maxlength="6000" rows="4" placeholder="Thẻ việc làm hiển thị tối đa 3 dòng. Để trống để lấy đoạn giới thiệu từ JD."></textarea></label>
     <label class="full">Nhiệm vụ cụ thể<textarea name="tasks" maxlength="5000" rows="3" placeholder="Mỗi nhiệm vụ một dòng"></textarea></label>
@@ -111,5 +117,5 @@
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
 <script src="/js/security.js"></script>
-<script src="/js/admin-jobs.js?rev=cv-link-1"></script>
+<script src="/js/admin-jobs.js?rev=job-divisions-1"></script>
 </body></html>
