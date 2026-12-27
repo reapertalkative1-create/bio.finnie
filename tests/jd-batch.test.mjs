@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extract,missing,signature,saveSelected,splitText} from '../public/js/jd-batch.js';
+import {bindCategory,extract,missing,signature,saveSelected,splitText} from '../public/js/jd-batch.js';
+
+test('Each job tracks its own title until the department is manually set or cleared',()=>{
+  const title={value:'  ADS BRAND  '}, category={value:''};
+  bindCategory(title,category);
+  assert.equal(category.value,'ADS BRAND');
+  title.value='Media'; title.oninput();
+  assert.equal(category.value,'Media');
+  category.value='Truyền thông'; category.oninput();
+  title.value='Biên tập video'; title.oninput();
+  assert.equal(category.value,'Truyền thông');
+  category.value=''; category.oninput(); category.onblur();
+  assert.equal(category.value,'Biên tập video');
+  const preset={value:'Kinh doanh'};
+  bindCategory(title,preset,true);
+  title.value='Tư vấn'; title.oninput();
+  assert.equal(preset.value,'Kinh doanh');
+});
 
 const make = title => ({title,category:'Nhân sự',division:'Hậu đài',jd:'## Mô tả\nTuyển dụng'});
 test('Batch import preserves Vietnamese TXT, validates size, extension and encoding',async()=>{

@@ -29,6 +29,18 @@ export function signature({title,jd}) {
   return JSON.stringify([title,jd].map(s=>(s || '').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()));
 }
 
+// Clearing a custom department restores title tracking when the field loses focus.
+export function bindCategory(title,category,custom = false) {
+  function sync() {
+    if (!custom) category.value=title.value.trim();
+  }
+  title.oninput=sync;
+  category.oninput=()=>{ custom=!!category.value.trim(); };
+  category.onblur=sync;
+  sync();
+  return sync;
+}
+
 export function missing(job,status) {
   if (!job.title) return 'title';
   if (!job.category) return 'category';
@@ -109,6 +121,7 @@ export function createBatch({api,request,refresh}) {
     field(row,'jd').value=job.jd;
     field(row,'category').value=category.value.trim();
     field(row,'division').value=division.value;
+    bindCategory(field(row,'title'),field(row,'category'),!!category.value.trim());
     check(row).onchange=count;
     const preview=row.querySelector('.batch-preview'), reader=row.querySelector('.vacancy-jd'), text=field(row,'jd');
     preview.onclick=()=>{
@@ -119,7 +132,7 @@ export function createBatch({api,request,refresh}) {
       preview.textContent=show?'Sửa JD':'Xem trước';
       preview.setAttribute('aria-pressed',String(show));
     };
-    for (const input of row.querySelectorAll('[name]')) input.oninput=()=>mark(row,'');
+    for (const input of row.querySelectorAll('[name]')) input.addEventListener('input',()=>mark(row,''));
     mark(row,job.jd.length.toLocaleString('vi-VN')+' ký tự');
   }
   async function readFiles(files, pasted=false) {
@@ -174,7 +187,11 @@ export function createBatch({api,request,refresh}) {
     const list=selected();
     for(const row of list) {
       if(division.value) field(row,'division').value=division.value;
-      if(category.value.trim()) field(row,'category').value=category.value.trim();
+      if(category.value.trim()) {
+        const department=field(row,'category');
+        department.value=category.value.trim();
+        department.dispatchEvent(new Event('input'));
+      }
       mark(row,'');
     }
     message('Đã áp dụng cho '+list.length+' tin. Bạn có thể sửa riêng từng dòng.');

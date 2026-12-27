@@ -1,5 +1,6 @@
+import {bindCategory,createBatch} from './jd-batch.js?rev=auto-category-1';
+
 (() => {
-  'use strict';
   const $ = id => document.getElementById(id);
   const api = '/api/admin/jobs', request = window.FinnieAPI.request;
   const form = $('posting'), editor = $('jobEditor'), tabs = [...$('statuses').children];
@@ -162,7 +163,7 @@
     if(scroll) form.querySelector('.jd-panel').scrollIntoView({block:'start'});
   }
   const wordHint = $('wordStatus').textContent;
-  let importing = false;
+  let importing = false, syncCategory;
   $('toggleJD').onclick = () => showJD($('jdPreview').hidden,true);
   $('readWord').onclick = () => $('wordFile').click();
   $('wordFile').onchange = async e => {
@@ -181,6 +182,7 @@
       $('jdText').value = text;
       const position = form.elements.namedItem('title');
       if(!position.value.trim() && title.length<=position.maxLength) position.value=title;
+      syncCategory();
       $('wordStatus').textContent = doc.name+' · '+(pdf ? pages+' trang · ' : '')+text.length.toLocaleString('vi-VN')+' ký tự. '+
         (pdf ? 'Kiểm tra lại bảng và tiêu đề. Chữ trong ảnh không được trích xuất.' : 'Kiểm tra nội dung trước khi lưu.');
       showJD(true,true);
@@ -205,6 +207,8 @@
     $('publish').textContent = job?.status === 'published' ? 'Cập nhật' : 'Đăng tin';
     $('draft').textContent = job?.status === 'published' ? 'Gỡ về nháp' : 'Lưu nháp';
     if(job) for(const input of form.querySelectorAll('[name]')) input.value = job[input.name] || '';
+    const title=form.elements.namedItem('title'), department=form.elements.namedItem('category');
+    syncCategory=bindCategory(title,department,!!department.value && department.value!==title.value);
     preview();
     editor.showModal();
     form.querySelector('.post-scroll').scrollTop = 0;
@@ -277,7 +281,6 @@
     const button = $('openBatch');
     button.disabled = true;
     try {
-      const {createBatch} = await import('./jd-batch.js?rev=1');
       batch ??= createBatch({api,request,refresh:async () => {
         page=0; filter=''; divisionFilter.value=''; $('jobSearch').value='';
         await load();

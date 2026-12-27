@@ -88,10 +88,10 @@
   <div id="batchOptions" hidden>
    <div class="batch-defaults">
     <label>Khối tuyển dụng<select id="batchDivision"><option value="">Chọn khối</option><option>Tiền đài</option><option>Hậu đài</option></select></label>
-    <label>Bộ phận<input id="batchCategory" list="departments" maxlength="70" placeholder="Chọn hoặc nhập mới"></label>
+    <label>Bộ phận<input id="batchCategory" list="departments" maxlength="120" placeholder="Chọn hoặc nhập mới"></label>
     <button type="button" id="batchApply">Áp dụng</button>
    </div>
-   <p>Áp dụng cho các tin đã chọn. Để trống trường nào để giữ nguyên trường đó.</p>
+   <p>Bộ phận tự điền theo vị trí tuyển dụng. Bấm “Áp dụng” để đặt chung cho các tin đã chọn.</p>
    <div class="batch-check"><label><input type="checkbox" id="batchAll"> Chọn tất cả</label><span id="batchCount"></span></div>
   </div>
   <div id="batchRows"></div>
@@ -112,7 +112,7 @@
   <div class="batch-edit">
    <label>Vị trí tuyển dụng<input name="title" maxlength="120"></label>
    <label>Khối<select name="division"><option value="">Chọn khối</option><option>Tiền đài</option><option>Hậu đài</option></select></label>
-   <label>Bộ phận<input name="category" list="departments" maxlength="70" placeholder="Nhập bộ phận"></label>
+   <label>Bộ phận<input name="category" list="departments" maxlength="120" placeholder="Nhập bộ phận"></label>
   </div>
   <details><summary>Xem và sửa JD</summary>
    <textarea name="jd" aria-label="Nội dung JD" rows="7" maxlength="30000"></textarea>
@@ -135,7 +135,7 @@
     <label>Khối tuyển dụng *<select name="division">
      <option value="">Chọn khối khi đăng tin</option><option>Tiền đài</option><option>Hậu đài</option>
     </select></label>
-    <label>Bộ phận *<input name="category" list="departments" maxlength="70" required placeholder="Chọn hoặc nhập mới"></label>
+    <label>Bộ phận *<input name="category" list="departments" maxlength="120" required placeholder="Chọn hoặc nhập mới"></label>
     <datalist id="departments"></datalist>
     <label>Địa điểm<input name="location" maxlength="150" placeholder="Tỉnh, thành phố hoặc từ xa"></label>
     <label>Mức lương<input name="salary" maxlength="100" placeholder="Thỏa thuận"></label>
@@ -172,5 +172,5 @@
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
 <script src="/js/security.js"></script>
-<script src="/js/admin-jobs.js?rev=batch-1"></script>
+<script type="module" src="/js/admin-jobs.js?rev=auto-category-1"></script>
 </body></html>

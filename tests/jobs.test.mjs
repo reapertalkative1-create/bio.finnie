@@ -53,9 +53,9 @@ function fixture(t) {
     assert.equal(response.status,200);
     return (await response.json()).items;
   }
-  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',division,jd,review,description='Mô tả'}={}) {
+  function save({id='',version=1,file,status='draft',remove=false,role='admin',title='Thiết kế',category='Sáng tạo',division,jd,review,description='Mô tả'}={}) {
     const form = new FormData();
-    for(const [key,value] of Object.entries({title,category:'Sáng tạo',description,status})) form.set(key,value);
+    for(const [key,value] of Object.entries({title,category,description,status})) form.set(key,value);
     if(division!==undefined) form.set('division',division);
     if(jd!==undefined) form.set('jd',jd);
     if(review!==undefined) form.set('review',review);
@@ -84,6 +84,14 @@ test('Job divisions stay independent of department and survive edits from older 
   const [job]=await list();
   assert.equal(job.division,'Hậu đài');
   assert.equal(job.category,'Sáng tạo');
+});
+
+test('A full-length job title can be saved as its department without clipping',async t=>{
+  const {save,list}=fixture(t);
+  const title='Vị trí tuyển dụng '.repeat(8).slice(0,120);
+  assert.equal((await save({title,category:title,division:'Tiền đài',status:'published'})).status,201);
+  assert.equal((await list())[0].category,title.trim());
+  assert.equal((await save({title,category:title+'!'})).status,400);
 });
 
 const image = () => new File([readFileSync(new URL('../public/assets/cv-search.webp',import.meta.url))],'cv.webp',{type:'image/webp'});
