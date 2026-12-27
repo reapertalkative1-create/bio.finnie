@@ -8,6 +8,6 @@ for(const [path,want] of [['/','/home.html'],['/typing/','/typing/index.html'],[
 }
 const cv=await get('/cv');
 assert.equal(cv.status,200);
-assert.ok((await cv.text()).includes('href="https://hr.ontop-system.site/r/VdVzVFxlNm"'));
+assert.ok((await cv.text()).includes('<iframe src="https://hr.ontop-system.site/r/VdVzVFxlNm"'));
 assert.equal((await get('/admin')).headers.get('Location'),'/login.html');
 assert.equal((await get('/api/cv-theme')).status,410);

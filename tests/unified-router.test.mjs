@@ -14,8 +14,8 @@ test('CV entry points embed ONTOP without forwarding search params or accepting 
     assert.equal(r.headers.get('Cache-Control'),'no-store');
     assert.ok(r.headers.get('Content-Security-Policy').endsWith('; frame-src https://hr.ontop-system.site'));
     const html=await r.text();
-    assert.ok(html.includes('href="https://hr.ontop-system.site/r/VdVzVFxlNm"'));
-    assert.match(html,/<iframe /);
+    assert.ok(html.includes('<iframe src="https://hr.ontop-system.site/r/VdVzVFxlNm"'));
+    assert.doesNotMatch(html,/class="actions"|id="expand"|href="https:\/\/hr\.ontop-system\.site/);
     assert.doesNotMatch(html,/private=abc|<form /);
   }
   const head=await req('/cv','HEAD');

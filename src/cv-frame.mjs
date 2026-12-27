@@ -11,9 +11,9 @@ export function renderCVFrame(url) {
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/finnie-nav.css">
-<link rel="stylesheet" href="/css/cv-frame.css">
+<link rel="stylesheet" href="/css/cv-frame.css?rev=2">
 <script defer src="/js/finnie-nav.js"></script>
-<script defer src="/js/cv-frame.js"></script>
+<script defer src="/js/cv-frame.js?rev=2"></script>
 <script defer src="/js/ocean-life.js?rev=cv-1"></script>
 </head>
 <body>
@@ -39,15 +39,10 @@ export function renderCVFrame(url) {
    <div class="origin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 5.5v6q0 7 9 10.5 9-3.5 9-10.5v-6Z"/><path d="m8 12 3 3 5-6"/></svg>
     <span>Hồ sơ gửi <span class="extra">trực tiếp </span>đến <strong>ONTOP</strong></span>
    </div>
-   <div class="actions">
-    <a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Mở biểu mẫu ONTOP trong thẻ mới"><span>Mở <span class="extra">trên ONTOP</span><span class="mobile">tab mới</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></svg></a>
-    <button id="expand" type="button" aria-pressed="false" title="Mở rộng biểu mẫu" aria-label="Mở rộng biểu mẫu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
-   </div>
  </div>
  <div class="form">
-  <noscript>Hãy mở biểu mẫu bằng liên kết ONTOP ở trên.</noscript>
   <div class="loading" hidden role="status">Đang tải biểu mẫu ONTOP…</div>
-  <iframe title="Biểu mẫu ứng tuyển ONTOP" referrerpolicy="no-referrer"></iframe>
+  <iframe src="${href}" title="Biểu mẫu ứng tuyển ONTOP" referrerpolicy="no-referrer"></iframe>
  </div>
 </main>
 
