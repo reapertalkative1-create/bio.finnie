@@ -1,4 +1,4 @@
-name = "bio-finnie"
+name = "bio"
 main = "src/unified-worker.mjs"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["fetch_redirect_error"]

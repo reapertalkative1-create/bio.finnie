@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="/css/dialog.css">
 <link rel="stylesheet" href="/css/security.css">
 <link rel="stylesheet" href="/css/desk.css?rev=job-divisions-1">
-<link rel="stylesheet" href="/css/jd.css?rev=1"></head>
+<link rel="stylesheet" href="/css/jd.css?rev=1">
+<link rel="stylesheet" href="/css/jd-batch.css?rev=1"></head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
   <nav class="desk-switch" aria-label="Không gian quản trị">
@@ -19,6 +20,7 @@
  <div><span class="as-kicker">FINNIE HR &nbsp; / &nbsp; TUYỂN DỤNG</span>
  <h1>Tin tuyển dụng</h1></div>
  <div class="desk-actions"><button type="button" id="refresh" aria-label="Làm mới" title="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3"/></svg></button>
+ <button type="button" id="openBatch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Nhập nhiều JD</button>
  <button type="button" class="desk-primary" id="newJob"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Thêm tin</button>
  </div>
 </section>
@@ -66,6 +68,59 @@
     </div>
   </form>
 </dialog>
+<dialog id="batch" aria-labelledby="batchTitle">
+ <header>
+  <div><h2 id="batchTitle">Nhập nhiều JD</h2><p>Mỗi tệp hoặc đoạn văn bản tạo một tin riêng.</p></div>
+  <button type="button" id="batchClose">Đóng</button>
+ </header>
+ <div class="batch-scroll"><fieldset id="batchFields">
+  <div id="batchDrop">
+   <button type="button" id="batchPick">Chọn nhiều tệp</button>
+   <input id="batchFiles" type="file" accept=".docx,.pdf,.txt" multiple hidden>
+   <div><strong>Hoặc kéo thả tệp vào đây</strong><p>Word (.docx), PDF có chữ hoặc TXT (UTF-8) • Tối đa 10 MB và 30.000 ký tự mỗi JD.</p></div>
+  </div>
+  <details id="batchPaste">
+   <summary>Dán nhiều JD từ văn bản</summary>
+   <p>Viết tên vị trí ở dòng đầu mỗi JD. Ngăn cách các JD bằng một dòng chỉ có ba dấu gạch ngang (---).</p>
+   <textarea id="batchText" rows="6" aria-label="Dán nhiều JD" placeholder="Nhân viên tư vấn&#10;Tư vấn và hỗ trợ khách hàng…&#10;---&#10;Chuyên viên tuyển dụng&#10;Tiếp nhận và sàng lọc hồ sơ…"></textarea>
+   <button type="button" id="batchSplit">Thêm vào danh sách</button>
+  </details>
+  <div id="batchOptions" hidden>
+   <div class="batch-defaults">
+    <label>Khối tuyển dụng<select id="batchDivision"><option value="">Chọn khối</option><option>Tiền đài</option><option>Hậu đài</option></select></label>
+    <label>Bộ phận<input id="batchCategory" list="departments" maxlength="70" placeholder="Chọn hoặc nhập mới"></label>
+    <button type="button" id="batchApply">Áp dụng</button>
+   </div>
+   <p>Áp dụng cho các tin đã chọn. Để trống trường nào để giữ nguyên trường đó.</p>
+   <div class="batch-check"><label><input type="checkbox" id="batchAll"> Chọn tất cả</label><span id="batchCount"></span></div>
+  </div>
+  <div id="batchRows"></div>
+ </fieldset></div>
+ <footer>
+  <div id="batchStatus" role="status" aria-live="polite"></div>
+  <button type="button" id="batchDraft" disabled>Lưu nháp</button>
+  <button type="button" id="batchPublish" disabled>Đăng tin</button>
+ </footer>
+</dialog>
+<template id="batchRow">
+ <article>
+  <div class="batch-source">
+   <label><input type="checkbox" class="batch-select" checked><span></span></label>
+   <small></small>
+   <button type="button" class="batch-remove">Bỏ</button>
+  </div>
+  <div class="batch-edit">
+   <label>Vị trí tuyển dụng<input name="title" maxlength="120"></label>
+   <label>Khối<select name="division"><option value="">Chọn khối</option><option>Tiền đài</option><option>Hậu đài</option></select></label>
+   <label>Bộ phận<input name="category" list="departments" maxlength="70" placeholder="Nhập bộ phận"></label>
+  </div>
+  <details><summary>Xem và sửa JD</summary>
+   <textarea name="jd" aria-label="Nội dung JD" rows="7" maxlength="30000"></textarea>
+   <button type="button" class="batch-preview" aria-pressed="false">Xem trước</button>
+   <div class="vacancy-jd" hidden></div>
+  </details>
+ </article>
+</template>
 <dialog id="jobEditor" aria-labelledby="editTitle">
  <form id="posting">
   <header class="post-header"><h2 id="editTitle">Thêm tin tuyển dụng</h2><button type="button" class="plain" id="closePost" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -117,5 +172,5 @@
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
 <script src="/js/security.js"></script>
-<script src="/js/admin-jobs.js?rev=job-divisions-1"></script>
+<script src="/js/admin-jobs.js?rev=batch-1"></script>
 </body></html>

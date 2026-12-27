@@ -5,15 +5,21 @@ Một Worker Cloudflare, một tên miền và toàn bộ mã nguồn của hai 
 | URL | Chức năng |
 | --- | --- |
 | `/` | Trang chủ tuyển dụng FINNIE HR |
-| `/cv` | Tạo CV, mẫu được chọn trong Admin (mặc định / Noel / Tết) |
+| `/cv` | Chuyển đến liên kết tạo CV do Admin cấu hình |
 | `/typing/` | Finnie Typing |
-| `/admin` | Admin CV (giữ xác thực cũ) |
-| `/login.html` | Đăng nhập CV |
-| `/api/*` | API CV cũ |
+| `/admin` | Quản lý việc làm, nhập nhiều JD và đổi liên kết tạo CV |
+| `/login.html` | Đăng nhập quản trị |
+| `/api/*` | API tuyển dụng và quản trị |
+
+## Nhập nhiều JD
+
+Mở [Admin](https://bio.finnhr.workers.dev/admin), chọn **Nhập nhiều JD** và chọn hoặc kéo thả các tệp DOCX, PDF có lớp chữ hoặc TXT UTF-8. Mỗi tệp tạo một tin riêng. Bạn cũng có thể chọn **Dán nhiều JD từ văn bản**, đặt tên vị trí ở đầu mỗi JD, ngăn cách các JD bằng một dòng `---` rồi bấm **Thêm vào danh sách**. Trình duyệt trích xuất nội dung trước khi lưu, không tải tệp gốc lên máy chủ.
+
+Chọn các tin, đặt khối và bộ phận chung rồi bấm **Áp dụng**. Có thể sửa riêng tiêu đề, khối, bộ phận và nội dung từng dòng. Xem lại các bảng trong PDF. Khi lưu nháp có thể để trống khối. Khi đăng tin cần chọn khối và xác nhận số lượng. Nếu có lỗi, các tin đã lưu sẽ được khóa để tránh gửi lại.
 
 ## Cấu hình Cloudflare — bảo toàn dữ liệu
 
-`wrangler.toml` sử dụng Worker mới tên `bio-finnie`, nhưng **giữ nguyên** các tài nguyên từ cấu hình finn-cv:
+`wrangler.toml` sử dụng Worker mới tên `bio`, nhưng **giữ nguyên** các tài nguyên từ cấu hình finn-cv:
 
 - D1 binding `DB`, database `finnie-hr-v6`, ID `7e76f994-1a95-4820-809e-622333445918`.
 - R2 binding `CV_BUCKET`, bucket `finnie-hr-v6-private`.
@@ -27,7 +33,7 @@ Không xóa, tạo lại hoặc reset D1/R2. Kiểm tra tài nguyên còn tồn 
 
 Giữ nguyên tài khoản và mật khẩu đã lưu trong D1. Bản sửa này không cần migration, đặt lại mật khẩu hay đổi `DATA_KEY`. PBKDF2 dùng SHA-256, salt 16 byte và kết quả 32 byte như trước.
 
-Với Workers Free, hãy dùng Connector Node.js do bạn quản lý để tránh vượt [giới hạn CPU](https://developers.cloudflare.com/workers/platform/limits/). Trong **Settings → Variables and Secrets** của Worker `bio-finnie`, kiểm tra hai secret dùng khi chạy.
+Với Workers Free, hãy dùng Connector Node.js do bạn quản lý để tránh vượt [giới hạn CPU](https://developers.cloudflare.com/workers/platform/limits/). Trong **Settings → Variables and Secrets** của Worker `bio`, kiểm tra hai secret dùng khi chạy.
 
 - `BRIDGE_URL` là địa chỉ HTTPS gốc của dịch vụ Connector trên Render. Chỉ dùng dịch vụ của bạn vì Worker gửi mật khẩu đến đó để tính PBKDF2.
 - `BRIDGE_TOKEN` là token 64 ký tự hex trùng với giá trị hiện có trên Render. Giữ kín token này.

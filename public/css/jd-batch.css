@@ -1,0 +1,71 @@
+#openBatch,#batch button{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+ border:1px solid #c9dce9;border-radius:10px;background:white;color:#105378;
+ padding:9px 15px;font-size:14px;font-weight:800;line-height:1.4
+}
+#openBatch,#batch #batchApply{color:#076797;background:#e3f5ff;border-color:#b8e1f8}
+#batch{width:min(960px,96vw);max-width:none;max-height:92dvh;border:0;border-radius:20px;
+ background:white;color:var(--ink);padding:0;box-shadow:0 28px 80px #0a2b4b47}
+#batch::backdrop{background:#06192999;backdrop-filter:blur(4px)}
+#batch[open]{display:flex;flex-direction:column}
+#batch header,#batch footer,#batchDrop,.batch-check,.batch-source,#batch label:has([type=checkbox]){
+ display:flex;align-items:center;gap:12px
+}
+#batch header,#batch footer{padding:17px 24px;justify-content:space-between;flex:none}
+#batch header{border-bottom:1px solid var(--line)}
+#batch footer{border-top:1px solid var(--line)}
+#batchStatus{flex:1;font-size:14px;overflow-wrap:anywhere;color:#365875}
+#batch h2,#batch p{margin:0}
+#batch h2{font-size:22px}
+#batch p,.batch-check span,#batch small{font-size:13px;color:var(--muted)}
+#batchFields{margin:0;border:none;padding:0;min-width:0}
+#batch .batch-scroll{padding:18px 24px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+#batchDrop{padding:16px;gap:16px;border-radius:14px;border:1px dashed #81c5ec;background:#f1faff}
+#batchDrop.dragging{background:#d6f5ff;border-color:#097eb8}
+#batch #batchPick,#batch #batchPublish{background:linear-gradient(115deg,#007cbd,#0865ac);border-color:transparent;color:white}
+#batch button:enabled:hover{filter:brightness(.96)}
+#batch .batch-defaults,#batch .batch-edit{display:grid;align-items:end;gap:12px;margin:14px 0 5px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto}
+#batch label{font-size:13px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+#batch :is(input:not([type=checkbox]),select,textarea){
+ display:block;margin-top:4px;width:100%;border:1px solid #cfdde7;border-radius:9px;
+ padding:9px 10px;background:white;font-size:14px;font-weight:500;min-height:40px;resize:vertical
+}
+#batch :is(input,textarea,select,summary,button):focus-visible,#openBatch:focus-visible{outline:3px solid #39bdf877;outline-offset:1px}
+#batch input[type=checkbox]{accent-color:#087bb6;width:17px;height:17px;margin:0;flex:none}
+#batch .batch-check{margin:18px 0 9px;justify-content:space-between}
+#batch label:has([type=checkbox]){cursor:pointer;gap:8px}
+#batchRows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#batchRows article{border:1px solid var(--line);padding:11px 14px;border-radius:13px;background:#fbfdff;min-width:0;overflow-wrap:anywhere}
+#batch .batch-source label{flex:1}
+#batch .batch-source small{max-width:46%}
+#batch .batch-edit{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.25fr);margin:7px 0}
+#batch .batch-remove,#batch .batch-preview{min-height:30px;padding:4px 10px;font-size:13px}
+#batch summary{font-size:13px;font-weight:800;color:var(--accent);cursor:pointer;width:fit-content}
+#batch .batch-preview{margin:8px 0}
+#batch .vacancy-jd{background:white;color:var(--ink);--jd-fg:#203d57;--jd-brand:#086594;--jd-line:#dce7f0;--jd-surface:#eef8ff;--jd-bg:white}
+#batch article[data-state=error]{border-color:#f3b2ac;background:#fff9f8}
+#batch article[data-state=error] small{color:#ac3024}
+#batch article[data-state=done]{border-color:#abe3cd;background:#f1fcf7}
+#batch article[data-state=done] small{color:#097652;font-weight:800}
+@media(max-width:720px){
+ body.job-desk .desk-title{align-items:stretch;flex-direction:column}
+ .job-desk .desk-actions :is(#openBatch,#newJob){flex:auto;font-size:13px;padding:8px 6px;min-height:38px;gap:4px}
+ #batch{width:100%;max-height:100dvh;border-radius:12px}
+ #batch header,#batch footer,#batch .batch-scroll{padding:12px 14px}
+ #batch header{gap:6px}
+ #batch h2{font-size:19px}
+ #batch footer,#batchDrop,.batch-source{flex-wrap:wrap;gap:8px}
+ #batch footer button{flex:1;padding:9px 5px;font-size:13px}
+ #batchStatus{flex-basis:100%;font-size:13px}
+ #batchDrop{padding:12px}
+ #batchDrop strong{display:none}
+ #batch #batchPick{width:100%}
+ #batch .batch-defaults,#batch .batch-edit{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #batch #batchApply,#batch .batch-edit label:first-child{grid-column:1/-1}
+ #batch .batch-source small:not(:empty){order:3;max-width:none;width:100%}
+ #batch :is(input:not([type=checkbox]),select,textarea){font-size:16px;padding:8px 5px}
+ #batchRows article{padding:10px}
+}
+@media(max-width:380px){#openBatch svg{display:none}#batch .batch-defaults,#batch .batch-edit{grid-template-columns:minmax(0,1fr)}}
+#batchPaste{margin-top:12px}
+#batchPaste p,#batchPaste button{margin-top:8px}

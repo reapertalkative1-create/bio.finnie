@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {extract,missing,signature,saveSelected,splitText} from '../public/js/jd-batch.js';
+
+const make = title => ({title,category:'Nhân sự',division:'Hậu đài',jd:'## Mô tả\nTuyển dụng'});
+test('Batch import preserves Vietnamese TXT, validates size, extension and encoding',async()=>{
+  const job=await extract(new File(['\ufeff## Yêu cầu\r\nGiao tiếp'],'Nhân_sự.TXT'));
+  assert.deepEqual(job,{title:'Nhân sự',jd:'## Yêu cầu\nGiao tiếp'});
+  for(const file of [new File(['a'],'x.doc'),new File([' '],'x.txt'),new File([new Uint8Array([255])],'x.txt'),
+    new File(['x'.repeat(30001)],'x.txt'),new File([],'x.docx'),new File([new Uint8Array(10485761)],'x.pdf')])
+    await assert.rejects(()=>extract(file));
+});
+test('A draft needs a department but only publication requires a division',()=>{
+  const job={...make('Media'),division:''};
+  assert.equal(missing(job,'draft'),undefined);
+  assert.equal(missing(job,'published'),'division');
+  for(const key of ['category','jd','title']) assert.equal(missing({...job,[key]:''},'draft'),key);
+});
+test('Only selected fields are submitted. Duplicate rows are skipped and failed rows can be retried',async()=>{
+  const entries=['Media','Dev','Nhân sự','Nhân sự','CSKH'].map(title=>({job:make(title)}));
+  const existing=[{...make('MEDIA'),jd:'## Mô tả   \nTuyển dụng'}];
+  const sent=[],failed=[],saved=[];
+  const count=await saveSelected(entries,'published',existing,async body=>{
+    sent.push(body.get('title'));
+    assert.equal(body.get('status'),'published');
+    assert.equal(body.get('division'),'Hậu đài');
+    assert.equal(body.get('category'),'Nhân sự');
+    assert.equal(body.get('jd'),make('test').jd);
+    if(body.get('title')==='Dev')throw Error('Lỗi lưu');
+  },(entry,index,err)=>{(err ? failed : saved).push(entry);});
+  assert.equal(count,2);
+  assert.deepEqual(sent,['Dev','Nhân sự','CSKH']);
+  assert.equal(await saveSelected(failed,'draft',existing.concat(saved.map(e=>e.job)),async body=>{
+    assert.equal(body.get('title'),'Dev');
+    assert.equal(body.get('status'),'draft');
+  },()=>{}),1);
+  assert.notEqual(signature(make('A')),signature(make('B')));
+});
+
+test('Pasted JD blocks keep bullet lists, tables and the original first line',()=>{
+  const jobs=splitText('## Tư vấn\r\n- Nội dung --- phần 1\r\n --- \r\nHR\n| Cột |\n---\n');
+  assert.deepEqual(jobs.map(j=>j.title),['Tư vấn','HR']);
+  assert.equal(jobs[0].jd,'## Tư vấn\n- Nội dung --- phần 1');
+  assert.equal(jobs[1].jd,'HR\n| Cột |');
+  assert.deepEqual(splitText('  \n---\n '),[]);
+});

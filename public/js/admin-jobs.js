@@ -272,6 +272,21 @@
   }
   $('older').onclick = () => changePage(-1);
   $('newer').onclick = () => changePage(1);
+  let batch;
+  $('openBatch').onclick = async () => {
+    const button = $('openBatch');
+    button.disabled = true;
+    try {
+      const {createBatch} = await import('./jd-batch.js?rev=1');
+      batch ??= createBatch({api,request,refresh:async () => {
+        page=0; filter=''; divisionFilter.value=''; $('jobSearch').value='';
+        await load();
+      }});
+      batch.open(items);
+    } catch {
+      $('jobError').textContent = 'Chưa mở được trình nhập JD. Hãy tải lại trang và thử lại.';
+    } finally { button.disabled = false; }
+  };
   $('newJob').onclick = () => { if(!saving) compose(null); };
   $('refresh').onclick = load;
   $('logout').onclick = async () => {
