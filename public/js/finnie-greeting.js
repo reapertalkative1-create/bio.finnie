@@ -451,6 +451,7 @@
       roll:mirror*(roll+.048*sin(beat-1.3)+.018*sin(2.16*t)),
       head:[yaw+.063*sin(beat*.53),nod+.049*cos(beat*.6)],
       swim:[far,near,.19*strength*kick,.229*strength*sin(beat-1.28)],
+      greeting:u===1 && r===0,
       face:trail?null:expression(t,v)
     };
   }
@@ -525,6 +526,7 @@
     nextVisit=null;
     cancelAnimationFrame(frame);
     stage.hidden=true;
+    bubble.style.visibility='';
     stage.style.visibility='';
     active=null;
   }
@@ -545,6 +547,8 @@
     const contrast=small?1:.46+.54*ease((x/width-.39)/.23);
     canvas.style.opacity=contrast;
     render(state);
+    // Use the same arrival and departure as the swimmer, even at varied speeds.
+    bubble.style.visibility=state.greeting?'':'hidden';
     // Advect small bubbles from earlier positions of the tail, so they
     // trail the swimmer rather than remaining glued to its face.
     foam.forEach((b,i)=>{
@@ -568,6 +572,8 @@
     measure();
     active=visit();
     canvas.style.opacity=0;
+    // Keep the text measurable for placement without flashing on the first frame.
+    bubble.style.visibility='hidden';
     showGreeting(active.phrase,active.entrance==='left'||active.exit==='right');
     began=last=0;
     frame=requestAnimationFrame(tick);
