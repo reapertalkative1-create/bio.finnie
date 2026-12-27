@@ -247,3 +247,34 @@ test('Telegram inbox routes protect admin session and CSRF; send only selected e
  assert.deepEqual(await (await req('/api/telegram/chat/dialogs',{},{Cookie:admin})).json(),{dialogs:[]});assert.equal((await req('/api/telegram/chat/reply',{id:'bad',text:'hi'},{Cookie:admin})).status,400);assert.equal((await req('/api/telegram/chat/reply',{id:'123',text:'hi'},{Cookie:admin})).status,200);assert.deepEqual(sent,[['123','hi']]);
  }finally{f.close();}
 });
+
+test('After clearing D1, only the configured mailbox can set the first admin password',async()=>{
+ const f=fixture();
+ try{
+  f.db.exec(readFileSync(new URL('../migrations/0003_email.sql',import.meta.url),'utf8'));
+  f.db.exec('DELETE FROM local_email_recovery; DELETE FROM admin_security;');
+  const email='owner@gmail.com', password='first-password-test', sent=[];
+  Object.assign(f.env,{FINNIE_MAIL_PROVIDER:'apps-script',FINNIE_MAIL_URL:'https://script.google.com/macros/s/test_id/exec',FINNIE_MAIL_TOKEN:'c'.repeat(64),GMAIL_SENDER:email});
+  globalThis.fetch=async(url,opts)=>{
+   assert.equal(url,f.env.FINNIE_MAIL_URL);
+   sent.push(JSON.parse(opts.body).code);
+   return Response.json({ok:true});
+  };
+  const post=(p,b)=>worker.fetch(new Request('https://finnie.test/api/'+p,{method:'POST',headers:{'X-Finnie-Request':'1','Content-Type':'application/json'},body:JSON.stringify(b)}),f.env,{});
+  const ask=address=>post('security/email/request',{email:address});
+  const reset=(emailCode,address=email)=>post('security/email/reset',{email:address,emailCode,newPassword:password});
+  const login=()=>post('login',{user:'finn',password});
+  const bad=await ask('other@gmail.com');
+  assert.equal(f.db.prepare('SELECT count(*) AS n FROM admin_security').get().n,0);
+  assert.equal(sent.length,0);
+  assert.deepEqual(await (await ask(email)).json(),await bad.json());
+  assert.equal(sent.length,1);
+  assert.equal((await login()).status,401);
+  assert.equal((await reset(sent[0],'other@gmail.com')).status,400);
+  assert.equal((await reset('invalid')).status,400);
+  assert.equal((await reset(sent[0])).status,200);
+  assert.equal((await reset(sent[0])).status,400);
+  assert.equal((await login()).status,200);
+  assert.match(f.db.prepare('SELECT verifier FROM admin_security').get().verifier,/^600000:/);
+ }finally{f.close()}
+});

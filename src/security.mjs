@@ -7,7 +7,18 @@ export function createSecurity({one,run,all,stmt,error,json,cookie,session,auth,
  function decode32(s){let acc=0,bits=0,out=[];for(const c of s){const v=base32.indexOf(c);if(v<0)throw error(400,'Khóa xác thực không hợp lệ.');acc=(acc<<5)|v;bits+=5;if(bits>=8){bits-=8;out.push((acc>>bits)&255);}}return new Uint8Array(out);}
  async function totpStep(secret,code){if(!/^\d{6}$/.test(code||''))return -1;const k=await crypto.subtle.importKey('raw',decode32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);const now=Math.floor(Date.now()/30000);for(const step of [now,now-1,now+1]){const data=new ArrayBuffer(8);new DataView(data).setBigUint64(0,BigInt(step));const h=new Uint8Array(await crypto.subtle.sign('HMAC',k,data)),o=h[19]&15;const v=((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3];if(equal(String(v%1000000).padStart(6,'0'),code))return step;}return -1;}
  function password(v){if(typeof v!=='string'||v.length<8||v.length>200||v.trim()!==v)throw error(400,'Mật khẩu mới cần 8–200 ký tự, không có khoảng trắng ở đầu hoặc cuối.');return v;}
- async function derive(e,p,salt,n){if(e.PASSWORD_HASH)return e.PASSWORD_HASH(p,salt,n);try{return await passwordHash(p,salt,n);}catch(ex){if(ex.name==='NotSupportedError')throw error(503,'Cần cấu hình dịch vụ xác thực trước khi đổi mật khẩu hoặc đăng nhập.');throw ex;}}
+ async function derive(e,p,salt,n){
+  if(e.PASSWORD_HASH)return e.PASSWORD_HASH(p,salt,n);
+  // Workers Free cannot reliably run 600000 iterations within its CPU budget.
+  // Local and explicitly configured higher-CPU runtimes may retain native/portable PBKDF2.
+  if(n===600000&&!localFast(e)&&e.PBKDF2_LOCAL_FALLBACK!=='1'){
+   const invalid=[];
+   try{const u=new URL(e.BRIDGE_URL);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)invalid.push('BRIDGE_URL');}catch{invalid.push('BRIDGE_URL');}
+   if(!/^[a-f0-9]{64}$/i.test(e.BRIDGE_TOKEN||''))invalid.push('BRIDGE_TOKEN');
+   throw error(503,'Cần kiểm tra Runtime variables and secrets: '+(invalid.join(', ')||'BRIDGE_URL, BRIDGE_TOKEN')+'. Dịch vụ xác thực Render chưa được cấu hình đúng.');
+  }
+  try{return await passwordHash(p,salt,n);}catch(ex){if(ex.name==='NotSupportedError')throw error(503,'Cần cấu hình dịch vụ xác thực trước khi đổi mật khẩu hoặc đăng nhập.');throw ex;}
+ }
  async function verifier(e,p){const salt=randomHex(16);return '600000:'+salt+':'+await derive(e,p,salt,600000);}
  async function verify(e,p,cred){if(typeof p!=='string'||p.length>200)return false;const m=/^(?:(600000):)?([a-f0-9]{32}):([a-f0-9]{64})$/.exec(cred||'');if(!m)return false;return equal(await derive(e,p,m[2],m[1]?600000:100000),m[3]);}
  async function account(e){let a=await one(e,'SELECT * FROM admin_security WHERE id=1');if(!a&&/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(e.ADMIN_VERIFIER||'')){await run(e,"INSERT OR IGNORE INTO admin_security(id,username,verifier,updated_at) VALUES(1,'finn',?,?)",e.ADMIN_VERIFIER,new Date().toISOString());a=await one(e,'SELECT * FROM admin_security WHERE id=1');}return a;}
@@ -30,11 +41,21 @@ export function createSecurity({one,run,all,stmt,error,json,cookie,session,auth,
  const code8=()=>{let v;do{v=crypto.getRandomValues(new Uint32Array(1))[0];}while(v>=4200000000);return String(v%100000000).padStart(8,'0');};
  async function emailHash(e,purpose,code){const k=await crypto.subtle.importKey('raw',enc.encode(e.DATA_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64(await crypto.subtle.sign('HMAC',k,enc.encode('email:'+purpose+':'+code)));}
  function mailError(x){const m=String(x.message);if(m.startsWith('EMAIL_API_'))return error(503,m==='EMAIL_API_AUTH'?'Gmail API từ chối xác thực. Kiểm tra OAuth và quyền gmail.send.':m==='EMAIL_API_NETWORK'?'Không kết nối được Gmail API. Thử lại sau.':m==='EMAIL_API_LIMIT'?'Gmail đang giới hạn gửi thư. Thử lại sau.':'Gmail API chưa chấp nhận gửi thư. Kiểm tra cấu hình.');return error(503,m==='EMAIL_AUTH'?'Gmail từ chối xác thực. Kiểm tra mật khẩu ứng dụng 16 ký tự.':m==='EMAIL_TIMEOUT'||m==='EMAIL_NETWORK'?'Không kết nối được Gmail SMTP. Kiểm tra Internet và cổng 465.':'Gmail chưa chấp nhận gửi thư. Kiểm tra cấu hình và thử lại.');}
- async function emailRoute(req,e,p,m){if(!emailEnabled(e))throw error(503,'Khôi phục qua email chưa được bật trong chế độ này.');if(m!=='POST')throw error(404,'Không tìm thấy.');const b=await body(req),a=await account(e),r=await emailRow(e);const now=Date.now();
+ async function emailRoute(req,e,p,m){if(!emailEnabled(e))throw error(503,'Khôi phục qua email chưa được bật trong chế độ này.');if(m!=='POST')throw error(404,'Không tìm thấy.');const b=await body(req);let a=await account(e),r=await emailRow(e);const now=Date.now();
   if(p==='/api/security/email/request'){
    await throttle(req,e,'email-request');
    const generic=json({ok:true,message:'Nếu Gmail đúng với tài khoản đã thiết lập, mã sẽ được gửi. Kiểm tra hộp thư và Spam.'});
    const config=await recoveryConfig(e,r);
+   // Empty production DB: only the existing server-pinned recovery mailbox
+   // can initialise the account. A locked verifier never passes verify().
+   if ((!a||!r) && !localFast(e) && apiMail(e) && matchesRecoveryEmail(b,config)) {
+    await e.DB.batch([
+     stmt(e,"INSERT OR IGNORE INTO admin_security(id,username,verifier,updated_at) VALUES(1,'finn','locked',?)",new Date(now).toISOString()),
+     e.DB.prepare('INSERT OR IGNORE INTO local_email_recovery(id) VALUES(1)')
+    ]);
+    a=await account(e);
+    r=await emailRow(e);
+   }
    if(!a||!r||!matchesRecoveryEmail(b,config)||now-r.reset_sent<60000)return generic;
    const email=normalizeEmail(config.email),code=code8(),h=await emailHash(e,'reset:'+email,code);
    const lock=await run(e,'UPDATE local_email_recovery SET reset_hash=?,reset_expires=?,reset_revision=?,reset_sent=? WHERE id=1 AND reset_sent<=? AND active_config IS ? AND EXISTS (SELECT 1 FROM admin_security WHERE id=1 AND revision=?)',h,now+600000,a.revision,now,now-60000,r.active_config,a.revision);
