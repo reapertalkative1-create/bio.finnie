@@ -106,7 +106,7 @@ test('Home groups the four FINNIE support topics and retains the HR contact link
 test('Full homepage articles have working local contents links and keep all four outlines', () => {
   const html = read('public/home.html');
   const articles = [...html.matchAll(/<article class="guide-copy" data-topic="([^"]+)"[\s\S]*?<\/article>/g)];
-  const outlines = {'ung-vien':[6,8], 'nhan-vien':[5,3], 'huong-dan':[8,4], contact:[6,0]};
+  const outlines = {'ung-vien':[6,8], 'nhan-vien':[5,3], 'huong-dan':[8,0], contact:[6,0]};
   assert.equal(articles.length,4);
   for (const [article,id] of articles) {
     const headings = [...article.matchAll(/<h([45]) id="([^"]+)"/g)];
@@ -116,7 +116,17 @@ test('Full homepage articles have working local contents links and keep all four
     assert.deepEqual([...article.matchAll(/class="to-h[45]"><a href="#([^"]+)"/g)].map(x=>x[1]),keys);
     assert.ok(keys.every(key=>key.startsWith(id+'-')));
     assert.doesNotMatch(article,/8k|tuyendung8|s\.w\.org|niga|bavet|mộc bài/i);
-    assert.ok(article.replace(/<[^>]+>/g,'').length > 3000);
+    if (id === 'huong-dan') {
+      const steps = [...article.matchAll(/<h4 [^>]*>Bước (\d+) – [^<]+<\/h4>\s*<p>(.*?)<\/p>/g)];
+      const expected = [/gửi CV cho HR/, /treo hồ sơ/, /thông báo bảo mật/, /Telegram.*xóa CV/,
+        /cam kết theo mã báo danh/, /kinh nghiệm.*BPPV.*vòng 2/, /trả kết quả theo mã báo danh/, /ngày nhận việc.*Telegram OA/];
+      assert.deepEqual(steps.map(s=>Number(s[1])),[1,2,3,4,5,6,7,8]);
+      steps.forEach((step,i)=>assert.match(step[2],expected[i]));
+      assert.match(article,/href="\/cv"/);
+      assert.match(article,/href="https:\/\/t.me\/finnhr"/);
+    } else {
+      assert.ok(article.replace(/<[^>]+>/g,'').length > 3000);
+    }
   }
   assert.ok(readFileSync(new URL('../public/assets/finnie-guide.webp',import.meta.url)).length);
 });
