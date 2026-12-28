@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#00a6eb">
+  <meta name="theme-color" content="#061a31">
+  <script src="/js/ocean-theme.js"></script>
   <title>Finnie HR | Test đánh máy</title>
   <link rel="stylesheet" href="style.css?v=word-score-2">
   <link rel="stylesheet" href="keyboard.css">
-  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="motion.css?rev=shared-bar-1">
   <script defer src="keyboard.js"></script>
-  <script defer src="app.js?v=word-score-2"></script>
+  <script defer src="app.js?rev=shared-bar-1"></script>
   <style>
     /* FINNIE recruitment: balanced floating glass capsules beneath the practice panel. */
     .finnie-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:calc(100% - 4cm);padding:9px 0 10px;margin:10px auto 0;font-size:clamp(14px,1.35vw,23px);color:#07368b}
@@ -58,6 +59,9 @@
 <link rel="icon" type="image/webp" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/finnie-nav.css">
 <script defer src="/js/finnie-nav.js"></script>
+<link rel="stylesheet" href="/css/benefits.css?rev=icons-1">
+<script defer src="/js/benefits.js?rev=icons-1"></script>
+<link rel="stylesheet" href="/css/ocean-theme.css?rev=shared-bar-1">
 <script defer src="/js/telegram-links.js"></script>
 </head>
 <body class="fn-practice">
@@ -65,13 +69,35 @@
   <div class="fn-bar">
     <a class="fn-brand" href="/" aria-label="FINNIE HR · Về trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="44" height="50"><span>FINNIE <b>HR</b></span></a>
     <nav class="fn-nav" aria-label="Điều hướng chính">
-      <a class="fn-link fn-home" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Trang chủ</a>
+      <button id="ocean-toggle" type="button" role="switch" aria-label="Chế độ tối" aria-checked="false" hidden>
+        <svg viewBox="0 0 64 32" aria-hidden="true" focusable="false">
+          <g class="sky-day" fill="#e5fcff">
+            <path d="M36 16a4 4 0 0 1 4-4 5.5 5.5 0 0 1 10.6-1A4 4 0 0 1 55 16Z"/>
+            <path d="M26 21q1-3 4-3 3-6 8 0 3 0 4 3Z" opacity=".65"/>
+          </g>
+          <g class="sky-night" fill="#e6fbff">
+            <path d="M16 5q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Zm13 9q0 3.5 3.5 3.5Q29 17.5 29 21q0-3.5-3.5-3.5Q29 17.5 29 14Z"/>
+            <circle cx="10" cy="19" r="1.2"/><circle cx="25" cy="7" r="1"/><circle cx="36" cy="11" r=".8"/>
+          </g>
+          <g class="sky-orb">
+            <g class="sky-sun" fill="#ffe680" stroke="#fff6b2" stroke-linecap="round">
+              <circle cx="16" cy="15" r="7.6"/>
+              <path d="M16 3.6v1.6m0 19.6v1.6M4.6 15h1.6m19.6 0h1.6M8 7l1.1 1.1m13.8 13.8L24 23M8 23l1.1-1.1M22.9 8.1 24 7" stroke-width="1.6"/>
+            </g>
+            <path class="sky-moon" fill="#fffbe9" d="M19.5 5.8a10 10 0 1 0 6.8 14.1A9.1 9.1 0 0 1 19.5 5.8Z"/>
+          </g>
+          <path fill="#72f7ff" opacity=".47" d="M0 24Q10 20 24 25T48 24T64 22V32H0Z"/>
+          <path fill="#1976b8" opacity=".78" d="M0 25Q16 31 32 26T64 27V32H0Z"/>
+        </svg>
+      </button>
       <button class="fn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="fn-more"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <div class="fn-more" id="fn-more">
         <a class="fn-link fn-jobs" href="/#jobs"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/></svg>Việc làm</a>
         <a class="fn-link fn-typing" href="/typing/" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15.5h8"/></svg>Đánh máy</a>
         <a class="fn-link fn-cv" href="/cv"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 12h8M8 16h6"/></svg>Tạo CV</a>
-        <div class="fn-actions"><button id="motionToggle" class="motion-toggle" type="button" aria-pressed="true"><img class="ui-icon motion-on-icon" src="assets/icons/motion.svg" alt="" aria-hidden="true" width="64" height="64"><img class="ui-icon motion-off-icon" hidden src="assets/icons/motion-off.svg" alt="" aria-hidden="true" width="64" height="64"><span id="motionLabel">Hiệu ứng động</span></button><a class="fn-account" href="/admin">Admin</a><a class="fn-hr" href="/go/telegram/hr" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 18-7-4 18-6-5-4 2 1-5-5-3ZM8 13l8-5-5 8"/></svg>Liên hệ HR</a></div>
+        <a class="fn-link fn-benefits" href="#phuc-loi" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C12 5 10 2 7.5 2a3 3 0 0 0 0 6H12Zm0 0c0-3 2-6 4.5-6a3 3 0 0 1 0 6H12Z"/></svg>Phúc lợi</a>
+        <a class="fn-link fn-policy" href="/#chinh-sach"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></svg>Chính sách</a>
+        <div class="fn-actions"><a class="fn-account" href="/admin">Admin</a><a class="fn-hr" href="/go/telegram/hr" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 18-7-4 18-6-5-4 2 1-5-5-3ZM8 13l8-5-5 8"/></svg>Liên hệ HR</a></div>
       </div>
     </nav>
   </div>
@@ -101,6 +127,7 @@
       <section class="settings" aria-label="Cài đặt bài luyện">
         <label><img class="ui-icon" src="assets/icons/time.svg" alt="" aria-hidden="true" width="64" height="64"> Thời gian: <select id="duration"><option>15</option><option>30</option><option selected>60</option><option>120</option><option>300</option></select> giây</label>
         <button type="button" id="refresh" class="small-button"><img class="ui-icon" src="assets/icons/refresh.svg" alt="" aria-hidden="true" width="64" height="64"> Làm mới</button>
+        <button id="motionToggle" class="motion-toggle small-button" type="button" aria-pressed="true"><img class="ui-icon motion-on-icon" src="assets/icons/motion.svg" alt="" aria-hidden="true" width="64" height="64"><img class="ui-icon motion-off-icon" hidden src="assets/icons/motion-off.svg" alt="" aria-hidden="true" width="64" height="64"><span id="motionLabel">Hiệu ứng động</span></button>
       </section>
       <div class="counts"><span><img class="ui-icon" src="assets/icons/correct.svg" alt="" aria-hidden="true" width="64" height="64"> Từ đúng: <strong id="wordCorrect">0</strong></span><span class="dot">•</span><span><img class="ui-icon" src="assets/icons/wrong.svg" alt="" aria-hidden="true" width="64" height="64"> Từ sai: <strong id="wordWrong">0</strong></span></div>
       <section id="passage" class="passage" aria-label="Văn bản mẫu" tabindex="0"><div id="passageRows" class="passage-rows"></div></section>

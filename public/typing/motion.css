@@ -17,7 +17,6 @@ body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no
 .ripples{width:19%;right:0;top:45%;animation:ripple 4.8s ease-out infinite}
 .sparkle.s1{width:6%;left:4%;top:42%;animation:twinkle 3.3s ease-in-out infinite}.sparkle.s2{width:5%;right:5%;top:56%;animation:twinkle 4s ease-in-out infinite reverse}
 .bubble.b1{width:4%;left:5%;bottom:7%;animation:bubble-up 9s linear infinite}.bubble.b2{width:7%;right:3%;bottom:5%;animation:bubble-up 12s linear infinite -5s}
-.motion-toggle{position:fixed;z-index:3;right:10px;top:8px;padding:7px 12px;font-size:12px;min-height:32px;background:#e7f9ffed;color:#0752ad;box-shadow:0 2px 5px #0060bd33}
 .keyboard-slot{margin:0 auto -7px;width:calc(90% + 23.4px)}
 /* Do not allow generic button transitions to override the instant keyboard feedback. */
 .finnie-kb .kb-key,.finnie-kb .kb-rays{transition:none!important;animation:none!important;transition-delay:0ms!important;animation-delay:0ms!important}
@@ -33,7 +32,7 @@ body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no
 @keyframes bubble-up{0%{opacity:0;transform:translate(0,20vh)}15%{opacity:.8}85%{opacity:.65}100%{opacity:0;transform:translate(15px,-65vh)}}
 .motion-off .scene img{animation:none!important;will-change:auto}.motion-off .scene .bubble,.motion-off .scene .ripples{opacity:0}
 @media(min-width:1000px) and (max-height:900px){.brand{width:min(47%,550px);margin-bottom:-20px}.panel{padding-top:23px}.keyboard-slot{margin-top:-4px}}
-@media(max-width:950px){.shell{width:94%}.brand{width:min(64%,570px)}.scene .mascot{opacity:.45}.motion-toggle{position:absolute;top:5px;right:5px;font-size:10px;min-height:25px;padding:4px 8px}}
+@media(max-width:950px){.shell{width:94%}.brand{width:min(64%,570px)}.scene .mascot{opacity:.45}}
 @media(max-width:600px){.shell{width:calc(100% - 14px);padding-top:31px}.brand{width:91%;margin-bottom:-7px}.scene .mascot,.scene .flag,.scene .ripples{display:none}.keyboard-slot{margin:0 -6px;width:calc(100% + 12px)}.finnie-kb{touch-action:pan-y}.panel{padding-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.scene img{animation:none!important;will-change:auto}}
 
@@ -55,12 +54,13 @@ body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no
 @media(max-width:600px){@keyframes brand-float{0%,100%{transform:translateY(0) rotate(-.2deg)}50%{transform:translateY(-3px) rotate(.2deg)}}}
 @media(prefers-reduced-motion:reduce){.brand,.brand::after{animation:none!important;transform:none!important}.brand::after{opacity:0}}
 
-/* Larger status icon, fixed label and stable button size. */
-.motion-toggle{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 12px;min-height:40px;line-height:1.2;white-space:nowrap}
-.motion-toggle .ui-icon{width:30px;height:30px;margin:0;vertical-align:middle}
-@media(max-width:950px){.motion-toggle{gap:4px;padding:3px 8px;min-height:32px}.motion-toggle .ui-icon{width:24px;height:24px}}
-@media(max-width:600px){.shell{padding-top:40px}}
-
+/* Keep animation settings beside the exercise duration and refresh controls. */
+.settings .motion-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.settings .motion-toggle .ui-icon{width:30px;height:20px;margin:0}
+@media(max-width:540px){
+  .settings label{width:100%;justify-content:center}
+  .settings .small-button{font-size:12px;padding-inline:10px}
+}
 
 /* One-shot ocean jump and soft landing; native modal behavior unchanged. */
 #dialog[open]{animation:result-ocean-jump 760ms both;transform-origin:50% 58%}
@@ -85,3 +85,47 @@ body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no
 @keyframes result-splash-out{0%{opacity:0;transform:translateY(8px) scale(.3)}25%{opacity:.95}100%{opacity:0;transform:translateY(-35px) scale(1.35)}}
 .motion-off #dialog[open],.motion-off #dialog[open]::backdrop,.motion-off #dialog[open] .result-water-burst *{animation:none!important}
 @media(prefers-reduced-motion:reduce){#dialog[open],#dialog[open]::backdrop,#dialog[open] .result-water-burst *{animation:none!important}}
+
+/* The ocean preference belongs to both pages. Animate the light separately
+   from the exercise so switching themes never recreates the timer or input. */
+body.fn-practice{isolation:isolate;overflow-x:clip}
+body.fn-practice::before{background:linear-gradient(#020c28df,#06244bce 55%,#021737df)}
+.fn-practice #benefits button{box-shadow:none}
+[data-ocean=night] .fn-practice{color-scheme:dark;color:#d6eeff}
+[data-ocean=night] .scene{filter:brightness(.58) saturate(.85)}
+[data-ocean=night] .brand img{filter:brightness(.86) drop-shadow(0 4px 8px #00163180)}
+[data-ocean=night] .panel,[data-ocean=night] #dialog{
+  background:linear-gradient(150deg,#112f4d,#091d36);border-color:#377599;color:#d6eeff;
+  box-shadow:inset 0 0 0 2px #a0daff1a,0 12px 38px #0005
+}
+[data-ocean=night] .fn-practice :is(.metric,.result-grid div,.settings select,.shell button.small-button,#reset,.result-actions button:not(.primary),#close){
+  background:linear-gradient(#1c4264,#12304e);color:#dff5ff;border-color:#41759a;
+  box-shadow:inset 0 1px #b4e8ff14,0 2px 0 #061934
+}
+[data-ocean=night] .fn-practice :is(.passage,.input-wrap){
+  background:#071930;border-color:#366387;box-shadow:inset 0 2px 6px #0003
+}
+[data-ocean=night] .input-wrap:focus-within{border-color:#7fdcff;box-shadow:0 0 0 3px #40a9ff2e}
+[data-ocean=night] .fn-practice :is(.value,.counts strong,.result-grid strong,.result-header h2){color:#80e8ff}
+[data-ocean=night] .fn-practice :is(#wordWrong,#rWrong,.extra-notice){color:#ff9bb1}
+[data-ocean=night] .fn-practice :is(.input-wrap input,.letter.pending){color:#e4f5ff}
+[data-ocean=night] .input-wrap input::placeholder,[data-ocean=night] .fn-practice :is(.notice:not(.extra-notice),.result-note){color:#aac9e1}
+[data-ocean=night] .fn-practice .word.current .letter.pending{color:#102852}
+[data-ocean=night] .word.completed{background:#113858}
+[data-ocean=night] .word.incorrect{background:#481e37}
+[data-ocean=night] .keyboard-slot{filter:brightness(.83)}
+@media(prefers-reduced-motion:no-preference){
+  .fn-practice :is(.scene,.keyboard-slot,.brand img){transition:filter var(--tide)}
+}
+
+/* Leave room for the shared 64px header and both contact links on desktop. */
+@media(min-width:1000px) and (max-height:1150px){
+  .fn-practice .brand{width:min(43%,39vh);margin-block:8px -15px}
+  .fn-practice .panel{padding-top:20px}
+  .fn-practice .keyboard-slot{max-width:max(710px,90vh)}
+  .fn-practice .finnie-contact{margin-block:12px 0;padding:3px 0 6px}
+  .fn-practice .finnie-contact-link{--contact-icon-size:clamp(34px,4.4vh,46px);padding-block:4px;min-height:clamp(52px,6.2vh,68px)}
+}
+@media(min-width:1400px) and (min-height:900px) and (max-height:1000px){
+  .fn-practice .passage{font-size:max(22px,var(--practice-font,22px))}
+}

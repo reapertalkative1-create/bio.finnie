@@ -11,6 +11,15 @@ def load(page):
         f=public/name
         return 'data:'+mimetypes.guess_type(f.name)[0]+';base64,'+base64.b64encode(f.read_bytes()).decode()
     html=(public/'index.html').read_text()
+    # set_content has no site origin. Include the real header and switch
+    # styles so the layout tests measure the same 64px bar as /typing/.
+    html=html.replace('src="/assets/finnie-logo.webp"', 'src="'+asset('../assets/finnie-logo.webp')+'"')
+    for name in ['finnie-nav','ocean-theme']:
+        shared=public.parent/'css'/(name+'.css')
+        html=re.sub(r'<link rel="stylesheet" href="/css/'+name+r'\.css(?:\?[^"]*)?">',
+                    lambda _: '<style>'+shared.read_text()+'</style>',html)
+        script=(public.parent/'js'/(name+'.js')).read_text()
+        html=html.replace('</body>','<script>'+script+'</script></body>')
     css='\n'.join((public/f).read_text() for f in ['style.css','keyboard.css','motion.css'])
     css=re.sub(r"url\('([^']+)'\)",lambda m:"url('"+asset(m.group(1))+"')",css)
     html=re.sub(r'<link rel="stylesheet" href="(?:style|keyboard|motion)\.css(?:\?[^"]*)?">','',html).replace('</head>','<style>'+css+'</style></head>')
@@ -54,6 +63,7 @@ with sync_playwright() as p:
     check('refresh retains easy mode',all(len(w)<=4 for w in page.locator('.word').all_text_contents()))
     page.screenshot(path=str(OUT/'desktop.png'),full_page=True)
     check('87 distinct physical key codes',page.locator('.kb-key').count()==87 and page.locator('.kb-key').evaluate_all('(els)=>new Set(els.map(e=>e.dataset.code)).size')==87)
+    check('shared menu and theme switch visible',page.locator('.fn-header').evaluate('(e)=>e.offsetHeight===64') and page.locator('#ocean-toggle').is_visible())
     check('no horizontal overflow',page.evaluate('document.documentElement.scrollWidth===innerWidth'))
     check('desktop fits 1440x900 viewport',page.evaluate('document.documentElement.scrollHeight<=innerHeight'))
     check('practice text enlarged at desktop size',page.locator('#passage').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)>=22'))

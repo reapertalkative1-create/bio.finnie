@@ -1,3 +1,15 @@
+/* Both public ocean pages share their full-width navigation and gutters. */
+:root{--home-gutter:clamp(32px,3vw,64px)}
+body .fn-header{background:linear-gradient(105deg,#031934,#052943 68%,#043658)}
+.fn-header .fn-bar{max-width:none;padding-inline:var(--home-gutter)}
+.fn-header button{box-shadow:none;filter:none;transform:none}
+@media(min-width:1500px){.fn-header .fn-nav{gap:clamp(8px,1vw,28px)}}
+@media(max-width:1170px){:root{--home-gutter:16px}}
+@media(min-width:981px) and (max-width:1090px){.fn-header .fn-link{font-size:14px;padding:0 7px}.fn-bar{gap:12px}.fn-brand span{font-size:18px}}
+@media(max-width:950px){:root{--home-gutter:20px}}
+@media(max-width:650px){:root{--home-gutter:14px}}
+@media(max-width:360px){:root{--home-gutter:10px}}
+
 /* A daylight-to-moonlight switch. The small sky is separate from the menu
    so the control remains visible when the mobile navigation is closed. */
 :root{--tide:2.8s cubic-bezier(.42,0,.22,1)}

@@ -85,7 +85,6 @@
 }
 @keyframes unfold{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes sea-rise{0%{bottom:2%;opacity:0}25%{opacity:.7}60%{transform:translateX(12px)}100%{bottom:98%;opacity:0}}
-@media(min-width:981px) and (max-width:1090px){.fn-header .fn-link{font-size:14px;padding:0 7px}.fn-bar{gap:12px}.fn-brand span{font-size:18px}}
 @media(max-width:960px){.support{grid-template-columns:40% minmax(0,1fr);gap:24px}.guide summary{gap:11px;padding:12px}.guide-copy{font-size:15px;padding:0 16px 16px}}
 @media(max-width:760px){
   .support{grid-template-columns:minmax(0,1fr);gap:20px;max-width:560px}

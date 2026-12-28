@@ -77,17 +77,37 @@ test('All public FINNIE pages use the same logo, navigation and correct active r
     assert.match(html,/rel="icon" type="image\/webp" href="\/assets\/finnie-logo.webp"/);
     assert.match(html,/href="\/css\/finnie-nav.css"/);
     assert.match(html,/src="\/js\/finnie-nav.js"/);
-    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),[...(page==='home'?[]:['/']),'/#jobs','/typing/','/cv',...(page==='home'?['#phuc-loi','#chinh-sach']:[])]);
+    const oceanPage=current!=='/cv';
+    const links=['/#jobs','/typing/','/cv'];
+    if(oceanPage)links.push('#phuc-loi',page==='home'?'#chinh-sach':'/#chinh-sach');
+    else links.unshift('/');
+    assert.deepEqual([...bar.matchAll(/class="fn-link [^"]+" href="([^"]+)"/g)].map(m=>m[1]),links);
     assert.equal((bar.match(/aria-current="page"/g)||[]).length,1);
     assert.ok(bar.includes('href="'+current+'" aria-current="page"'));
-    if(page==='home') {
+    if(oceanPage) {
       assert.doesNotMatch(bar,/class="fn-link fn-home"/);
-      assert.match(html,/class="shortcut benefit-card".*Chế độ phúc lợi/);
+      assert.match(bar,/id="ocean-toggle" type="button" role="switch"/);
+      for(const resource of ['js/ocean-theme.js','css/ocean-theme.css','js/benefits.js','css/benefits.css']){
+        assert.equal(html.split('/'+resource).length,2,resource);
+      }
+      if(page==='home')assert.match(html,/class="shortcut benefit-card".*Chế độ phúc lợi/);
     } else assert.match(bar,/fn-home.*Trang chủ<\/a>/);
     assert.equal((bar.match(/id="fn-more"/g)||[]).length,1);
     if (current==='/cv') for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(bar.includes('id="'+id+'"'));
-    if (current==='/typing/') assert.match(bar,/id="motionToggle"/);
+    if (current==='/typing/') {
+      assert.doesNotMatch(bar,/id="motionToggle"/);
+      assert.match(html,/<section class="settings"[^>]*>[^]*?id="refresh"[^]*?id="motionToggle"/);
+    }
   }
+});
+
+test('Home and typing headers match except for the current page and the policy destination', () => {
+  function header(file){
+    return read('public/'+file).match(/<header class="fn-header">[\s\S]*?<\/header>/)[0]
+      .replace(' aria-current="page"','')
+      .replace('href="/#chinh-sach"','href="#chinh-sach"');
+  }
+  assert.equal(header('typing/index.html'),header('home.html'));
 });
 
 test('Home groups the four FINNIE support topics and retains the HR contact links', () => {

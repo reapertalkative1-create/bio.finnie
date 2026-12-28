@@ -108,7 +108,7 @@
   $('result').addEventListener('click',showResult);$('close').addEventListener('click',()=>dialog.close());$('resultBack').addEventListener('click',()=>dialog.close());$('retry').addEventListener('click',()=>{dialog.close();reset();focus();});dialog.addEventListener('close',focus);window.addEventListener('resize',queuePracticeLayout);
   // Focus before the native default action, without synthesizing text or altering IME.
   window.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||input.disabled||dialog.open||document.activeElement===input||!words.length)return;
+    if(e.defaultPrevented||input.disabled||document.querySelector('dialog[open]')||document.activeElement===input||!words.length)return;
     const active=document.activeElement;
     if(active?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'))return;
     if(e.metaKey||((e.ctrlKey||e.altKey)&&!e.getModifierState('AltGraph')))return;
