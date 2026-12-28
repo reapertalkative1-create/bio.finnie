@@ -1,22 +1,24 @@
 // Finnie is modeled facing +Z, with the flukes along -Z. All surfaces share
 // one indexed mesh and one shader so the rig only needs one draw per frame.
-const {PI,sin,cos,exp,abs}=Math;
-const tau=PI*2, bell=x=>exp(-x*x);
+const {PI,sin,cos}=Math;
+const tau=PI*2;
+const bell=x=>Math.exp(-x*x);
 export const padding=1.39;
 function ease(x){
   const t=Math.max(0,Math.min(1,x));
   return t*t*(3-2*t);
 }
-// Tail beats are slower during a glide. Rolls turn around the longitudinal
-// axis, while the banking and steering joints are phased along the spine.
+// Tail beats are slower during a glide. Roll around a tilted axis so the
+// face stays in view. Banking and steering propagate down the spine.
 export function swim3D(t,v,beat,cruise,wave,far,near,yaw,nod,small){
   const entry=ease((t-.26)/1.54),exit=ease((t-4.37)/1.48);
   const a=sin(PI*entry)**2,b=sin(PI*exit)**2;
   const s=sin(tau*entry),k=sin(tau*exit);
-  let heading=-.425-.69*cruise+.048*sin(.58*beat)+yaw*.64;
-  let pitch=.075+.074*cos(beat-.56)+nod*.53;
-  let bank=-.136+.045*sin(beat-.76);
-  let steering=.40-.41*cruise+.064*sin(.51*beat+v.phase);
+  let heading=-.145*cruise+.015*sin(.58*beat)+yaw*.36;
+  let pitch=.021*cos(beat-.56)+nod*.32;
+  const neutralBank=.034*sin(beat-.76);
+  let bank=neutralBank;
+  let steering=-.175*cruise+.036*sin(.51*beat+v.phase);
   let dx=0,dy=0,distance=0;
   const turn=v.trick;
   // Use signed whole turns, with zero angular velocity at the greeting.
@@ -25,320 +27,287 @@ export function swim3D(t,v,beat,cruise,wave,far,near,yaw,nod,small){
       bank+=tau*entry;pitch+=.13*s;distance=.075*a;dy=.077*s;
       break;
     case 1: // carve a widening S
-      heading+=.39*s-.33*k;steering+=.29*(k-s);bank+=.42*(s-k);
+      heading+=.133*s-.13*k;steering+=.20*(k-s);bank+=.42*(s-k);
       dy=.071*s;pitch+=.17*(a-b);distance=.13*b;
       break;
     case 2: // tuck into a turn and coast back out
-      heading-=tau*entry;steering+=.47*a;bank+=.21*s;
-      pitch+=.14*a;dx=.074*s;dy=-.068*a;distance=.16*a;
+      bank-=tau*entry;steering+=.26*a;heading+=.19*a;
+      pitch+=.09*a;dx=.14*s;dy=-.095*a;distance=.29*a;
       break;
     case 3: // bank on arrival, barrel roll away
       bank+=.48*a-tau*exit;heading+=.22*a;dy=.073*a;pitch-=.11*s;
       break;
     case 4: // dip one shoulder and swing the tail to the other side
-      bank-=.54*s+.27*k;pitch+=.19*s;steering+=.35*(s-k);
+      bank-=.54*s+.27*k;pitch+=.19*s;steering+=.19*(s-k);
       heading+=.23*a;distance=.23*a+.09*b;dy=-.061*a;
       break;
     case 5: // a broad spiralling glide
       bank-=tau*entry;pitch-=.16*s;steering+=.14*s;
       heading+=.18*a;distance=.14*a;dy=-.062*s;
       break;
-    case 6: // turn away from the camera
-      heading+=tau*exit;bank+=.31*a-.34*b;pitch+=.16*a;
-      dx=-.08*k;distance=.21*b;dy=.077*s;steering-=.42*b;
+    case 6: // spiral away on a smaller arc
+      bank+=tau*exit+.31*a-.24*b;heading+=.16*b;pitch+=.10*a;
+      dx=-.10*k;distance=.29*b;dy=.077*s;steering-=.17*b;
       break;
     case 7: // weave in with two quick beats, straighten for the salute
       steering-=.22*sin(tau*entry*2);pitch+=.13*s;
-      bank+=.46*s+.35*k;heading+=.28*k;dy=.062*s;
+      bank+=.46*s+.35*k;heading+=.12*k;dy=.062*s;
       break;
   }
-  if(v.entrance==='top')pitch-=.31*(1-entry);
-  if(v.exit==='top')pitch+=.26*exit;
+  if(v.entrance==='top')pitch-=.135*(1-entry);
+  if(v.exit==='top')pitch+=.14*exit;
   const effort=.45+.55*cruise;
   const drive=beat-.55;
-  const flapL=.06+.085*sin(beat-.54)+.85*far-.28*cruise;
-  const flapR=-.67+.112*cos(beat-.74)+near+.36*cruise+.06*wave;
-  const tail=.16+.265*effort*sin(drive-1.21);
-  const flukes=.25+.44*effort*sin(drive-2.31);
-  const size=(small ? .25 : .265)*(1-distance);
-  const center=size*.89*sin(heading);
+  const flapL=.042*sin(beat-.54)+.76*far-.22*cruise;
+  const flapR=.031*cos(beat-.74)+.56*near+.11*cruise+.029*wave;
+  const tail=.174*effort*sin(drive-1.21);
+  const flukes=.29*effort*sin(drive-2.31);
+  const size=(small ? .247 : 350/1392)*(1-distance-.113*sin(bank)**2);
+  // Follow the center of mass rather than pivoting around the snout.
+  const center=size*(-.603*cos(bank)+.29*sin(heading));
+  dy+=.586*size*(sin(bank)-sin(neutralBank));
   return {
-    dx,dy,turn:[heading,pitch,bank,.114*sin(drive-1.41)+.088*(1-cruise)],
+    dx,dy,turn:[heading,pitch,bank,.105*effort*sin(drive-1.41)],
     flap:[flapL,flapR,tail,flukes],
-    bend:[steering,.033+.165*effort*sin(drive),size,center]
+    bend:[steering,.118*effort*sin(drive),size,center]
   };
 }
 
-// Project the tail joint into the banner for the wake, including full turns.
-export function tailPoint(pose){
-  const [yaw,pitch,bank,counter]=pose.turn;
-  const [steer,bow,size,center]=pose.bend;
-  let x=0,y=.24,z=-2.54;
-  const rotate=(a,b,t)=>[a*cos(t)-b*sin(t),a*sin(t)+b*cos(t)];
-  [y,z]=rotate(y+.17,z+1.37,pose.flap[2]);y-=.17;z-=1.37;
-  [y,z]=rotate(y,z+.35,bow);z-=.35;
-  [x,z]=rotate(x,z+.45,steer+counter);z-=.45;
-  [x,y]=rotate(x,y,bank);
-  [y,z]=rotate(y,z,-pitch);
-  [x,z]=rotate(x,z,-yaw);
-  const projected=size/(1-z*.049);
-  return [center+x*projected,.034-y*projected];
+// Coordinates of the original 1536 × 1072 artwork in the bind camera.
+// For each section: X, upper contour, lower contour, depth and half-thickness.
+// The rings wrap all the way around the animal; no camera-facing planes.
+const sections=[
+  [ // melon, cheeks, abdomen and peduncle
+    [222,570,570,166,0],[227,536,608,163,50],[238,517,640,152,93],
+    [249,508,662,147,116],[282,426,707,129,179],[324,363,750,100,231],
+    [360,328,787,79,266],[430,290,845,42,309],[501,277,889,15,333],
+    [568,259,919,-15,350],[647,287,943,-63,340],[728,335,957,-131,297],
+    [782,384,958,-182,255],[836,441,952,-242,212],[876,515,945,-299,178],
+    [895,588,940,-330,155],[925,631,930,-372,143],[968,648,912,-426,127],
+    [1025,642,880,-493,112],[1079,624,839,-558,96],[1134,594,781,-617,76],
+    [1176,545,723,-665,62],[1208,507,664,-696,52],[1240,481,599,-726,39],
+    [1257,511,566,-718,30],[1266,538,538,-711,0]
+  ],
+  [ // mushroom crown, rolled edge and pleated underside
+    [101,358,358,-15,0],[107,332,389,-11,77],[118,311,418,-9,120],
+    [137,289,446,-4,162],[142,267,451,4,174],[169,224,475,16,219],
+    [191,207,494,26,254],[214,176,513,42,278],[239,155,525,57,306],
+    [260,143,489,66,325],[313,117,389,83,376],[355,110,347,93,415],
+    [395,119,320,96,447],[450,143,300,100,479],[484,136,289,107,487],
+    [516,113,285,115,498],[568,98,310,117,510],[631,81,322,123,514],
+    [667,77,322,121,509],[717,77,339,107,495],[762,92,368,79,480],
+    [809,108,422,40,456],[867,151,533,-17,411],[886,170,605,-26,393],[903,193,636,-47,383],
+    [927,224,644,-68,365],[960,288,641,-108,328],[1004,329,622,-147,263],
+    [1046,389,583,-183,187],[1067,437,551,-201,124],[1076,476,515,-211,70],
+    [1078,496,496,-216,0]
+  ],
+  [ // far flipper; its shoulder remains buried even at the top of a wave
+    [78,574,574,-53,0],[83,558,602,-54,22],[101,545,642,-55,43],
+    [127,544,674,-58,57],[177,552,720,-64,72],[229,571,746,-79,77],
+    [291,596,764,-91,71],[350,623,768,-83,64],[404,655,743,-68,44],[432,692,692,-55,0]
+  ],
+  [ // near flipper
+    [625,762,762,139,0],[642,754,796,175,33],[656,756,810,218,49],[665,765,835,245,61],[678,758,861,303,52],
+    [711,748,912,325,74],[750,751,953,352,89],[799,766,978,384,91],
+    [849,799,995,413,87],[897,850,1002,436,70],[936,917,996,452,41],
+    [957,952,982,464,18],[960,969,969,466,0]
+  ],
+  [ // far and near flukes
+    [1091,413,413,-878,0],[1096,371,451,-865,20],[1107,341,479,-850,39],
+    [1128,319,508,-832,49],[1142,322,519,-823,51],[1162,351,535,-807,50],
+    [1208,373,555,-773,42],[1248,403,523,-745,28],[1266,454,485,-730,18],[1269,486,486,-716,0]
+  ],
+  [
+    [1169,553,553,-697,0],[1187,519,565,-686,21],[1220,474,586,-676,35],
+    [1251,457,582,-663,44],[1294,421,575,-648,50],[1344,403,565,-632,55],
+    [1396,395,539,-617,48],[1440,379,490,-604,37],[1463,372,445,-598,25],
+    [1475,391,411,-596,9],[1476,401,401,-596,0]
+  ]
+];
+
+function ring(rows,t){
+  const i=Math.min(rows.length-2,Math.floor(t));
+  const [a,b,c,d]=[rows[i-1]??rows[i],rows[i],rows[i+1],rows[i+2]??rows[i+1]];
+  const f=t-i;
+  return b.map((v,k)=>v+.5*f*((c[k]-a[k])+f*((2*a[k]-5*v+4*c[k]-d[k])+f*(3*(v-c[k])+d[k]-a[k]))));
 }
 
-function geometry(){
+export function geometry(){
   const vertices=[],indices=[];
-  // Keep the local coordinates for facial shading independent of the pose.
-  function surface(part,cols,rows,point,reverse=false){
-    const base=vertices.length/9;
-    const delta=.0001;
-    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-      const u=i/cols,v=j/rows;
-      const p=point(u,v);
-      const t=Math.max(delta,Math.min(1-delta,v));
-      const a=point(u+delta,t),b=point(u-delta,t);
-      const c=point(u,t+delta*.5),d=point(u,t-delta*.5);
-      const x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];
-      const l=c[0]-d[0],m=c[1]-d[1],n=c[2]-d[2];
-      const nx=y*n-z*m,ny=z*l-x*n,nz=x*m-y*l;
-      const f=(reverse?-1:1)/(Math.hypot(nx,ny,nz)||1);
-      vertices.push(...p,nx*f,ny*f,nz*f,u,v,part);
-      if(i<cols && j<rows){
-        const k=base+j*(cols+1)+i,r=k+cols+1;
-        indices.push(k,r,k+1,k+1,r,r+1);
+  for(const [part,rows] of sections.entries()){
+    const around=part<2?96:40;
+    const length=(rows.length-1)*4;
+    const start=vertices.length/6;
+    for(let j=0;j<=length;j++){
+      const [x,top,bottom,z0,depth]=ring(rows,j/4);
+      for(let i=0;i<=around;i++){
+        const angle=tau*i/around;
+        const y=top+(bottom-top)*(.5-.5*cos(angle));
+        const front=Math.max(0,sin(angle));
+        let z=z0+depth*sin(angle);
+        if(part===0){
+          // Projecting onto actual contours keeps the muzzle above the cheek.
+          const cheek=bell((x-677)/118)*bell((y-675)/96)+bell((x-277)/80)*bell((y-565)/102);
+          const nose=bell((x-414)/145)*bell((y-520)/85);
+          const mouth=bell((x-441)/91)*bell((y-619)/63);
+          const eye=bell((x-658)/90)*bell((y-539)/82)+bell((x-335)/62)*bell((y-466)/80);
+          z+=front*(50*cheek+95*nose-34*mouth+25*eye);
+        }
+        if(part===1){
+          const spot=bell((x-680)/80)*bell((y-177)/55)+bell((x-946)/45)*bell((y-357)/58);
+          z+=front*(21*spot+3*sin(x*.093)*Math.max(0,-cos(angle)));
+        }
+        vertices.push(x,y,z,part,sin(angle),cos(angle));
+        if(i<around&&j<length){
+          const k=start+j*(around+1)+i;
+          indices.push(k,k+1,k+around+1,k+1,k+around+2,k+around+1);
+        }
       }
     }
   }
-  const body=(u,v)=>{
-    const a=tau*u, t=PI*v, h=cos(t);
-    const aft=Math.max(0,-h), front=Math.max(0,h);
-    const z=.12+front-2.68*aft;
-    const taper=1-.86*aft**1.36;
-    const radius=sin(t)*taper+.1*aft**6*(1-aft**135);
-    const x=.97*radius*sin(a);
-    const y=radius*cos(a)-.62*aft+.88*aft**3.6-.10*front**2;
-    // Sculpt a short rounded beak, smiling cheeks and a soft chin.
-    const beak=.19*bell(x/.285)*bell((y+.137)/.145);
-    const cheek=.118*bell((abs(x)-.43)/.24)*bell((y+.36)/.198);
-    const chin=.11*bell(x/.38)*bell((y+.49)/.20);
-    return [x,y,z+front*(beak+cheek+chin)];
-  };
-  surface(0,96,68,body);
-  // Soft mushroom cap. A rolled lip joins the fluted underside to the dome.
-  const cap=(u,v)=>{
-    const a=tau*u,t=v*PI*.5;
-    const r=sin(t)*(1+.028*cos(6*a+.2)+.024*sin(3*a));
-    const wave=.071*cos(6*a+.3)+.036*sin(4*a)+.047*cos(a);
-    return [1.24*r*sin(a),.515+.79*cos(t)+wave*r**3-.045*sin(a)*r, .1+1.19*r*cos(a)];
-  };
-  surface(1,96,22,cap,true);
-  surface(2,128,16,(u,v)=>{
-    const a=tau*u,[x,y,z]=cap(u,1);
-    const r=1-.43*v*v;
-    return [x*r,y-.118*sin(v*PI*.87)-.008*(1-cos(a*42))*sin(PI*v),.1+(z-.1)*r];
-  },true);
-  // Cream spots follow the curvature of the dome, with individual rounded rims.
-  for(const [az,ring,radius] of [
-    [.05,.65,.165],[.142,.46,.184],[.245,.73,.15],[.33,.42,.13],
-    [.415,.65,.167],[.53,.41,.17],[.61,.7,.145],[.724,.5,.18],
-    [.814,.72,.167],[.905,.45,.18],[.974,.77,.117],[.85,.155,.128],[.35,.17,.11]
-  ]){
-    surface(3,22,7,(u,v)=>{
-      const a=tau*u,r=sin(v*PI*.5)*radius*1.13;
-      const [x,y,z]=cap(az+cos(a)*r/(tau*1.22*sin(ring*PI*.5)),ring+sin(a)*r/1.56);
-      const bump=.056*cos(v*PI*.55);
-      return [x*(1+bump),y+(y-.52)*1.4*bump,.1+(z-.1)*(1+bump)];
-    });
-  }
-  for(const side of [-1,1]){
-    // The inner lobe stays well inside the torso at every shoulder angle.
-    surface(side===-1?4:5,30,24,(u,v)=>{
-      const a=tau*u,r=sin(PI*v)**.50*(1.04-.34*v);
-      return [side*(.57+1.13*v),-.37+.07*v*v+.24*r*sin(a),.39-.13*v+.196*r*cos(a)];
-    },side===1);
-    surface(6,28,24,(u,v)=>{
-      const a=tau*u,r=sin(PI*v)**.53*(1.19-.52*v);
-      return [side*(.91*v-.084),.247+.43*v**1.46+.14*r*sin(a),-2.58-.48*v**1.46+.365*r*cos(a)];
-    },side===1);
-  }
-  surface(7,24,14,(u,v)=>{
-    const a=tau*u,r=sin(PI*v)**.63;
-    return [.10*r*sin(a),.24+.56*v,-1.21-.58*v*v+.34*r*cos(a)];
-  });
   return [new Float32Array(vertices),new Uint16Array(indices)];
+}
+
+// Track the fluke hinge in the same articulated coordinate space as the mesh.
+export function tailPoint({turn,flap,bend}){
+  const [yaw,pitch,bank,counter]=turn;
+  const [steer,bow,size,center]=bend;
+  let x=1.88,y=.06,z=-2.03;
+  const rot=(x,y,r)=>[x*cos(r)-y*sin(r),x*sin(r)+y*cos(r)];
+  [y,z]=rot(y+.38,z+1.16,flap[2]);y-=.38;z-=1.16;
+  [y,z]=rot(y+.28,z+.57,bow);y-=.28;z-=.57;
+  [x,z]=rot(x-.43,z+.57,steer+counter);x+=.43;z-=.57;
+  [x,z]=rot(x,z,-.085);
+  [x,y]=rot(x,y,bank);
+  [x,z]=rot(x,z,.085);
+  [y,z]=rot(y,z,-pitch);
+  [x,z]=rot(x,z,-yaw);
+  return [center+x*size,(24/350-y)*size];
 }
 
 const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 p;
-layout(location=1) in vec3 normal;
-layout(location=2) in vec3 info;
-uniform vec4 angle; // yaw, pitch, bank, counter-turn
-uniform vec4 stroke; // flippers, tail and delayed fluke
-uniform vec4 sway; // sideways bend, delayed vertical bow, size, center
+layout(location=1) in vec3 info;
+uniform vec4 angle;
+uniform vec4 stroke;
+uniform vec4 sway;
 uniform float aspect;
-out vec3 obj;
-out vec3 N;
+out vec3 rest;
 out vec3 pos;
-out vec2 uv;
+out vec2 radial;
 flat out int part;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 void main(){
-  vec3 q=p,n=normal;
-  part=int(info.z+.5);obj=p;uv=info.xy;
-  if(part==4||part==5){
-    float side=part==4?-1.:1.;
-    vec3 root=vec3(.69*side,-.37,.34);
+  part=int(info.x+.5);
+  rest=p;
+  radial=info.yz;
+  vec3 q=(p-vec3(557,560,0))*vec3(1,-1,1)/350.;
+  if(part==2 || part==3){
+    bool farFin=part==2;
+    vec3 root=farFin?vec3(-.73,-.31,-.20):vec3(.46,-.687,.9);
     q-=root;
-    float tip=info.y*info.y;
-    mat2 sweep=rot((part==4?-.57:.29)+.105*stroke.z*tip);
-    q.xz=sweep*q.xz;n.xz=sweep*n.xz;
-    mat2 flap=rot(side*(part==4?stroke.x:stroke.y)+.095*stroke.w*tip);
-    q.xy=flap*q.xy;n.xy=flap*n.xy;
+    float tip=smoothstep(.06,.90,length(q));
+    q.xz=rot((farFin?stroke.x:-stroke.y)*tip*.21)*q.xz;
+    q.xy=rot(farFin?-stroke.x:stroke.y)*q.xy;
     q+=root;
   }
-  // A traveling dorsal/ventral stroke with a delayed fluke and lateral steering.
-  if(part==0||part>=6){
-    float a=smoothstep(.18,1.59,-p.z),b=smoothstep(1.18,2.63,-p.z);
-    float flex=smoothstep(1.98,2.43,-p.z);
-    mat2 end=rot((stroke.w+.21)*flex);
-    q.yz=vec2(.24,-2.53)+end*(q.yz-vec2(.24,-2.53));n.yz=end*n.yz;
-    mat2 twist=rot(b*(-.05+.275*stroke.z));
-    q.xy=vec2(0,.18)+twist*(q.xy-vec2(0,.18));n.xy=twist*n.xy;
-    mat2 bend=rot(stroke.z*b);
-    q.yz=vec2(-.17,-1.37)+bend*(q.yz-vec2(-.17,-1.37));n.yz=bend*n.yz;
-    mat2 arc=rot(sway.y*a);
-    q.yz=vec2(0,-.35)+arc*(q.yz-vec2(0,-.35));n.yz=arc*n.yz;
-    mat2 turn=rot(a*sway.x+b*angle.w);
-    q.xz=vec2(0,-.45)+turn*(q.xz-vec2(0,-.45));n.xz=turn*n.xz;
+  if(part==0||part>=4){
+    float a=smoothstep(690.,1120.,p.x),b=smoothstep(915.,1200.,p.x);
+    if(part>=4){a=1.;b=1.;}
+    vec3 tail=vec3(1.88,.06,-2.03);
+    vec3 f=q-tail;
+    float hinge=part>=4?1.:smoothstep(1175.,1240.,p.x);
+    f.yz=rot(stroke.w*hinge)*f.yz;
+    f.xy=rot(.44*stroke.w*hinge)*f.xy;
+    q=tail+f;
+    q.yz=vec2(-.38,-1.16)+rot(b*stroke.z)*(q.yz-vec2(-.38,-1.16));
+    q.yz=vec2(-.28,-.57)+rot(a*sway.y)*(q.yz-vec2(-.28,-.57));
+    q.xz=vec2(.43,-.57)+rot(a*sway.x+b*angle.w)*(q.xz-vec2(.43,-.57));
   }
-  mat2 roll=rot(angle.z),pitch=rot(-angle.y),yaw=rot(-angle.x);
-  q.xy=roll*q.xy;n.xy=roll*n.xy;
-  q.yz=pitch*q.yz;n.yz=pitch*n.yz;
-  q.xz=yaw*q.xz;n.xz=yaw*n.xz;
-  N=n;pos=q;
-  float lens=1.-q.z*.049;
-  vec2 screen=q.xy*sway.z+vec2(sway.w,-.034)*lens;
-  gl_Position=vec4(screen*vec2(2./aspect,2.)/${padding},-q.z*.14,lens);
+  // The body's long axis is oblique in the reference camera.
+  q.xz=rot(-.085)*q.xz;
+  q.xy=rot(angle.z)*q.xy;
+  q.xz=rot(.085)*q.xz;
+  q.yz=rot(-angle.y)*q.yz;
+  q.xz=rot(-angle.x)*q.xz;
+  pos=q;
+  vec2 screen=q.xy*sway.z+vec2(sway.w,-24./350.*sway.z);
+  gl_Position=vec4(screen*vec2(2./aspect,2.)/${padding},-q.z*.2,1.);
 }`;
 
 const fragment=`#version 300 es
 precision highp float;
-in vec3 obj;
-in vec3 N;
+in vec3 rest;
 in vec3 pos;
-in vec2 uv;
+in vec2 radial;
 flat in int part;
-uniform vec3 expression;
+uniform sampler2D artwork;
+uniform sampler2D regions;
 out vec4 color;
-const vec3 cream=vec3(1.,.978,.974);
-const vec3 navy=vec3(.029,.082,.18);
-const vec3 blue=vec3(.060,.498,.953);
-float disc(float d,float r){return 1.-smoothstep(r-.012,r+.012,d);}
-float soft(float d){return exp(-d*d);}
-float grain(vec3 v){
-  vec3 p=fract(v*.1031);
-  p+=dot(p,p.zyx+31.32);
-  return fract((p.x+p.y)*p.z);
-}
-vec3 face(vec3 col,vec2 p,float light){
-  float x=abs(p.x),y=p.y;
-  vec2 cheek=vec2((x-.533)/.123,(y+.262)/.084);
-  col=mix(col,vec3(1.,.5,.557),.74*soft(length(cheek)));
-  // The curved upper lip stays still as the lower jaw opens and closes.
-  float w=.268;
-  float k=min(1.,x/w);
-  float top=-.164-.069*soft((x-.224)/.093);
-  float gap=(.324-.237*expression.z)*pow(max(0.,1.-k*k),.79);
-  float edge=max(x-w,max(y-top,top-gap-y));
-  col*=1.-.12*soft((edge-.01)/.017);
-  float tongue=length(vec2((x-.012)/.175,(y-top+gap-.015)/(.115-.067*expression.z)));
-  vec3 mouth=mix(vec3(.26,.048,.106),vec3(.61,.17,.232),clamp((top-y)*3.,0.,1.));
-  mouth=mix(mouth,vec3(.99,.444,.504)-.14*tongue,disc(tongue,1.));
-  col=mix(col,mouth,disc(edge,0.));
-  float brow=(x-.417)/.129;
-  float blink=p.x<0.?expression.x:expression.y;
-  float curve=.31-.049*brow*brow-.024*brow+.035*blink;
-  col=mix(col,vec3(.056,.153,.327),disc(abs(y-curve),.021-.015*brow*brow)*disc(abs(brow),1.));
-  // Oversized glass eyes with a recessed iris, cyan lower rim and twin catchlights.
-  vec2 e=vec2(x-.402,y-.036);
-  vec2 q=e/vec2(.197,.229);
-  float radius=length(q);
-  float lid=.17-.34*q.x*q.x;
-  float open=1.-blink;
-  float mask=max(radius-1.,abs(q.y-lid*blink)-open*1.19);
-  float shut=abs(q.y-lid)-.062;
-  float line=mix(mask,max(shut,abs(q.x)-.94),smoothstep(.73,1.,blink));
-  float edgeWidth=.038;
-  if(radius<1.35){
-    float shadow=soft((radius-1.)/.18);
-    col*=1.-.19*shadow*open;
-    col=mix(col,navy,(1.-smoothstep(.01,.088,line))*(.87+.13*q.y));
-    vec2 z=vec2((e.x+.034)/.159,(e.y-.006)/.20);
-    float r=length(z);
-    float bottom=smoothstep(-.2,1.,-z.y);
-    vec3 iris=mix(vec3(.039,.13,.32),vec3(.08,.86,1.),bottom);
-    iris+=.055*sin(atan(z.y,z.x)*28.)*bottom;
-    iris=mix(iris,navy,smoothstep(.79,1.,r));
-    iris=mix(iris,mix(vec3(.012,.036,.116),vec3(.082,.19,.41),bottom),1.-smoothstep(.58,.69,length(z-vec2(-.03,.14))));
-    iris+=vec3(.07,.25,.35)*soft(length(z-vec2(.59,-.25))/.22);
-    iris+=vec3(.28,.39,.42)*soft(length(z-vec2(.05,.72))/.55);
-    vec2 h=vec2(sign(p.x)*z.x,z.y);
-    iris=mix(iris,vec3(1.),disc(length(h-vec2(-.22,.50)),.186));
-    iris=mix(iris,vec3(.94,.97,1.),disc(length(h-vec2(-.47,.29)),.067));
-    iris=mix(iris,vec3(.56,.9,1.),disc(length(h-vec2(.3,-.68)),.064));
-    vec3 eye=mix(vec3(1.,.995,1.)-.19*smoothstep(.64,1.,radius),iris,disc(r,.986));
-    eye*=.93+.095*light;
-    col=mix(col,eye,(1.-smoothstep(-edgeWidth,.015,mask))*smoothstep(.02,.19,open));
-  }
-  return col;
+float oval(vec2 uv,vec2 center,vec2 radius){
+  return 1.-smoothstep(.95,1.05,length((uv-center)/radius));
 }
 void main(){
-  vec3 n=normalize(N),V=normalize(vec3(0,0,20)-pos);
-  vec3 L=normalize(vec3(-.41,.79,.49));
-  float key=clamp(.5+.5*dot(n,L),0.,1.);
-  float rim=pow(clamp(1.-dot(n,V),0.,1.),2.8);
-  float gloss=pow(max(0.,dot(n,normalize(V+L))),24.);
-  float top=clamp(n.y*.66+.5,0.,1.);
-  float glint=smoothstep(.54,1.,dot(n,normalize(vec3(.59,.7,-.46))));
-  vec3 light=vec3(.44,.49,.575)+vec3(.665,.63,.535)*key+vec3(.016,.06,.09)*top;
-  vec3 base=blue;
-  float ao=1.,noise=.014,shine=.12;
-  if(part==0){
-    float x=abs(obj.x), y=obj.y;
-    float beak=smoothstep(.42,.96,obj.z);
-    float cheek=-.41+.258*soft((x-.41)/.30)+.234*soft(x/.195);
-    float lip=mix(-.54+.53*max(0.,-obj.z-1.18),cheek,beak);
-    float belly=smoothstep(-.024,.016,lip-y);
-    base=mix(blue,cream,belly);
-    ao*=1.-.48*smoothstep(.16,.53,y)*smoothstep(-1.38,-.5,obj.z);
-    ao*=1.-.24*soft(length(vec3(x-.81,y+.44,obj.z-.38))/.29);
-    base=mix(base,vec3(.20,.70,1.),.45*max(0.,-obj.z-.38)*key*key);
-  }else if(part==1){
-    base=vec3(.954,.199,.196);
-    noise=.042;
-    shine=.059;
-    ao*=1.-.16*pow(uv.y,6.);
-  }else if(part==2){
-    base=vec3(1.05,.89,.76);
-    ao=(.84+.09*cos(uv.x*263.89)*sin(uv.y*3.142))*(1.-.37*uv.y);
-    shine=.025;
-  }else if(part==3){
-    base=vec3(1.,.91,.785);
-    ao=1.-.13*uv.y*uv.y;
-    shine=.062;
-  }else{
-    base=mix(blue,vec3(.16,.62,.994),.28+.6*uv.y);
-    ao=.64+.36*smoothstep(.12,.52,uv.y);
+  vec2 uv=rest.xy/vec2(1536.,1072.);
+  vec4 ref=texture(artwork,uv);
+  vec3 cover=texture(regions,uv).rgb;
+  if(ref.a<.28)discard;
+  // Keep color on the surface it belongs to as the arm lifts or the tail bends.
+  float area=1.;
+  if(part==0)area=1.-max(cover.b,cover.g);
+
+  if(part==2)area=cover.b;
+  if(part==3){
+    if(cover.g<.20 && rest.x<672.)discard;
+    area=cover.g;
   }
-  vec3 c=base*light*ao;
-  c+=gloss*shine+vec3(.19,.4,.44)*glint;
-  c+=rim*mix(vec3(.05,.12,.20),vec3(.65,.97,1.),top)*.54;
-  if(part==0&&obj.z>.51)c=face(c,obj.xy,key);
-  c+=(grain(floor(obj*475.))-.5)*noise;
-  color=vec4(c,1.);
+  vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+  vec3 r=normalize(cross(dFdx(rest*vec3(1,-1,1)),dFdy(rest*vec3(1,-1,1))));
+  vec3 sun=normalize(vec3(-.38,.79,.45));
+  float change=dot(n-r,sun);
+  float key=dot(n,sun)*.5+.5;
+  float rim=pow(1.-abs(n.z),3.);
+  float belly=smoothstep(.5,.72,-radial.y);
+  vec3 base=mix(vec3(.084,.47,.86),vec3(.93,.93,.91),belly);
+  if(part==1){
+    float spots=oval(rest.xy,vec2(680,176),vec2(83,55))+oval(rest.xy,vec2(926,309),vec2(47,68))
+      +oval(rest.xy,vec2(337,171),vec2(76,47))+oval(rest.xy,vec2(514,122),vec2(40,30))
+      +oval(rest.xy,vec2(192,293),vec2(34,56))+oval(rest.xy,vec2(829,156),vec2(42,31));
+    base=mix(vec3(.94,.19,.22),vec3(1.,.91,.78),min(1.,spots));
+    if(radial.y<-.27)base=vec3(.96,.83,.73)*(.92+.05*cos(rest.x*.105));
+  }else if(part>=2){
+    base=mix(vec3(.12,.55,.96),vec3(.42,.8,1.),.52*key+belly*.39);
+  }
+
+  vec3 shaded=base*(vec3(.52,.56,.66)+vec3(.63,.57,.47)*key);
+  shaded+=vec3(.18,.38,.44)*rim*(.31+.69*key);
+  if(part==0 && cover.g>.01){
+    float under=smoothstep(-30.,24.,rest.y-.78*rest.x-200.);
+    shaded=mix(vec3(.053,.375,.689),vec3(.61,.61,.616),under);
+  }
+  // The supplied view is the bind-pose texture. Only the unseen side and
+  // occluded joints use reconstructed materials.
+  float visible=smoothstep(-.26,0.,radial.x);
+  vec3 original=ref.rgb*(1.+.26*change);
+  color=vec4(mix(shaded,original,area*visible*smoothstep(.02,.84,ref.a)),1.);
 }`;
 
-export function createDolphin(canvas){
+// Occlusion contours are defined in the source camera, independently of the
+// animated pose. The same masks work for every camera angle.
+function coverage(){
+  const map=document.createElement('canvas');
+  map.width=1536;map.height=1072;
+  const c=map.getContext('2d');
+  c.fillStyle='#000';c.fillRect(0,0,map.width,map.height);
+  c.fillStyle='lime';
+  c.fill(new Path2D('M656 792 C661 733 730 734 809 771 Q876 805 944 926L967 1020H765 Q655 907 656 792Z'));
+  c.fillStyle='blue';
+  c.fill(new Path2D('M50 520L222 567C220 625 270 703 344 769L215 783L53 681Z'));
+  return map;
+}
+
+export function createDolphin(canvas,sheet,expressionPainter){
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl)return null;
   const program=gl.createProgram();
@@ -358,11 +327,25 @@ export function createDolphin(canvas){
   gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,i,gl.STATIC_DRAW);
-  for(let k=0;k<3;k++){
+  for(let k=0;k<2;k++){
     gl.enableVertexAttribArray(k);
-    gl.vertexAttribPointer(k,3,gl.FLOAT,false,36,k*12);
+    gl.vertexAttribPointer(k,3,gl.FLOAT,false,24,k*12);
   }
-  const [angle,stroke,sway,aspect,expression]=['angle','stroke','sway','aspect','expression'].map(name=>gl.getUniformLocation(program,name));
+  const [angle,stroke,sway,aspect]=['angle','stroke','sway','aspect'].map(name=>gl.getUniformLocation(program,name));
+  function texture(name,unit,source){
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    gl.uniform1i(gl.getUniformLocation(program,name),unit);
+  }
+  texture('regions',1,coverage());
+  texture('artwork',0,sheet);
+  const paint=expressionPainter(sheet,(patch,x,y)=>{
+    gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patch);
+  });
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
   const count=i.length;
@@ -370,7 +353,7 @@ export function createDolphin(canvas){
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(angle,turn); gl.uniform4fv(stroke,flap);gl.uniform4fv(sway,bend);
-    gl.uniform3fv(expression,face);
+    paint(face);
     gl.uniform1f(aspect,canvas.width/canvas.height);
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
   };

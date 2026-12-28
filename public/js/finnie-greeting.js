@@ -1,6 +1,6 @@
 import {skin,W,H} from './finnie-skin.js';
 import {initial,validStyle,designs,effects,decorate,resetEffect,animateBubble} from './bubble-styles.js';
-import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js';
+import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=reference-1';
 (() => {
   'use strict';
   const hero=document.querySelector('.hero');
@@ -220,6 +220,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js';
       if(active)active.phrase=phrase;
       showGreeting(phrase,facingRight);
       if(active?.talking)animateBubble(bubble,effect);
+      if(motion.matches && portrait.isConnected)rest();
     }
   }).catch(()=>{});}
   const settings=refreshSettings();
@@ -346,7 +347,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js';
     const height=w*frameH/frameW;
     const ratio=min(three?1.45:2,window.devicePixelRatio||1,frameW/w);
     // A safety margin lets the flukes swing above and below the cap.
-    const pad=three?padding:1;
+    const pad=three&&surface===canvas?padding:1;
     dim={w,height,cx:width*(small ? .49:width<1120 ? .746:.719),cy:small?h*.45:h*.483,small,width};
     surface.width=Math.round(w*ratio*pad);
     surface.height=Math.round(height*ratio*pad);
@@ -496,42 +497,40 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js';
   const portrait=document.createElement('canvas');
   portrait.className='finnie-portrait';
   portrait.setAttribute('aria-hidden','true');
-  let sheet,drawStill;
+  let sheet;
   function rest(){
-    if(three){
-      measure();
-      canvas.style.display='block';
-      canvas.style.opacity=1;
-      canvas.style.transform='translate('+(dim.cx-dim.w/2)+'px,'+(dim.cy-dim.height/2+dim.offset)+'px) scale('+padding+')';
-      render({turn:[-.42,.08,-.16,.085],flap:[.2,-.68,.21,.24],bend:[.412,.053,dim.small ? .25 : .265,-.101],face:[0,0,0]});
-    }else{
-      measure(portrait);
-      portrait.style.transform='translate('+(dim.cx-dim.w/2)+'px,'+(dim.cy-dim.height/2)+'px)';
-      drawStill({swim:[0,0,0,0]});
-    }
+    // At rest use the exact source cutout; there is no need to reconstruct
+    // the parts of the character that are out of view.
+    measure(portrait);
+    portrait.style.transform='translate('+(dim.cx-dim.w/2)+'px,'+(dim.cy-dim.height/2+dim.offset)+'px)';
+    const c=portrait.getContext('2d');
+    c.setTransform(portrait.width/frameW,0,0,portrait.height/frameH,0,0);
+    c.drawImage(sheet,(frameW-W)/2,(frameH-H)/2);
   }
   function initialise(){
     stop();
     if(!render)return;
     hero.classList.remove('finnie-still');
     if(motion.matches){
-      if(!three){
-        drawStill??=softwareRenderer(portrait,sheet);
-        hero.append(portrait);
-      }
+      hero.append(portrait);
       hero.classList.add('finnie-rest');
       showGreeting(phrases[saying()],false);
       rest();
       return;
     }
-    canvas.style.display='';
     portrait.remove();
     hero.classList.remove('finnie-rest');
     armed=true;
     position();
   }
   async function loadRenderer(){
-    try{render=createDolphin(canvas);}catch(e){
+    if(!sheet){
+      const source=new Image();
+      source.src='/assets/finnie-reference.webp';
+      await source.decode();
+      sheet=skin(source);
+    }
+    try{render=createDolphin(canvas,sheet,expressionPainter);}catch(e){
       // A canvas whose shader failed may already be locked to WebGL.
       console.warn('FINNIE 3D',e);
       const spare=document.createElement('canvas');
@@ -540,13 +539,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js';
       render=null;
     }
     three=!!render;
-    if(!three){
-      const source=new Image();
-      source.src='/assets/finnie-reference.webp';
-      await source.decode();
-      sheet=skin(source);
-      render=softwareRenderer(canvas,sheet);
-    }
+    if(!three)render=softwareRenderer(canvas,sheet);
     stage.dataset.renderer=three?'3d':'canvas';
   }
   document.addEventListener('click',e=>{
