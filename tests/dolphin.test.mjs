@@ -37,6 +37,41 @@ test('Tail wake remains finite across turns and small screens',()=>{
     }
   }
 });
+test('Diving and rolling together keep the shoulders facing the camera',()=>{
+  for(const [entrance,exit] of [['top','left'],['right','top']]){
+    for(let trick=0;trick<8;trick++)for(let i=0;i<=374;i++){
+      const [yaw,pitch]=sample(i/60,trick,false,entrance,exit).turn;
+      assert.ok(Math.hypot(yaw,pitch)<.14);
+    }
+  }
+});
+
+test('Both flipper roots sit inside the torso with room to flex',()=>{
+  const [vertices,indices]=geometry();
+  for(const part of [2,3]){
+    // The far flipper ends at the shoulder, the near one starts there.
+    let root;
+    for(let i=0;i<vertices.length;i+=6){
+      if(vertices[i+3]!==part)continue;
+      if(!root||(part===2?vertices[i]>root[0]:vertices[i]<root[0]))root=vertices.subarray(i,i+3);
+    }
+    const [x,y,z]=root;
+    const depths=[];
+    // Intersect a ray through the root with the two walls of the torso.
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i]*6,b=indices[i+1]*6,c=indices[i+2]*6;
+      if(vertices[a+3]!==0)continue;
+      const dx=x-vertices[a],dy=y-vertices[a+1];
+      const bx=vertices[b]-vertices[a],by=vertices[b+1]-vertices[a+1];
+      const cx=vertices[c]-vertices[a],cy=vertices[c+1]-vertices[a+1];
+      const det=bx*cy-by*cx;
+      if(!det)continue;
+      const u=(dx*cy-dy*cx)/det,v=(bx*dy-by*dx)/det;
+      if(u>=0&&v>=0&&u+v<=1)depths.push((1-u-v)*vertices[a+2]+u*vertices[b+2]+v*vertices[c+2]);
+    }
+    assert.ok(Math.min(...depths)<z-60 && z+60<Math.max(...depths));
+  }
+});
 test('Devices without WebGL2 opt into the existing canvas fallback',()=>{
   assert.equal(createDolphin({getContext:()=>null}),null);
 });

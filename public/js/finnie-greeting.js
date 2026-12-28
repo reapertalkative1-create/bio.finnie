@@ -1,6 +1,6 @@
 import {skin,W,H} from './finnie-skin.js';
 import {initial,validStyle,designs,effects,decorate,resetEffect,animateBubble} from './bubble-styles.js';
-import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=reference-1';
+import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-joints-2';
 (() => {
   'use strict';
   const hero=document.querySelector('.hero');

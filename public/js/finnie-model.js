@@ -8,8 +8,8 @@ function ease(x){
   const t=Math.max(0,Math.min(1,x));
   return t*t*(3-2*t);
 }
-// Tail beats are slower during a glide. Roll around a tilted axis so the
-// face stays in view. Banking and steering propagate down the spine.
+// Tail beats are slower during a glide. Apply pitch and yaw in the
+// dolphin's local frame so steering doesn't reverse halfway into a roll.
 export function swim3D(t,v,beat,cruise,wave,far,near,yaw,nod,small){
   const entry=ease((t-.26)/1.54),exit=ease((t-4.37)/1.48);
   const a=sin(PI*entry)**2,b=sin(PI*exit)**2;
@@ -18,7 +18,7 @@ export function swim3D(t,v,beat,cruise,wave,far,near,yaw,nod,small){
   let pitch=.021*cos(beat-.56)+nod*.32;
   const neutralBank=.034*sin(beat-.76);
   let bank=neutralBank;
-  let steering=-.175*cruise+.036*sin(.51*beat+v.phase);
+  let steering=-.085*cruise+.036*sin(.51*beat+v.phase);
   let dx=0,dy=0,distance=0;
   const turn=v.trick;
   // Use signed whole turns, with zero angular velocity at the greeting.
@@ -56,6 +56,11 @@ export function swim3D(t,v,beat,cruise,wave,far,near,yaw,nod,small){
   }
   if(v.entrance==='top')pitch-=.135*(1-entry);
   if(v.exit==='top')pitch+=.14*exit;
+  // Keep both shoulders in view even when banking and diving together.
+  const tilt=Math.hypot(heading,pitch);
+  const lean=1/Math.sqrt(1+(tilt/.133)**2);
+  heading*=lean;
+  pitch*=lean;
   const effort=.45+.55*cruise;
   const drive=beat-.55;
   const flapL=.042*sin(beat-.54)+.76*far-.22*cruise;
@@ -107,10 +112,10 @@ const sections=[
     [291,596,764,-91,71],[350,623,768,-83,64],[404,655,743,-68,44],[432,692,692,-55,0]
   ],
   [ // near flipper
-    [625,762,762,139,0],[642,754,796,175,33],[656,756,810,218,49],[665,765,835,245,61],[678,758,861,303,52],
-    [711,748,912,325,74],[750,751,953,352,89],[799,766,978,384,91],
-    [849,799,995,413,87],[897,850,1002,436,70],[936,917,996,452,41],
-    [957,952,982,464,18],[960,969,969,466,0]
+    [611,780,780,68,0],[636,767,798,142,34],[651,767,807,190,42],
+    [659,766,829,224,49],[678,754,862,241,57],[711,748,907,256,74],
+    [750,751,949,275,89],[799,766,976,298,91],[849,799,995,320,87],
+    [897,850,1002,343,70],[936,917,996,359,41],[957,952,982,371,18],[960,969,969,373,0]
   ],
   [ // far and near flukes
     [1091,413,413,-878,0],[1096,371,451,-865,20],[1107,341,479,-850,39],
@@ -177,11 +182,9 @@ export function tailPoint({turn,flap,bend}){
   [y,z]=rot(y+.38,z+1.16,flap[2]);y-=.38;z-=1.16;
   [y,z]=rot(y+.28,z+.57,bow);y-=.28;z-=.57;
   [x,z]=rot(x-.43,z+.57,steer+counter);x+=.43;z-=.57;
-  [x,z]=rot(x,z,-.085);
-  [x,y]=rot(x,y,bank);
-  [x,z]=rot(x,z,.085);
   [y,z]=rot(y,z,-pitch);
   [x,z]=rot(x,z,-yaw);
+  [x,y]=rot(x,y,bank);
   return [center+x*size,(24/350-y)*size];
 }
 
@@ -205,11 +208,13 @@ void main(){
   vec3 q=(p-vec3(557,560,0))*vec3(1,-1,1)/350.;
   if(part==2 || part==3){
     bool farFin=part==2;
-    vec3 root=farFin?vec3(-.73,-.31,-.20):vec3(.46,-.687,.9);
+    // Skin the flippers from a stationary, embedded shoulder out to the tip.
+    vec3 root=farFin?vec3(-.73,-.31,-.20):vec3(.35,-.687,.68);
+    float weight=farFin?1.-smoothstep(152.,303.,p.x):smoothstep(678.,821.,p.x);
+    float swing=(farFin?-stroke.x:stroke.y)*weight;
     q-=root;
-    float tip=smoothstep(.06,.90,length(q));
-    q.xz=rot((farFin?stroke.x:-stroke.y)*tip*.21)*q.xz;
-    q.xy=rot(farFin?-stroke.x:stroke.y)*q.xy;
+    q.xz=rot(-swing*.21)*q.xz;
+    q.xy=rot(swing)*q.xy;
     q+=root;
   }
   if(part==0||part>=4){
@@ -225,12 +230,9 @@ void main(){
     q.yz=vec2(-.28,-.57)+rot(a*sway.y)*(q.yz-vec2(-.28,-.57));
     q.xz=vec2(.43,-.57)+rot(a*sway.x+b*angle.w)*(q.xz-vec2(.43,-.57));
   }
-  // The body's long axis is oblique in the reference camera.
-  q.xz=rot(-.085)*q.xz;
-  q.xy=rot(angle.z)*q.xy;
-  q.xz=rot(.085)*q.xz;
   q.yz=rot(-angle.y)*q.yz;
   q.xz=rot(-angle.x)*q.xz;
+  q.xy=rot(angle.z)*q.xy;
   pos=q;
   vec2 screen=q.xy*sway.z+vec2(sway.w,-24./350.*sway.z);
   gl_Position=vec4(screen*vec2(2./aspect,2.)/${padding},-q.z*.2,1.);
@@ -252,16 +254,12 @@ void main(){
   vec2 uv=rest.xy/vec2(1536.,1072.);
   vec4 ref=texture(artwork,uv);
   vec3 cover=texture(regions,uv).rgb;
-  if(ref.a<.28)discard;
-  // Keep color on the surface it belongs to as the arm lifts or the tail bends.
+  // Masks select a material only. Cutting fragments here opens holes when
+  // the fins lift and exposes a second silhouette behind the shoulder.
   float area=1.;
-  if(part==0)area=1.-max(cover.b,cover.g);
-
-  if(part==2)area=cover.b;
-  if(part==3){
-    if(cover.g<.20 && rest.x<672.)discard;
-    area=cover.g;
-  }
+  if(part==0)area=1.-smoothstep(.005,.47,max(cover.b,cover.g));
+  if(part==2)area=smoothstep(.51,.98,cover.b);
+  if(part==3)area=smoothstep(.31,.68,cover.g);
   vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
   vec3 r=normalize(cross(dFdx(rest*vec3(1,-1,1)),dFdy(rest*vec3(1,-1,1))));
   vec3 sun=normalize(vec3(-.38,.79,.45));
@@ -282,13 +280,31 @@ void main(){
 
   vec3 shaded=base*(vec3(.52,.56,.66)+vec3(.63,.57,.47)*key);
   shaded+=vec3(.18,.38,.44)*rim*(.31+.69*key);
-  if(part==0 && cover.g>.01){
-    float under=smoothstep(-30.,24.,rest.y-.78*rest.x-200.);
-    shaded=mix(vec3(.053,.375,.689),vec3(.61,.61,.616),under);
+  if(part==0 && max(cover.g,cover.b)>0.){
+    // Continue the curved blue/ivory boundary behind the near flipper.
+    // Light falls off towards the tail and at the shoulder socket.
+    float x=rest.x-735.;
+    float edge=750.+.95*x-.0019*x*x;
+    float ivory=smoothstep(-6.,7.,rest.y-edge);
+    float side=smoothstep(650.,950.,rest.x);
+    float bottom=smoothstep(847.,961.,rest.y);
+    vec3 chest=mix(vec3(.625,.68,.78),vec3(.56,.565,.58),smoothstep(720.,817.,rest.y));
+    chest+=bottom*vec3(-.05,.04,.04);
+    vec3 white=mix(chest,vec3(.34,.526,.65)+bottom*vec3(.12,.09,0.),side);
+    vec3 blue=mix(vec3(.02,.39,.74),vec3(.01,.35,.655),smoothstep(755.,863.,rest.y));
+    vec2 joint=(rest.xy-vec2(696.,802.))/vec2(84.,74.);
+    float occlusion=1.-.18*exp(-dot(joint,joint));
+    vec3 skin=mix(blue,white,ivory)*occlusion;
+    if(cover.b>0.)skin=mix(vec3(.96,.93,.95),vec3(.736,.744,.775),smoothstep(565.,788.,rest.y));
+    shaded=skin*(1.+.22*change);
+  }else if(part==2||part==3){
+    float light=smoothstep(-.8,1.,radial.y);
+    vec3 upper=part==2?vec3(.31,.68,.98):vec3(.16,.52,.88);
+    shaded=mix(vec3(.13,.345,.58),upper,light)*(1.+.22*change);
   }
   // The supplied view is the bind-pose texture. Only the unseen side and
   // occluded joints use reconstructed materials.
-  float visible=smoothstep(-.26,0.,radial.x);
+  float visible=smoothstep(-.38,-.09,radial.x);
   vec3 original=ref.rgb*(1.+.26*change);
   color=vec4(mix(shaded,original,area*visible*smoothstep(.02,.84,ref.a)),1.);
 }`;
@@ -300,10 +316,12 @@ function coverage(){
   map.width=1536;map.height=1072;
   const c=map.getContext('2d');
   c.fillStyle='#000';c.fillRect(0,0,map.width,map.height);
+  // Feather the seam in bind space once, before any fin motion.
+  c.filter='blur(9px)';
   c.fillStyle='lime';
-  c.fill(new Path2D('M656 792 C661 733 730 734 809 771 Q876 805 944 926L967 1020H765 Q655 907 656 792Z'));
+  c.fill(new Path2D('M656 792 C661 733 730 734 809 771 Q876 805 944 926L990 1030H798 L757 958 C719 928 659 864 656 792Z'));
   c.fillStyle='blue';
-  c.fill(new Path2D('M50 520L222 567C220 625 270 703 344 769L215 783L53 681Z'));
+  c.fill(new Path2D('M50 520L222 567C220 625 270 703 344 769L352 793L45 729Z'));
   return map;
 }
 
@@ -342,7 +360,16 @@ export function createDolphin(canvas,sheet,expressionPainter){
     gl.uniform1i(gl.getUniformLocation(program,name),unit);
   }
   texture('regions',1,coverage());
-  texture('artwork',0,sheet);
+  // Extend edge texels under the silhouette so turning a rounded surface
+  // never samples transparent black along its rim.
+  const padded=document.createElement('canvas');
+  padded.width=sheet.width; padded.height=sheet.height;
+  const ctx=padded.getContext('2d');
+  ctx.filter='blur(8px)';
+  ctx.drawImage(sheet,0,0);
+  ctx.filter='none';
+  ctx.drawImage(sheet,0,0);
+  texture('artwork',0,padded);
   const paint=expressionPainter(sheet,(patch,x,y)=>{
     gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,patch);
   });
