@@ -64,6 +64,29 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/'desktop.png'),full_page=True)
     check('87 distinct physical key codes',page.locator('.kb-key').count()==87 and page.locator('.kb-key').evaluate_all('(els)=>new Set(els.map(e=>e.dataset.code)).size')==87)
     check('shared menu and theme switch visible',page.locator('.fn-header').evaluate('(e)=>e.offsetHeight===64') and page.locator('#ocean-toggle').is_visible())
+    # Scrub every CSS transition to the same instant. Measuring the actual
+    # tint catches a discrete background-image swap hidden by an opacity fade.
+    for target in ['night','day']:
+        synced=page.evaluate('''target=>{
+            const controls=[...document.querySelectorAll('.panel,.metric,.input-wrap,.passage,#duration,#motionToggle,#refresh,#reset')];
+            const red=el=>parseInt(getComputedStyle(el).backgroundColor.split('(')[1],10);
+            const water=()=>Number(getComputedStyle(document.body,'::before').opacity);
+            const before=controls.map(red);
+            document.querySelector('#ocean-toggle').click();
+            const changes=document.getAnimations().filter(a=>a instanceof CSSTransition);
+            const sea=changes.find(a=>a.effect.target===document.body && a.transitionProperty==='opacity');
+            if(!sea || document.documentElement.dataset.ocean!==target) return false;
+            const samples=[0,.25,.4,.65].map(f=>{
+                for(const a of changes){a.pause();a.currentTime=f*sea.effect.getTiming().duration}
+                return {progress:target==='night'?water():1-water(),colors:controls.map(red)};
+            });
+            for(const a of changes) a.finish();
+            const after=controls.map(red);
+            return controls.length>=10 && samples[0].progress===0 && samples[1].progress>0 && samples[3].progress<1 &&
+                   samples.every(({progress,colors})=>colors.every((value,i)=>
+                      before[i]!==after[i] && Math.abs(value-before[i]-(after[i]-before[i])*progress)<1.1));
+        }''',target)
+        check('typing surfaces transition with ocean to '+target,synced)
     check('no horizontal overflow',page.evaluate('document.documentElement.scrollWidth===innerWidth'))
     check('desktop fits 1440x900 viewport',page.evaluate('document.documentElement.scrollHeight<=innerHeight'))
     check('practice text enlarged at desktop size',page.locator('#passage').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)>=22'))

@@ -94,28 +94,65 @@ body.fn-practice::before{background:linear-gradient(#020c28df,#06244bce 55%,#021
 [data-ocean=night] .fn-practice{color-scheme:dark;color:#d6eeff}
 [data-ocean=night] .scene{filter:brightness(.58) saturate(.85)}
 [data-ocean=night] .brand img{filter:brightness(.86) drop-shadow(0 4px 8px #00163180)}
-[data-ocean=night] .panel,[data-ocean=night] #dialog{
-  background:linear-gradient(150deg,#112f4d,#091d36);border-color:#377599;color:#d6eeff;
-  box-shadow:inset 0 0 0 2px #a0daff1a,0 12px 38px #0005
+/* Gradients switch discretely. Keep the day highlights and animate a
+   solid tint beneath them. White leaves the original artwork unchanged. */
+.fn-practice :where(.panel,#dialog,.metric,.settings button,#reset,.result-actions button:not(.primary),#close,.passage){
+  background-color:#fff;background-blend-mode:multiply
 }
-[data-ocean=night] .fn-practice :is(.metric,.result-grid div,.settings select,.shell button.small-button,#reset,.result-actions button:not(.primary),#close){
-  background:linear-gradient(#1c4264,#12304e);color:#dff5ff;border-color:#41759a;
-  box-shadow:inset 0 1px #b4e8ff14,0 2px 0 #061934
+[data-ocean=night] .fn-practice :is(.panel,#dialog){
+  background-color:#103052;border-color:#377599;
+  box-shadow:inset 0 0 0 2px #a0daff1a,inset 0 0 transparent,0 0 transparent,0 12px 38px #0005
 }
+[data-ocean=night] .fn-practice #dialog{box-shadow:0 0 transparent,0 12px 38px #0005}
+[data-ocean=night] .fn-practice :is(.metric,.result-grid div,.settings select,.settings button,#reset,.result-actions button:not(.primary),#close){
+  background-color:#1a3b5d;border-color:#41759a;box-shadow:var(--control-shadow,0 2px 0 #061934)
+}
+.fn-practice .metric{--control-shadow:inset 0 1px #b4e8ff14,0 2px 0 #061934}
 [data-ocean=night] .fn-practice :is(.passage,.input-wrap){
-  background:#071930;border-color:#366387;box-shadow:inset 0 2px 6px #0003
+  background-color:#071930;border-color:#366387;box-shadow:inset 0 2px 6px #0003
 }
 [data-ocean=night] .input-wrap:focus-within{border-color:#7fdcff;box-shadow:0 0 0 3px #40a9ff2e}
-[data-ocean=night] .fn-practice :is(.value,.counts strong,.result-grid strong,.result-header h2){color:#80e8ff}
-[data-ocean=night] .fn-practice :is(#wordWrong,#rWrong,.extra-notice){color:#ff9bb1}
-[data-ocean=night] .fn-practice :is(.input-wrap input,.letter.pending){color:#e4f5ff}
-[data-ocean=night] .input-wrap input::placeholder,[data-ocean=night] .fn-practice :is(.notice:not(.extra-notice),.result-note){color:#aac9e1}
-[data-ocean=night] .fn-practice .word.current .letter.pending{color:#102852}
-[data-ocean=night] .word.completed{background:#113858}
-[data-ocean=night] .word.incorrect{background:#481e37}
 [data-ocean=night] .keyboard-slot{filter:brightness(.83)}
+
+/* Keep words legible while the surfaces cross mid-tone. The ink follows
+   the same reversible timeline, without a separate timer per word. */
+@property --practice-night{syntax:"<percentage>";inherits:false;initial-value:0%}
+.fn-practice :is(.panel,#dialog){
+  --practice-night:0%;
+  --progress:var(--practice-night);
+  --ink:clamp(0%,(var(--practice-night) - 56%) * 50,100%);
+  --dusk:clamp(0%,min((var(--practice-night) - 18%) * 3,(94% - var(--practice-night)) * 3),100%);
+  --contrast:color-mix(in srgb,#000c1c,#fff var(--ink));
+  --label:color-mix(in srgb,#092768,#d6eeff var(--ink))
+}
+[data-ocean=night] .fn-practice :is(.panel,#dialog){--practice-night:100%}
+.fn-practice :is(.settings button,#reset,.result-actions button:not(.primary),#close){
+  --label:color-mix(in srgb,#07368b,#dff5ff var(--ink))
+}
+.fn-practice :is(.value,.counts strong,.result-grid strong,.result-header h2){--label:color-mix(in srgb,#0049ce,#80e8ff var(--ink))}
+.fn-practice :is(#wordWrong,#rWrong,.extra-notice){--label:color-mix(in srgb,#d31440,#ff9bb1 var(--ink))}
+.fn-practice .input-wrap input{--label:color-mix(in srgb,#0b2d6e,#e4f5ff var(--ink))}
+.fn-practice .input-wrap input::placeholder{--label:color-mix(in srgb,#657b9c,#aac9e1 var(--ink))}
+.fn-practice :is(.notice:not(.extra-notice),.result-note){--label:color-mix(in srgb,#234b83,#aac9e1 var(--ink))}
+.fn-practice :is(.panel,#dialog,.settings select,.settings button,#reset,.result-actions button:not(.primary),#close,
+                 .value,.counts strong,.result-grid strong,.result-header h2,.input-wrap input,.notice,.result-note),
+.fn-practice .input-wrap input::placeholder{
+  color:color-mix(in srgb,var(--label),var(--contrast) var(--dusk))
+}
+.fn-practice .letter.pending{color:inherit}
+.fn-practice .word.current .letter.pending{color:#102852}
+.fn-practice .word.completed{background-color:color-mix(in srgb,#e7f4ff,#113858 var(--progress))}
+.fn-practice .word.incorrect{background-color:color-mix(in srgb,#fff0f1,#481e37 var(--progress))}
 @media(prefers-reduced-motion:no-preference){
   .fn-practice :is(.scene,.keyboard-slot,.brand img){transition:filter var(--tide)}
+  .fn-practice :is(.panel,#dialog,.metric,.result-grid div,.settings select,.settings button,
+                   #reset,.result-actions button:not(.primary),#close,.passage,.input-wrap){
+    transition:background-color var(--tide),border-color var(--tide),box-shadow var(--tide),--practice-night var(--tide),transform .12s
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .fn-practice :is(.settings button,#reset,.result-actions button,#close){transition:none}
 }
 
 /* Leave room for the shared 64px header and both contact links on desktop. */
