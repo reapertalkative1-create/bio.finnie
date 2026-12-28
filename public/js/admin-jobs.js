@@ -43,6 +43,55 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=optional-division-1';
       saveLink.textContent='Lưu liên kết';
     }
   };
+  const tg = $('telegramLinks'), tgHR = $('telegramHR'), tgChannel = $('telegramChannel');
+  const tgSave = $('telegramSave'), tgMessage = $('telegramMessage');
+  const contactsAPI = '/api/admin/telegram-links';
+  let tgRevision, tgRequest = 0, tgSaving = false;
+  $('telegramNav').onclick = async event => {
+    event.preventDefault();
+    if (tg.open) return;
+    const id = ++tgRequest;
+    tgHR.value = tgChannel.value = '';
+    tgHR.disabled = tgChannel.disabled = tgSave.disabled = true;
+    tgMessage.textContent = 'Đang tải liên kết…';
+    tg.showModal();
+    try {
+      const data = await request(contactsAPI);
+      if (!tg.open || id!==tgRequest) return;
+      tgRevision = data.version;
+      tgHR.value = data.hr;
+      tgChannel.value = data.channel;
+      tgMessage.textContent = '';
+      tgHR.disabled = tgChannel.disabled = tgSave.disabled = false;
+      if (matchMedia('(pointer:fine)').matches) tgHR.select();
+    } catch (err) {
+      if (id===tgRequest) tgMessage.textContent = err.message;
+    }
+  };
+  $('telegramClose').onclick = $('telegramCancel').onclick = () => tg.close();
+  tg.oncancel = event => { if (tgSaving) event.preventDefault(); };
+  $('telegramForm').onsubmit = async event => {
+    event.preventDefault();
+    if (tgSave.disabled) return;
+    tgMessage.textContent = '';
+    tgSaving = tgHR.disabled = tgChannel.disabled = tgSave.disabled =
+      $('telegramCancel').disabled = $('telegramClose').disabled = true;
+    tgSave.textContent = 'Đang lưu…';
+    try {
+      const result = await request(contactsAPI, {method:'PUT', body:JSON.stringify({
+        hr:tgHR.value, channel:tgChannel.value, version:tgRevision
+      })});
+      try { localStorage.setItem('finnie.telegram.version',String(result.version)); } catch {}
+      tg.close();
+      notify('Đã cập nhật Telegram HR và kênh tuyển dụng.');
+    } catch (err) {
+      tgMessage.textContent = err.message;
+    } finally {
+      tgSaving = tgHR.disabled = tgChannel.disabled = tgSave.disabled =
+        $('telegramCancel').disabled = $('telegramClose').disabled = false;
+      tgSave.textContent = 'Lưu liên kết';
+    }
+  };
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const pageSize = 6;
   const divisionFilter = $('divisionFilter');

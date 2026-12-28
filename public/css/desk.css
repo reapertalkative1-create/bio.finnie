@@ -222,3 +222,32 @@ body:has(#jobEditor[open]){overflow:hidden}
 .link-actions a{color:var(--accent);font-weight:800;text-decoration:none}
 .link-actions a:hover{text-decoration:underline}
 @media(max-width:420px){.job-desk .sec-dialog :is(.sec-head,.sec-content){padding-inline:16px}.link-actions{font-size:13px}}
+
+/* Public Telegram settings */
+.job-desk #telegramLinks{width:min(540px,calc(100vw - 26px));color:#123a5a;background:white}
+.job-desk #telegramClose{display:grid;place-items:center}
+#telegramHint,#telegramLinks small{color:#516c81;font-size:13px;line-height:1.5}
+#telegramHint{margin:0}
+.job-desk #telegramLinks label{display:flex;align-items:center;gap:8px;margin:20px 0 7px}
+#telegramLinks label svg{width:20px;height:20px;stroke:#047dba;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#telegramLinks input{background:#f7fbff;color:#123a5a}
+#telegramLinks small{display:block;margin-top:6px}
+#telegramLinks .link-actions{justify-content:flex-end;padding-top:16px;border-top:1px solid #dbe7f1}
+#telegramLinks .link-actions button{padding:11px 17px}
+#telegramCancel{background:#edf4f8;color:#204960}
+#telegramMessage{font-size:14px;color:#a52a43;margin:10px 0 0}
+#telegramMessage:empty{display:none}
+@media(min-width:791px) and (max-width:1220px){
+  .job-desk .desk-header .desk-switch a{padding:9px 7px;font-size:13px;gap:4px}
+}
+@media(min-width:791px) and (max-width:960px){
+  body.job-desk .desk-header{padding-inline:12px;gap:6px}
+  .job-desk .desk-header .desk-switch a{padding-inline:5px}
+  .job-desk .desk-header .desk-switch svg{display:none}
+  .job-desk .desk-header .desk-brand{font-size:15px}
+}
+@media(max-width:540px){
+  .job-desk .desk-header .desk-switch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .job-desk .desk-header .desk-switch a{grid-column:span 2;min-width:0;padding:8px 2px;font-size:12px}
+  .job-desk .desk-header .desk-switch a:nth-child(-n+2){grid-column:span 3}
+}

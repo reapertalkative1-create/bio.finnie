@@ -43,7 +43,12 @@ function fixture(t) {
       },
       async delete(key){files.delete(key)}
     },
-    ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}
+    ASSETS:{fetch:async req=>{
+      const path=new URL(req.url).pathname;
+      return new Response(['/home.html','/typing/index.html'].includes(path)
+        ? readFileSync(new URL('../public'+path,import.meta.url)) : path,
+        {headers:{ETag:'static', 'Content-Type':'text/html; charset=utf-8'}});
+    }}
   };
   function get(path,role='guest',extra={},method='GET',body) {
     return worker.fetch(new Request('https://test.invalid'+path,{method,headers:{...headers[role],...extra},body}),env,{});
@@ -285,4 +290,53 @@ test('Dolphin greetings are public, versioned and editable only by an admin',asy
   assert.equal((await save({...fixed,version:1})).status,409);
   assert.deepEqual(await read(),{...data,version:2});
   assert.deepEqual(await (await get(path,'admin')).json(),await read());
+});
+
+test('Telegram links use one versioned admin setting for every public page and label',async t=>{
+  const {get,db}=fixture(t);
+  const api='/api/admin/telegram-links', publicApi='/api/telegram-links';
+  const update=(data,role='admin',headers={'X-Finnie-Request':'1'},path=api)=>
+    get(path,role,headers,'PUT',JSON.stringify(data));
+  const saved=async()=> (await get(publicApi)).json();
+  const data={hr:'@Finnie_New',channel:'t.me/Career_New',version:0};
+  const original={hr:'https://t.me/finnhr',channel:'https://t.me/vieclamonl_finn',version:0};
+  assert.deepEqual(await saved(),original);
+  assert.equal((await get(api)).status,401);
+  assert.equal((await update(data,'staff')).status,403);
+  assert.equal((await update(data,'admin',{})).status,403);
+  assert.equal((await update(data,'admin',{'X-Finnie-Request':'1',Origin:'https://another.test'})).status,403);
+  assert.equal((await update(data,'admin',undefined,publicApi)).status,405);
+  for (const bad of ['','https://evil.test/bad','https://t.me.bad.test/hello','https://t.me@bad.test/hi','@<b>hi','javascript:alert(1)','https://t.me/a/../../foo','https://t.me/abc" onclick="x','https://t.me/abc\r\nLocation:x']) {
+    assert.equal((await update({...data,hr:bad})).status,400);
+    assert.equal((await update({...data,channel:bad})).status,400);
+  }
+  assert.deepEqual(await saved(),original);
+  assert.equal((await update(data)).status,200);
+  const next={hr:'https://t.me/Finnie_New',channel:'https://t.me/Career_New',version:1};
+  assert.deepEqual(await saved(),next);
+  assert.equal((await update(data)).status,409);
+  for(const [path,hr,channel] of [
+    ['/',15,4],['/index.html',15,4],['/home.html',15,4],['/typing/',2,1],['/typing/index.html',2,1],
+    ['/cv',1,0],['/cv/',1,0],['/cv-christmas.html',1,0],['/cv-tet.html',1,0],['/cv-default.html',1,0]
+  ]) {
+    const r=await get(path);
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get('Cache-Control'),'no-store');
+    assert.equal(r.headers.get('etag'),null);
+    const html=await r.text();
+    assert.equal(html.split('href="'+next.hr+'"').length-1,hr,path+' HR');
+    assert.equal(html.split('href="'+next.channel+'"').length-1,channel,path+' channel');
+    assert.doesNotMatch(html,/t\.me\/finnhr|@finnhr|vieclamonl_finn|href="\/go\/telegram\//i);
+    if(path==='/') {
+      assert.match(html,/>@Finnie_New<\/span>/);
+      assert.match(html,/>@Career_New<\/span>/);
+      assert.match(html,/>https:\/\/t.me\/Finnie_New<\/span>/);
+    }
+    if(path==='/cv')assert.ok(html.includes('https://hr.ontop-system.site/r/VdVzVFxlNm'));
+  }
+  assert.equal((await update({...next,channel:'https://t.me/+Example_invite-123'})).status,200);
+  assert.equal((await get('/go/telegram/hr')).headers.get('Location'),next.hr);
+  assert.equal((await get('/go/telegram/channel')).headers.get('Location'),'https://t.me/+Example_invite-123');
+  assert.ok((await (await get('/')).text()).includes('>https://t.me/+Example_invite-123</span>'));
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM site_telegram_links').get().n,1);
 });

@@ -96,8 +96,8 @@ test('Home groups the four FINNIE support topics and retains the HR contact link
   assert.ok(block);
   assert.deepEqual([...block.matchAll(/<details name="support" id="([^"]+)"/g)].map(m => m[1]),
     ['ung-vien', 'nhan-vien', 'huong-dan', 'contact']);
-  assert.match(block, /href="https:\/\/t.me\/finnhr"/);
-  assert.match(block, /href="https:\/\/t.me\/vieclamonl_finn"/);
+  assert.match(block, /href="\/go\/telegram\/hr"/);
+  assert.match(block, /href="\/go\/telegram\/channel"/);
   assert.match(block, /href="\/cv"/);
   assert.doesNotMatch(block, /8k/i);
   for (const file of ['assets/finnie-shield.webp', 'css/support.css', 'js/support.js']) {
@@ -126,7 +126,7 @@ test('Full homepage articles have working local contents links and keep all four
       assert.deepEqual(steps.map(s=>Number(s[1])),[1,2,3,4,5,6,7,8]);
       steps.forEach((step,i)=>assert.match(step[2],expected[i]));
       assert.match(article,/href="\/cv"/);
-      assert.match(article,/href="https:\/\/t.me\/finnhr"/);
+      assert.match(article,/href="\/go\/telegram\/hr"/);
     } else {
       assert.ok(article.replace(/<[^>]+>/g,'').length > 3000);
     }

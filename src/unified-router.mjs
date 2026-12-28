@@ -1,5 +1,6 @@
 import {currentCVLink, defaultCVLink} from './cv-link.mjs';
 import {renderCVFrame} from './cv-frame.mjs';
+import {readTelegramLinks,renderTelegramLinks} from './telegram-links.mjs';
 const ontopOrigin = new URL(defaultCVLink).origin;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -16,9 +17,21 @@ async function asset(req, env, path) {
   if (!['GET','HEAD'].includes(req.method)) return new Response('Method not allowed', {status: 405, headers:{Allow:'GET, HEAD',...SECURITY}});
   const target = new URL(req.url);
   target.pathname = path;
-  const res = await env.ASSETS.fetch(new Request(target, {method: req.method, headers:req.headers}));
+  const contacts = path==='/home.html' || path==='/typing/index.html';
+  // Do not reuse an asset ETag or a partial response for database-backed HTML.
+  const request = new Request(target, {method:req.method, headers:contacts ? {} : req.headers});
+  const [res,links] = await Promise.all([
+    env.ASSETS.fetch(request),
+    contacts && req.method==='GET' ? readTelegramLinks(env.DB).catch(()=>null) : null
+  ]);
   const headers = new Headers(res.headers);
   for (const [key,value] of Object.entries(SECURITY)) headers.set(key,value);
+  if (contacts && res.ok) {
+    headers.set('Cache-Control','no-store');
+    for (const key of ['etag','last-modified','content-encoding','content-length','accept-ranges'])
+      headers.delete(key);
+    return new Response(req.method==='HEAD' ? null : renderTelegramLinks(await res.text(),links), {headers});
+  }
   if (path.endsWith('.html')) headers.set('Cache-Control','no-cache');
   return new Response(req.method === 'HEAD' ? null : res.body, {status:res.status,headers});
 }
@@ -27,18 +40,28 @@ export function createUnifiedWorker(cv) {
     async fetch(req, env, ctx) {
       const url = new URL(req.url), p = url.pathname;
       if (p === '/' || p === '/index.html' || p === '/home.html') return asset(req,env,'/home.html');
+      // A transient DB error must not send applicants to an obsolete contact.
+      if (p==='/go/telegram/hr' || p==='/go/telegram/channel') {
+        const headers={...SECURITY,'Cache-Control':'no-store'};
+        if (!['GET','HEAD'].includes(req.method)) return new Response(null,{status:405,headers:{...headers,Allow:'GET, HEAD'}});
+        const links=await readTelegramLinks(env.DB).catch(()=>null);
+        if (!links) return new Response(req.method==='HEAD'?null:'Chưa thể tải liên kết Telegram. Vui lòng thử lại.',{status:503,headers});
+        return new Response(null,{status:302,headers:{...headers,Location:p.endsWith('/hr')?links.hr:links.channel}});
+      }
       if (p === '/home.css' || p === '/home.js' || p === '/home-hero.webp') return asset(req,env,p);
       if (['/cv','/cv/','/cv-default.html','/cv-christmas.html','/cv-tet.html'].includes(p)) {
         if (!['GET','HEAD'].includes(req.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
         const headers={...SECURITY,'Cache-Control':'no-store'};
         try {
-          const location=await currentCVLink(env.DB,url.origin);
+          const [location,links]=await Promise.all([
+            currentCVLink(env.DB,url.origin), readTelegramLinks(env.DB).catch(()=>null)
+          ]);
           // Keep other admin-configured providers on their own sites.
           if (new URL(location).origin !== ontopOrigin)
             return new Response(null,{status:302,headers:{...headers,Location:location}});
           headers['Content-Type']='text/html; charset=utf-8';
           headers['Content-Security-Policy'] += '; frame-src ' + ontopOrigin;
-          return new Response(req.method==='HEAD' ? null : renderCVFrame(location), {headers});
+          return new Response(req.method==='HEAD' ? null : renderTelegramLinks(renderCVFrame(location),links), {headers});
         } catch {
           return new Response(req.method==='HEAD'?null:'Chưa thể mở trang tạo CV. Vui lòng thử lại.',{status:503,headers});
         }

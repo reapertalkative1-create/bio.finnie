@@ -1,6 +1,7 @@
 import {greetings} from './greetings.mjs';
 import {benefits} from './benefits.mjs';
 import {editCVLink} from './cv-link.mjs';
+import {telegramLinks} from './telegram-links.mjs';
 import {jobRoute} from './jobs.mjs';
 import {CHRISTMAS_URL,christmasAsset} from './christmas-asset.mjs';
 import {TET_URL,tetAsset} from './tet-asset.mjs';
@@ -130,6 +131,11 @@ async function route(req,e,ctx){const u=new URL(req.url),p=u.pathname,m=req.meth
    if(p==='/api/admin/benefits')await auth(req,e,true);
    else if(m!=='GET')throw error(405,'Thao tác không hợp lệ.');
    return benefits(req,e.DB,{error,json,bounded});
+ }
+ if(p==='/api/telegram-links' || p==='/api/admin/telegram-links'){
+   if(p==='/api/admin/telegram-links')await auth(req,e,true);
+   else if(m!=='GET')throw error(405,'Thao tác không hợp lệ.');
+   return telegramLinks(req,e.DB,{bounded,error,json});
  }
  if(p==='/api/admin/cv-link'){
    await auth(req,e,true);

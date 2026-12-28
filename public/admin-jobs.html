@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/dialog.css">
 <link rel="stylesheet" href="/css/security.css">
-<link rel="stylesheet" href="/css/desk.css?rev=job-divisions-1">
+<link rel="stylesheet" href="/css/desk.css?rev=contacts-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/jd-batch.css?rev=1"><link rel="stylesheet" href="/css/benefits.css?rev=2">
 <script defer src="/js/benefits.js?rev=1"></script>
@@ -18,6 +18,7 @@
     <a href="/admin/jobs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 5 18 0M12 13v3"/></svg>Quản lý việc làm</a>
     <a id="benefitsNav" href="#phuc-loi" aria-haspopup="dialog" aria-label="Chế độ phúc lợi"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C12 5 10 2 7.5 2a3 3 0 0 0 0 6H12Zm0 0c0-3 2-6 4.5-6a3 3 0 0 1 0 6H12Z"/></svg>Phúc lợi</a>
     <a id="greetingsNav" href="#loi-chao" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18l-5 3V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5zM8 9h8m-8 4h5"/></svg>Lời chào</a>
+    <a id="telegramNav" href="#telegramLinks" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 3-7 18-4.1-7.4L3 9.5 21.5 3Zm0 0L10.4 13.6"/></svg>Telegram</a>
     <a href="#cvLink" id="cvLinkNav"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 15l6-6m-5-3 2-2a5 5 0 1 1 7 7l-3 3m-2 4-2 2a5 5 0 1 1-7-7l3-3"/></svg>Link tạo CV</a>
   </nav>
   <nav class="admin-nav"><button class="v5-nav" id="securityNav" type="button">Bảo mật</button><button class="v5-nav" id="logout" type="button">Đăng xuất</button></nav>
@@ -61,6 +62,30 @@
  <label for="secConfirm">Xác nhận mật khẩu mới</label><input id="secConfirm" class="cv-input" type="password" minlength="8" maxlength="200" autocomplete="new-password">
  <div id="secOtpRow" hidden><label for="secCode">Mã xác thực hiện có</label><input id="secCode" class="cv-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
  <button id="secSave" type="submit" class="btn-export-sm" disabled>Lưu thay đổi</button></form><p id="secError" class="admin-error" role="alert"></p></div>
+</dialog>
+<dialog id="telegramLinks" class="sec-dialog" aria-labelledby="telegramTitle" aria-describedby="telegramHint">
+  <form id="telegramForm" autocomplete="off">
+    <header class="sec-head">
+      <div><span class="sec-kicker">FINNIE HR</span><h2 id="telegramTitle">Liên kết Telegram</h2></div>
+      <button type="button" id="telegramClose" class="sec-close" aria-label="Đóng">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="sec-content">
+      <p id="telegramHint">Áp dụng cho trang chủ, chi tiết việc làm, chính sách, Đánh máy và thanh menu Tạo CV.</p>
+      <label for="telegramHR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l7 3.5 4 7L21 3ZM10 13.5 21 3"/></svg>Telegram HR</label>
+      <input id="telegramHR" type="text" required maxlength="256" placeholder="https://t.me/username" autocapitalize="none" spellcheck="false" aria-describedby="hrHelp" disabled>
+      <small id="hrHelp">Nhập @username hoặc đường dẫn nhắn tin trực tiếp.</small>
+      <label for="telegramChannel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v5h5l12 4V5L8 10H3Zm5 0v5m-3 0 2 6h4l-2-5"/></svg>Kênh tuyển dụng</label>
+      <input id="telegramChannel" type="text" required maxlength="256" placeholder="https://t.me/kenhtuyendung" autocapitalize="none" spellcheck="false" aria-describedby="channelHelp" disabled>
+      <small id="channelHelp">Nhập @username, link kênh công khai hoặc link mời. Link đã lưu sẽ hiển thị công khai.</small>
+      <p id="telegramMessage" role="alert"></p>
+      <div class="link-actions">
+        <button type="button" id="telegramCancel">Hủy</button>
+        <button type="submit" class="desk-primary" id="telegramSave" disabled>Lưu liên kết</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 <dialog id="cvLink" class="sec-dialog" aria-labelledby="cvLinkTitle">
   <form id="cvLinkForm">
@@ -195,5 +220,5 @@
 <script src="/js/jd-reader.js?rev=1"></script>
 <script src="/js/jd-word.js?rev=1"></script>
 <script src="/js/security.js"></script>
-<script type="module" src="/js/admin-jobs.js?rev=optional-division-1"></script>
+<script type="module" src="/js/admin-jobs.js?rev=contacts-1"></script>
 </body></html>

@@ -1,7 +1,3 @@
-
-// Các công cụ FINNIE chạy chung domain với trang chủ.
-const LINKS={cv:"/cv",typing:"/typing/",channel:"https://t.me/vieclamonl_finn",hr:"https://t.me/finnhr"};
-document.querySelectorAll("[data-link]").forEach(a=>{a.href=LINKS[a.dataset.link]});
 (() => {
   const $ = id => document.getElementById(id);
   const grid = $('job-grid'), q = $('query'), cat = $('category'), dialog = $('job-dialog');
