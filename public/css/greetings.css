@@ -27,7 +27,7 @@
   border-radius:16px;background:#005986 url(/assets/finnie-reef.webp) 69% center/cover;
 }
 #greetMascot{position:absolute;bottom:-4%;width:49%;height:auto;max-height:64%;object-fit:contain;left:2%;transform:scaleX(-1)}
-#greetings .greet-sea .finnie-hello{position:absolute;top:25%;left:59%;transform:translate(-50%,-50%);max-width:74%;font-size:15px;--pointer:27%}
+#greetings .greet-sea .finnie-hello{position:absolute;top:25%;left:59%;translate:-50% -50%;max-width:74%;font-size:15px;--pointer:27%}
 #greetings .greet-sea .finnie-hello.long{font-size:13px;top:30%;max-width:88%;left:50%}
 #greetings label,#greetings strong{display:block;font-size:14px;font-weight:850}
 #greetings small{display:block;font-size:12.5px;line-height:1.45;color:#526d83}
@@ -55,8 +55,8 @@
 #greetings .greet-tabs [data-panel=Words]{display:none}
 #greetings .bubble-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
 #greetings .bubble-grid button{
-  position:relative;min-width:0;padding:8px 2px 12px;border:1px solid var(--line);
-  height:64px;border-radius:12px;background:#f6f9fc;
+  position:relative;min-width:0;padding:9px 6px;border:1px solid var(--line);
+  height:76px;border-radius:13px;background:linear-gradient(155deg,#fbfdff,#f1f6fb);
 }
 #greetings .bubble-grid button[aria-pressed=true],#greetings #greetPalettes button[aria-pressed=true]{
   border-color:#0085c9;box-shadow:inset 0 0 0 1px #0085c9;background:#e7f7ff
@@ -65,11 +65,56 @@
   content:'✓';display:grid;place-items:center;position:absolute;right:-3px;top:-4px;
   width:17px;height:17px;color:white;background:#007db9;border:2px solid white;border-radius:50%;font:800 12px/1 system-ui;
 }
-#greetings .bubble-grid .finnie-hello{position:relative;font-size:12px;max-width:100%;white-space:nowrap;pointer-events:none}
+#greetings .bubble-grid .finnie-hello{position:relative;font-size:12px;max-width:96%;white-space:normal;pointer-events:none}
 #greetings #greetEffects{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
-#greetings #greetEffects button{padding:8px;gap:10px;color:#194461}
-#greetings #greetEffects button::before{content:'';height:13px;width:13px;border:1.6px solid #93aabe;border-radius:50%;box-shadow:inset 0 0 0 3px #fff;background:white}
-#greetings #greetEffects button[aria-pressed=true]::before{border-color:#0080bd;background:#0080bd}
+#greetings #greetEffects button{height:55px;padding:6px 9px;gap:10px;color:#194461;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.25;font-size:13px}
+#greetings .motion-mark{
+  display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;
+  background:hsl(var(--hue) 70% 94%);color:hsl(var(--hue) 64% 41%);overflow:hidden
+}
+#greetings .motion-mark>b{
+  --a:currentColor;--bubble-accent:currentColor;position:relative;
+  width:11px;height:11px;background:currentColor;border-radius:100%;box-shadow:inset -2px -2px #032d5a25,inset 2px 2px #ffffff4d
+}
+#greetings .motion-mark>b::after{content:"";position:absolute;inset:-5px;border:1.5px dashed currentColor;border-radius:50%;opacity:.5}
+#greetings [data-effect=none] .motion-mark>b{border-radius:3px}
+#greetings .greet-tools{display:grid;grid-template-columns:1fr 35% auto;gap:9px;margin-top:10px}
+#greetings .greet-tools input,#greetings .greet-tools select{
+  box-sizing:border-box;width:100%;min-width:0;height:36px;border:1px solid #ccdeea;border-radius:10px;
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1.3;
+  background:white;color:#1d4863;padding:5px 8px
+}
+#greetings .greet-search{display:flex;position:relative;min-width:0;align-items:center}
+#greetings .greet-search svg{position:absolute;left:10px;width:16px;fill:none;stroke:#5a7a8e;stroke-width:2;pointer-events:none}
+#greetings .greet-search input{padding-left:32px}
+#greetings .greet-pages{display:flex;gap:5px;align-items:center;font-size:13px;color:#21526e;font-weight:850;font-variant-numeric:tabular-nums}
+#greetings .greet-pages span{min-width:43px;text-align:center;white-space:nowrap}
+#greetings .greet-pages button{width:34px;height:35px;padding:0}
+#greetings .greet-pages button:disabled{opacity:.45}
+#greetings .greet-empty{text-align:center;margin:40px auto;font-size:14px}
+#greetings .greet-empty button{margin:10px auto}
+#greetings .bubble-grid button[aria-pressed=true]::after{z-index:4}
+#greetSummary{font-size:14px;line-height:1.4;color:#175576;font-weight:850}
+#greetStatus:empty{display:none}
+#greetSave{margin-left:auto;flex:none}
+#greetings .greet-sea .finnie-hello[data-frame]{top:30%;max-width:72%}
+#greetings .greet-sea .finnie-hello[data-frame].long{top:39%;max-width:88%}
+#greetings .motion-mark[data-kind=bounce]>b{border-radius:60% 60% 40% 40%;height:10px}
+#greetings .motion-mark[data-kind=bounce]>b::after{inset:11px -2px auto;height:2px;border-radius:3px;background:currentColor;border:0}
+#greetings .motion-mark[data-kind=flight]>b{border-radius:100% 0;width:14px;height:9px;rotate:-15deg}
+#greetings .motion-mark[data-kind=flight]>b::after{inset:7px 12px auto -4px;border-style:solid;border-radius:4px}
+#greetings .motion-mark[data-kind=swim]>b{width:9px;height:9px;box-shadow:5px 4px 0 -1px currentColor,-5px -4px 0 -2px currentColor}
+#greetings .motion-mark[data-kind=fold]>b{border-radius:3px;rotate:32deg;box-shadow:3px 3px 0 #fff,4px 4px 0 currentColor}
+#greetings .motion-mark[data-kind=fold]>b::after,#greetings .motion-mark[data-kind=swim]>b::after{display:none}
+#greetings .motion-mark[data-kind=open]>b{border-radius:2px;width:5px;margin-right:7px;box-shadow:7px 0 0 currentColor}
+#greetings .motion-mark[data-kind=open]>b::after{inset:-5px -12px -5px -5px}
+#greetings .motion-mark[data-kind=light]>b{background:white;box-shadow:0 0 7px 3px currentColor}
+#greetings .motion-mark[data-kind=firework]>b{height:6px;width:6px}
+#greetings .motion-mark[data-kind=firework]>b::after{inset:-7px;border-width:4px}
+#greetings .motion-mark[data-kind=orbit]>b::after{inset:0 -6px;rotate:-33deg;border-style:solid}
+#greetings .motion-mark[data-kind=outline]>b{background:none;border:2px solid;box-sizing:border-box;box-shadow:none}
+#greetings .motion-mark[data-kind=wind]>b{border-radius:85% 0}
+#greetings .motion-mark[data-kind=wind]>b::after{inset:-4px;border-radius:80% 0}
 #greetings #greetReset{font-size:13px;padding:6px 10px}
 #greetPalettes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 22px}
 #greetings #greetPalettes button{background:white;border:1px solid var(--line);border-radius:12px;padding:5px;gap:0;min-width:0}
@@ -98,7 +143,7 @@
   #greetings{width:min(570px,96vw);max-height:96dvh;border-radius:17px}
   #greetings :is(header,footer){padding:11px 15px}
   #greetings h2{font-size:18px}
-  #greetings .greet-layout{grid-template-columns:100%;grid-template-rows:clamp(100px,22dvh,188px) 42px minmax(0,1fr);grid-template-areas:"sea" "tabs" "tools";padding:12px 14px 0;gap:10px;overflow:hidden}
+  #greetings .greet-layout{grid-template-columns:100%;grid-template-rows:clamp(134px,20dvh,184px) 42px minmax(0,1fr);grid-template-areas:"sea" "tabs" "tools";padding:12px 14px 0;gap:10px;overflow:hidden}
   #greetings section,#greetings #greetWords{grid-area:tools;overflow:auto;align-self:stretch;overscroll-behavior:contain;padding:3px 4px 15px;min-height:0}
   #greetings .greet-tabs [data-panel=Words]{display:flex}
   #greetings .greet-tabs button{font-size:13px;gap:4px}
@@ -106,9 +151,10 @@
   #greetings .greet-sea .finnie-hello{font-size:14px;top:28%;left:57%}
   #greetings .greet-sea .finnie-hello.long{font-size:12px;top:34%}
   #greetings .bubble-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  #greetings .bubble-grid button{height:59px}
+  #greetings .bubble-grid button{height:61px}
   #greetings .bubble-grid .finnie-hello{font-size:11px}
   #greetings #greetEffects{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #greetings .greet-tools{gap:6px}
   #greetings .greet-auto{font-size:12px}
   #greetings :is(textarea,select){font-size:16px}
   #greetPalettes{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -117,8 +163,18 @@
   #greetings #greetCustom input[type=text]{font-size:13px;padding:6px 0}
   #greetings #greetSave{padding:10px 12px}
 }
-@media(max-width:410px){
+@media(max-width:560px){
+  #greetings .greet-tools{grid-template-columns:1fr auto}
+  #greetings .greet-tools .greet-search{grid-column:1/-1}
+  #greetings .greet-tools :is(input,select){font-size:16px}
+  #greetings .greet-tools select{font-size:13px}
+  #greetings .bubble-grid .finnie-hello{font-size:11.5px}
+  #greetings #greetEffects button{gap:7px;padding:6px;font-size:12px}
+  #greetings .motion-mark{width:26px;height:26px}
+  #greetSummary{font-size:12px}
   #greetings .bubble-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:410px){
   #greetings :is(.greet-line strong,.greet-auto){font-size:12px}
   #greetings .greet-line{gap:4px;flex-wrap:wrap}
   #greetings .greet-tabs button{font-size:12px}
@@ -134,5 +190,5 @@
 #greetings .greet-layout{flex:auto;height:555px}
 #greetings footer{position:relative;z-index:5}
 @media(max-width:850px){
-  #greetings .greet-layout{height:min(695px,78dvh)}
+  #greetings .greet-layout{height:min(715px,81dvh)}
 }

@@ -345,6 +345,27 @@ test('Telegram links use one versioned admin setting for every public page and l
   assert.equal(db.prepare('SELECT COUNT(*) n FROM site_telegram_links').get().n,1);
 });
 
+test('Chibi catalog contains 100 new frames and motions with unique names and recipes',async ()=>{
+  const {designs,effects,designGroups,effectGroups,greetingText}=await import('../public/js/bubble-styles.js');
+  const {moves}=await import('../public/js/greeting-effects.js');
+  const {collections}=await import('../public/js/chibi-styles.js');
+  for(const [options,groups,count] of [[designs,designGroups,124],[effects,effectGroups,113]]){
+    const ids=Object.values(groups).flat();
+    assert.equal(ids.length,count);
+    assert.equal(new Set(ids).size,count);
+    assert.deepEqual(ids,Object.keys(options));
+    assert.equal(new Set(Object.values(options).map(o=>Array.isArray(o)?o[0]:o)).size,count);
+  }
+  const styles=Object.values(collections).flatMap(Object.values);
+  const animations=Object.values(moves).flatMap(Object.values);
+  assert.equal(new Set(styles.map(s=>JSON.stringify(s.slice(4)))).size,100);
+  assert.equal(new Set(animations.map(s=>JSON.stringify(s.slice(1)))).size,100);
+  for(const [text,expected] of [
+    ['Chào 👋🏽 bạn 💕!','Chào bạn!'],['🇻🇳 Ứng tuyển 2026','Ứng tuyển 2026'],
+    ['👨‍👩‍👧‍👦 ❤️ 1️⃣',''],['Tiếng Việt 12/12 #1 *','Tiếng Việt 12/12 #1 *']
+  ])assert.equal(greetingText(text),expected);
+});
+
 test('Dolphin bubble presets, effects, custom colors and random choices round trip safely',async t=>{
   const {get}=fixture(t);
   const {initial,designs,effects,validStyle,colorsFor}=await import('../public/js/bubble-styles.js');
@@ -369,6 +390,9 @@ test('Dolphin bubble presets, effects, custom colors and random choices round tr
   assert.equal((await save(style)).status,200);
   assert.deepEqual(await read(),{...current,style,version:1});
   assert.equal((await save(initial)).status,409);
+  const next={...current,style:{...initial,design:'bunny',effect:'brightPop'},version:1};
+  assert.equal((await get('/api/admin/greetings','admin',{'X-Finnie-Request':'1','Content-Type':'application/json'},'PUT',JSON.stringify(next))).status,200);
+  assert.deepEqual(await read(),{...next,version:2});
 });
 
 test('Support editor loads the complete homepage, previews privately and saves atomically',async t=>{

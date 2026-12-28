@@ -1,5 +1,5 @@
 import {skin} from './finnie-skin.js';
-import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,resetEffect} from './bubble-styles.js';
+import {greetingText,designGroups,effectGroups,initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,resetEffect} from './bubble-styles.js?rev=chibi-1';
 (() => {
   'use strict';
   const dialog=document.getElementById('greetings');
@@ -54,30 +54,108 @@ import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,rese
     parent.append(b);
     return b;
   }
-  function choices(key,values,parent){
-    for(const [id,label] of Object.entries(values)){
-      const isDesign=key==='design';
-      const name=isDesign?label[0]:label;
-      const btn=button(parent,name,()=>{
-        style[key]=id;
-        if(isDesign){style.randomDesign=false;sampleDesign=id;}
-        else {style.randomEffect=false;sampleEffect=id;}
-        updateStyle(true);
-      });
-      btn.dataset[key]=id;
-      const chip=document.createElement('span');
-      chip.textContent=name;
-      if(isDesign){
-        chip.className='finnie-hello';
-        chip.dataset.side='above';
-        decorate(chip,{...initial,design:id});
-      }
-      btn.append(chip);
+  // Each tab keeps its own page and filters. A new visit starts with the
+  // saved item, then a varied selection so different styles are easy to see.
+  const featured={
+    design:['kitten','bunny','pow','beluga','princess','panda','bonbon','sprout','rocket','stringbear','angel','alien','rainbow','shark','berry','carnival'],
+    effect:['mochiHop','brightPop','paperPlane','softLand','loop8','silkPetal','doorL','cotton','solarOrbit','iris','bubbles','sonar','leaves','sugarPop','jellyWiggle']
+  };
+  const simplify=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').trim();
+  function picker(key,values,groups){
+    const shapes=key==='design';
+    const prefix=shapes?'Design':'Effect',noun=shapes?'mẫu':'hiệu ứng';
+    const grid=find(prefix+'s'),search=find(prefix+'Search'),group=find(prefix+'Group');
+    const prev=find(prefix+'Prev'),next=find(prefix+'Next'),pageLabel=find(prefix+'Page');
+    const number=find(shapes?'Total':'EffectTotal'),empty=find(prefix+'Empty');
+    const family=new Map(),names=Object.keys(groups);
+    for(const [name,ids] of Object.entries(groups)){
+      group.add(new Option(name+' ('+ids.length+')',name));
+      for(const id of ids)family.set(id,name);
     }
+    const all=Object.keys(values);
+    const newItems=all.filter(id=>family.get(id)!==names[0]);
+    group.add(new Option('Bộ mới ('+newItems.length+')','new'));
+    const label=id=>shapes?values[id][0]:values[id];
+    const compact=matchMedia('(max-width:560px)');
+    let page=0,order=all,perPage,results=[];
+    function draw(){
+      const pages=Math.max(1,Math.ceil(results.length/perPage));
+      page=Math.max(0,Math.min(page,pages-1));
+      const ids=results.slice(page*perPage,(page+1)*perPage);
+      number.textContent=results.length+' '+(shapes?'mẫu bong bóng':noun);
+      pageLabel.textContent=(page+1)+' / '+pages;
+      prev.disabled=page===0;
+      next.disabled=page===pages-1;
+      empty.hidden=ids.length>0;
+      grid.replaceChildren();
+      for(const id of ids){
+        const name=label(id);
+        const btn=button(grid,name,()=>{
+          style[key]=id;
+          if(shapes){style.randomDesign=false;sampleDesign=id;}
+          else {style.randomEffect=false;sampleEffect=id;}
+          updateStyle(true);
+        });
+        btn.dataset[key]=id;
+        btn.title=family.get(id)+' · '+name;
+        btn.setAttribute('aria-pressed',String(id===(shapes?sampleDesign:sampleEffect)));
+        const chip=document.createElement('span');
+        chip.textContent=name;
+        if(shapes){
+          chip.className='finnie-hello';
+          chip.dataset.side='above';
+          decorate(chip,{...initial,design:id});
+        }else{
+          const mark=document.createElement('span');
+          mark.className='motion-mark';
+          mark.setAttribute('aria-hidden','true');
+          const index=names.indexOf(family.get(id));
+          mark.dataset.kind=['basic','bounce','flight','swim','fold','open','light','firework','orbit','outline','wind'][index];
+          mark.style.setProperty('--hue',String((index*43+193)%360));
+          mark.append(document.createElement('b'));
+          btn.append(mark);
+          // Hovering only moves the sample dot. The big preview stays on
+          // the actual selection and does not play all effects at once.
+          const play=()=>animateBubble(mark.firstChild,id);
+          const stop=()=>resetEffect(mark.firstChild);
+          btn.onpointerenter=play;
+          btn.onpointerleave=stop;
+          btn.onfocus=play;
+          btn.onblur=stop;
+        }
+        btn.append(chip);
+      }
+    }
+    function filter(){
+      const query=simplify(search.value);
+      const matches=id=>group.value==='new'?family.get(id)!==names[0]:!group.value||family.get(id)===group.value;
+      results=order.filter(id=>matches(id) &&
+        simplify(label(id)+' '+family.get(id)).includes(query));
+      page=0;
+      draw();
+    }
+    function resize(){
+      const first=page*(perPage||0);
+      perPage=compact.matches?8:mobile.matches?(shapes?12:10):(shapes?16:15);
+      page=Math.floor(first/perPage);
+      draw();
+    }
+    compact.addEventListener('change',resize);
+    mobile.addEventListener('change',resize);
+    search.oninput=group.onchange=filter;
+    prev.onclick=()=>{page--;draw();};
+    next.onclick=()=>{page++;draw();};
+    function start(id){
+      order=[...new Set([id,...featured[key],...all])];
+      search.value=group.value='';
+      filter();
+    }
+    empty.querySelector('button').onclick=()=>start(shapes?sampleDesign:sampleEffect);
+    resize();
+    return start;
   }
-  choices('design',designs,find('Designs'));
-  choices('effect',effects,find('Effects'));
-  find('Total').textContent=Object.keys(designs).length+' mẫu bong bóng';
+  const showDesigns=picker('design',designs,designGroups);
+  const showEffects=picker('effect',effects,effectGroups);
   function pickAnother(keys,previous){
     const options=keys.filter(k=>k!==previous && k!=='none');
     return options[Math.floor(Math.random()*options.length)];
@@ -169,9 +247,14 @@ import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,rese
       invalid!==-1?'Câu thứ '+(invalid+1)+' dài quá 60 ký tự.':
       new Set(phrases).size!==phrases.length?'Hãy bỏ các câu trùng nhau.':'';
     status.textContent=error;
+    find('Summary').textContent=designs[sampleDesign][0]+' · '+effects[sampleEffect];
+    find('Summary').hidden=!!error;
     find('Count').textContent=phrases.length+' / 50 câu';
     find('Mode').textContent=auto.checked?'Tắt tùy chọn này để giữ cố định câu đang xem.':'Trang chủ sẽ luôn hiện câu đang xem.';
-    preview.textContent=phrases[selected] ? [...phrases[selected]].slice(0,60).join('') : '…';
+    resetEffect(preview);
+    const raw=phrases[selected]||'';
+    preview.textContent=raw ? greetingText([...raw].slice(0,60).join(''))||'Xin chào!' : '…';
+    find('Hint').textContent=raw && !greetingText(raw)?'Câu chỉ có emoji sẽ hiện “Xin chào!”.':'Tối đa 60 ký tự mỗi dòng. Bong bóng chỉ hiện chữ, ẩn emoji.';
     preview.classList.toggle("long",preview.textContent.length>27);
     decorate(preview,{...style,design:sampleDesign});
     selection.selectedIndex=selected;
@@ -199,6 +282,7 @@ import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,rese
     if(dialog.open)return;
     const id=++epoch;
     original=null;
+    find('Summary').hidden=true;
     loadMascot();
     find('MotionHint').textContent=reduced.matches?'Thiết bị đang bật giảm chuyển động. Hiệu ứng sẽ được lưu và hiển thị trên thiết bị cho phép chuyển động.':'Chọn hiệu ứng để xem thử khi cá heo chào.';
     editor.disabled=save.disabled=true;
@@ -212,6 +296,8 @@ import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,rese
       original={...data,style:structuredClone(style)};
       sampleDesign=style.design;
       sampleEffect=style.effect;
+      showDesigns(sampleDesign);
+      showEffects(sampleEffect);
       selected=data.selected;
       phrases=data.phrases;
       input.value=phrases.join('\n');
@@ -235,6 +321,7 @@ import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,rese
     if(save.disabled||saving)return;
     const body={phrases,selected,random:auto.checked,style:structuredClone(style),version:original.version};
     saving=editor.disabled=save.disabled=true;
+    find('Summary').hidden=true;
     status.textContent='Đang lưu…';
     try{
       const result=await window.FinnieAPI.request(endpoint,{method:'PUT',body:JSON.stringify(body)});

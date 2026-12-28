@@ -8,11 +8,6 @@
   font:800 clamp(14px,1.1vw,17px)/1.4 'Nunito Sans',system-ui,sans-serif;
   white-space:normal;text-align:center;overflow-wrap:anywhere;text-wrap:balance;
 }
-.finnie-hello[data-design]:has(>svg){padding-left:2.55em}
-.finnie-hello[data-design]>svg{
-  position:absolute;left:.78em;top:50%;width:1.32em;height:1.32em;transform:translateY(-50%);
-  stroke:var(--a);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;
-}
 .finnie-hello::after{
   content:"";position:absolute;z-index:-1;width:1.25em;height:.74em;
   background:var(--tip);clip-path:polygon(0 100%,45% 0,100% 100%);
@@ -27,7 +22,6 @@
 .finnie-hello[data-design=pearl]{border-radius:3em;box-shadow:inset 0 0 0 .16em white,inset 0 -.35em .65em var(--edge),0 0 0 .12em var(--a),0 .35em 1em #002d5238}
 .finnie-hello[data-design=lagoon]{border-radius:2em .5em 2em .5em;background-image:linear-gradient(110deg, color-mix(in srgb,var(--a) 22%,transparent),transparent 68%);box-shadow:inset 0 -.18em var(--a),0 .22em .7em #06275736}
 .finnie-hello[data-design=coral]{border-radius:.4em 2em 2em .4em;box-shadow:inset .24em 0 var(--a),0 .24em .6em #89213c25}
-.finnie-hello:is([data-design=coral],[data-design=flame],[data-design=pixel],[data-design=music],[data-design=comic])>svg{fill:var(--a)}
 .finnie-hello[data-design=night]{border-radius:2em; background-image:radial-gradient(circle at 81% 18%,var(--a) .05em,transparent .09em),radial-gradient(circle at 92% 66%,var(--a) .04em,transparent .09em),radial-gradient(circle at 29% 85%,var(--a) .04em,transparent .08em);box-shadow:0 0 0 1px var(--edge),0 .22em .7em #06275744}
 .finnie-hello[data-design=candy]{border-radius:2em;background-image:repeating-linear-gradient(120deg,transparent 0 .6em,color-mix(in srgb,var(--a) 15%,transparent) .6em 1.15em);box-shadow:inset 0 0 0 .12em var(--a),0 .2em 0 var(--a)}
 .finnie-hello[data-design=comic]{--tip:var(--a);border-radius:.56em;border:.15em solid var(--a);box-shadow:.24em .26em var(--a);font-weight:1000;font-style:italic}
@@ -66,3 +60,145 @@
 }
 @keyframes hello-glint{0%,100%{opacity:0;transform:scale(.1) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(90deg)}}
 @keyframes hello-ring{from{opacity:.88}to{opacity:0;box-shadow:0 0 0 .83em transparent}}
+
+/* Chibi frames share a readable central area. The ears, folds and fins
+   sit outside the paper. The pointer can still follow all four anchors. */
+.finnie-hello[data-frame]{
+  --tip:var(--a);--wash:color-mix(in srgb,var(--a) 19%,transparent);
+  --rim:0 0 0 .12em var(--a);--lift:0 .3em .68em #0c24452b;
+  --glaze:inset 0 .15em #ffffff6b,inset 0 -.2em var(--wash);
+  padding:.63em 1.05em;font-weight:900;line-height:1.38;
+  border-radius:1.2em;box-shadow:var(--glaze),var(--rim),0 .13em 0 .08em var(--a),var(--lift);
+  background:var(--print,linear-gradient(transparent,transparent)) var(--bg);
+}
+.finnie-hello[data-frame=bun]{border-radius:48% 48% 36% 36% / 78% 78% 46% 46%}
+.finnie-hello[data-frame=pillow]{border-radius:1.05em .9em 1.05em .9em;outline:.1em solid #ffffffa8;outline-offset:-.22em}
+.finnie-hello[data-frame=round]{border-radius:3em;box-shadow:var(--rim),inset 0 -.27em var(--wash),0 .24em 0 var(--edge),var(--lift)}
+.finnie-hello[data-frame=mochi]{border-radius:2em 2em 45% 45% / 74% 74% 44% 44%;box-shadow:var(--rim),var(--glaze),0 .2em var(--a),var(--lift)}
+.finnie-hello[data-frame=kite]{border-radius:.42em 1.6em .42em 1.6em;box-shadow:var(--rim),.16em .18em var(--a),var(--lift)}
+.finnie-hello[data-frame=pouch]{border-radius:.6em .6em 1.45em 1.45em}
+.finnie-hello[data-frame=patch]{border-radius:1em;outline:.11em dashed var(--a);outline-offset:-.3em}
+.finnie-hello[data-frame=fluffy]{border-radius:2em;box-shadow:var(--rim),var(--lift)}
+.finnie-hello[data-frame=fluffy]::before{
+  content:"";position:absolute;inset:.13em 12%;border-radius:3em;z-index:-1;
+  box-shadow:0 -.37em var(--bg),0 -.4em 0 .09em var(--a),0 .37em var(--bg),0 .4em 0 .09em var(--a);
+  mask:linear-gradient(#000 0 .6em,transparent .6em calc(100% - .6em),#000 0);mask-clip:no-clip
+}
+.finnie-hello[data-frame=cape]{border-radius:1.25em .21em 1.25em .21em;box-shadow:var(--rim),-.22em .18em var(--a),var(--lift)}
+.finnie-hello[data-frame=tide]{border-radius:2em .75em 2em .75em;box-shadow:var(--rim),inset 0 -.17em var(--edge),.18em .25em var(--edge),var(--lift)}
+.finnie-hello[data-frame=shell]{border-radius:55% 55% 1em 1em / 76% 76% .75em .75em;box-shadow:var(--rim),var(--glaze),0 .18em 0 .08em var(--edge),var(--lift)}
+.finnie-hello[data-frame=bell]{border-radius:1.55em 1.55em .53em .53em;box-shadow:var(--rim),inset 0 -.25em var(--wash),0 .12em var(--a),var(--lift)}
+.finnie-hello[data-frame=wafer]{border-radius:.74em;box-shadow:var(--rim),0 .26em 0 var(--bg),0 .39em 0 var(--a),0 .43em 1em #032b5426}
+.finnie-hello[data-frame=glass]{border-radius:2.5em;box-shadow:inset 0 0 .55em var(--edge),inset 0 .18em #ffffff60,var(--rim),0 0 .45em var(--edge),var(--lift)}
+.finnie-hello[data-frame=ticket]{border-radius:.31em;border-inline:.23em solid var(--a);box-shadow:var(--rim),var(--lift)}
+.finnie-hello[data-frame=leaf]{border-radius:1.7em .17em;box-shadow:var(--rim),inset 0 -.21em var(--edge),var(--lift)}
+.finnie-hello[data-frame=orbit]{border-radius:50% / 58%;outline:.095em solid var(--a);outline-offset:.2em;box-shadow:inset 0 -.21em var(--wash),0 0 0 .13em var(--bg),var(--lift)}
+.finnie-hello[data-frame=slash]{border-radius:.7em .13em;box-shadow:var(--rim),.24em .24em var(--a),var(--lift);font-style:italic;font-weight:1000}
+.finnie-hello[data-frame=doodle]{border-radius:45% 55% 40% 48% / 55% 42% 57% 46%;box-shadow:.14em .17em var(--a),-.08em -.08em var(--a),var(--lift);font-style:italic}
+.finnie-hello[data-frame=brick]{border-radius:0;box-shadow:.19em 0 var(--a),-.19em 0 var(--a),0 .19em var(--a),0 -.19em var(--a),0 .35em var(--edge),var(--lift)}
+.finnie-hello[data-frame=gem]{border-radius:.78em .25em;outline:.09em solid var(--a);outline-offset:-.26em}
+.finnie-hello[data-frame=burst]{font-style:italic;font-weight:1000;border-radius:.6em;box-shadow:none;filter:drop-shadow(0 .17em 0 var(--a))}
+.finnie-hello[data-frame=burst]::before{
+  content:"";position:absolute;z-index:-1;inset:-.6em -.68em;background:inherit;
+  clip-path:polygon(0 16%,20% 21%,22% 1%,34% 15%,46% 0,56% 18%,75% 0,77% 16%,97% 8%,91% 33%,100% 49%,92% 62%,98% 87%,80% 79%,73% 97%,65% 82%,42% 95%,35% 80%,16% 100%,17% 81%,1% 91%,9% 63%,0 54%,8% 37%)
+}
+/* Paper prints use translucent accent tints, leaving the text unpainted. */
+[data-print=blush]{--print:radial-gradient(ellipse .39em .21em at .55em 61%,var(--edge) 75%,transparent),radial-gradient(ellipse .39em .21em at calc(100% - .55em) 61%,var(--edge) 75%,transparent)}
+[data-print=dots]{--print:radial-gradient(circle,var(--wash) .1em,transparent .12em) 0 0/.78em .78em}
+[data-print=gloss]{--print:linear-gradient(175deg,#ffffff50,transparent 36%,transparent 69%,var(--wash))}
+[data-print=mint]{--print:linear-gradient(32deg,var(--wash),transparent 38% 65%,var(--wash))}
+[data-print=sunny]{--print:repeating-conic-gradient(from 10deg at 50% 130%,var(--wash) 0deg 8deg,transparent 8deg 18deg)}
+[data-print=check]{--print:repeating-linear-gradient(90deg,var(--wash) 0 .34em,transparent .34em .89em),repeating-linear-gradient(var(--wash) 0 .34em,transparent .34em .89em)}
+[data-print=pearl]{--print:radial-gradient(ellipse at 60% 110%,var(--wash),transparent 62%),linear-gradient(122deg,transparent 23%,#ffffff40 24% 29%,transparent 30% 36%,#ffffff30 37% 41%,transparent 42%)}
+[data-print=tiger]{--print:repeating-linear-gradient(112deg,transparent 0 .42em,var(--edge) .43em .63em,transparent .64em 1em) 50% 0/100% .31em no-repeat,linear-gradient(0deg,var(--wash),transparent 60%)}
+[data-print=dust]{--print:radial-gradient(circle at 12% 30%,var(--edge) .07em,transparent .1em) 0 0/1.7em 1.55em,radial-gradient(circle at 70% 78%,#fff7 .04em,transparent .08em) 0 0/1.34em 1.1em}
+[data-print=surf]{--print:radial-gradient(ellipse 56% .52em at 19% 104%,var(--edge) 95%,transparent),radial-gradient(ellipse 57% .57em at 82% 100%,var(--wash) 95%,transparent)}
+[data-print=stripe]{--print:repeating-linear-gradient(123deg,transparent 0 .42em,var(--wash) .43em .78em)}
+[data-print=cream]{--print:linear-gradient(to bottom,var(--wash) 0 17%,transparent 17% 77%,#fff8 77% 84%,var(--edge) 84%)}
+[data-print=chip]{--print:radial-gradient(circle at .26em .22em,var(--edge) .12em,transparent .14em) 0 0/1.6em 1.8em,radial-gradient(circle at 1.1em 1.1em,var(--wash) .16em,transparent .18em) 0 0/1.6em 1.8em}
+[data-print=scan]{--print:repeating-linear-gradient(transparent 0 .23em,var(--wash) .23em .31em)}
+[data-print=speed]{--print:linear-gradient(-35deg,var(--wash),transparent 56%),repeating-linear-gradient(0deg,transparent 0 .22em,var(--wash) .22em .33em) 100% 0/24% 100% no-repeat}
+[data-print=prism]{--print:linear-gradient(118deg,#ffe18f3d,#f6a9ee32 20%,transparent 46%,#72e7fb40 69%,#b19aff47)}
+[data-print=halftone]{--print:radial-gradient(circle,var(--wash) 27%,transparent 30%) 0 0/.42em .42em}
+[data-print=paper]{--print:linear-gradient(90deg,transparent .64em,var(--edge) .64em .71em,transparent .72em),repeating-linear-gradient(transparent 0 .72em,var(--wash) .72em .79em)}
+[data-print=seeds]{--print:radial-gradient(ellipse .06em .13em at 50% 50%,var(--edge) 90%,transparent) 0 0/.7em .6em repeat-x,linear-gradient(to top,var(--wash),transparent 49%)}
+.finnie-hello[data-tail=curl]::after{clip-path:polygon(0 100%,0 70%,18% 66%,56% 0,52% 62%,100% 100%)}
+.finnie-hello[data-tail=bean]::after{clip-path:none;border-radius:100% 10% 34% 40%;width:.85em;height:.64em}
+.finnie-hello[data-tail=nub]::after{clip-path:none;border-radius:80% 80% 10% 10%;width:.94em;height:.55em}
+.finnie-hello[data-tail=drop]::after{clip-path:none;border-radius:100%;width:.61em;height:.61em;box-shadow:.43em -.54em 0 -.11em var(--a)}
+.finnie-hello[data-tail=zig]::after{clip-path:polygon(0 100%,37% 56%,26% 42%,100% 0,62% 37%,77% 59%,44% 100%)}
+.finnie-hello[data-tail=fork]::after{clip-path:polygon(0 100%,7% 10%,39% 61%,67% 0,100% 100%)}
+.finnie-hello[data-tail=fin]::after{clip-path:none;border-radius:100% 0 0;width:1.05em;height:.64em}
+.finnie-hello[data-tail=step]::after{clip-path:polygon(0 100%,0 61%,23% 61%,23% 20%,62% 20%,62% 65%,95% 65%,95% 100%)}
+
+/* Paired silhouettes. One side mirrors its partner across the bubble. */
+.bubble-trim{position:absolute;z-index:-1;pointer-events:none;inset:0;--pad:12%;--y:-.8em;--w:1.18em;--h:.94em;--angle:-12deg;--paint:var(--a)}
+.bubble-trim::before,.bubble-trim::after{
+  content:"";position:absolute;left:var(--pad);top:var(--y);width:var(--w);height:var(--h);
+  background:var(--paint);transform:rotate(var(--angle));border-radius:var(--round,0);
+  clip-path:var(--cut,none);box-sizing:border-box
+}
+.bubble-trim::after{left:auto;right:var(--pad);transform:scaleX(-1) rotate(var(--angle))}
+:is([data-trim=cat],[data-trim=fox],[data-trim=pig],[data-trim=bat]) .bubble-trim{
+  --cut:polygon(0 100%,12% 10%,26% 0,40% 4%,100% 84%);
+  --paint:radial-gradient(ellipse at 42% 89%,#ffb1b4 0 29%,var(--a) 31%);--w:1.45em;--h:1.08em;--y:-.86em;--angle:-5deg
+}
+[data-trim=fox] .bubble-trim{--angle:-20deg;--paint:linear-gradient(145deg,#673345 28%,var(--a) 28% 54%,#ffe2ac 55%)}
+[data-trim=pig] .bubble-trim{--cut:none;--round:30% 70% 12% 80%;--angle:13deg;--pad:6%;--y:-.68em}
+[data-trim=bat] .bubble-trim{--pad:-8%;--y:-.55em;--w:2em;--h:1.9em;--cut:polygon(5% 72%,0 21%,24% 0,51% 22%,100% 38%,66% 78%,42% 64%,34% 100%,20% 72%);--paint:linear-gradient(50deg,var(--a),#7442bd)}
+:is([data-trim=rabbit],[data-trim=bear],[data-trim=flop]) .bubble-trim{
+  --w:.82em;--h:1.38em;--y:-1.17em;--round:65% 65% 24% 24%;--pad:22%;--angle:-15deg;
+  --paint:radial-gradient(ellipse 25% 37% at 50% 63%,#ffb4c5 90%,transparent),var(--bg)
+}
+:is([data-trim=rabbit],[data-trim=bear],[data-trim=flop]) .bubble-trim::before,
+:is([data-trim=rabbit],[data-trim=bear],[data-trim=flop]) .bubble-trim::after{border:.13em solid var(--a);border-bottom:none}
+[data-trim=bear] .bubble-trim{--w:1.25em;--h:1.03em;--y:-.75em;--pad:9%;--round:80% 80% 0 0;--angle:-22deg;--paint:radial-gradient(circle at 50% 76%,var(--bg) 39%,var(--a) 41%)}
+[data-trim=flop] .bubble-trim{--w:.94em;--h:1.45em;--pad:-.18em;--y:-.3em;--angle:32deg;--round:80% 35% 90% 60%;--paint:linear-gradient(100deg,var(--a),color-mix(in srgb,var(--a),white 40%))}
+:is([data-trim=sprout],[data-trim=petal],[data-trim=tuft],[data-trim=spout]) .bubble-trim{--round:0 95% 0 95%;--pad:calc(50% - 1.04em);--w:1.04em;--h:.82em;--paint:linear-gradient(20deg,#319954,#a6ea62)}
+[data-trim=petal] .bubble-trim{--paint:linear-gradient(20deg,var(--a),var(--bg));--angle:12deg;--h:1em;--y:-.92em}
+[data-trim=tuft] .bubble-trim{--w:.7em;--pad:calc(50% - .68em);--h:.88em;--angle:9deg;--paint:var(--a)}
+[data-trim=spout] .bubble-trim{--round:50% 100% 0 0;--paint:transparent;--angle:3deg;--y:-1em;--h:1.1em}
+[data-trim=spout] .bubble-trim::before,[data-trim=spout] .bubble-trim::after{border-top:.34em solid var(--a);border-right:.16em solid var(--a);box-shadow:-.62em .27em 0 -.3em var(--a)}
+[data-trim=coral] .bubble-trim{--angle:0deg;--pad:14%;--h:1.2em;--w:1.6em;--y:-1.05em;--cut:polygon(42% 100%,38% 76%,6% 52%,0 23%,18% 22%,24% 45%,39% 51%,44% 0,62% 0,60% 45%,81% 35%,87% 12%,100% 18%,95% 49%,62% 69%,67% 100%)}
+[data-trim=wings] .bubble-trim{--w:1.45em;--h:1.7em;--pad:-.97em;--y:6%;--angle:0deg;--round:15% 90% 0 100%;--cut:polygon(0 0,100% 0,100% 100%,29% 98%,8% 73%,60% 75%,0 58%,0 37%,47% 47%,0 23%);--paint:linear-gradient(160deg,var(--bg),var(--a))}
+[data-trim=bubbles] .bubble-trim{--round:100%;--w:.73em;--h:.73em;--y:-.67em;--paint:radial-gradient(circle at 30% 25%,white 9%,transparent 12%),var(--edge)}
+[data-trim=bubbles] .bubble-trim::before,[data-trim=bubbles] .bubble-trim::after{box-shadow:.78em -.22em 0 -.14em var(--a),1.24em .2em 0 -.21em var(--edge)}
+[data-trim=claws] .bubble-trim{--cut:polygon(0 0,39% 43%,80% 0,100% 55%,65% 100%,19% 85%);--round:40%;--pad:3%;--angle:-24deg}
+[data-trim=wrap] .bubble-trim{--w:1.25em;--h:1.77em;--pad:-.93em;--y:calc(50% - .89em);--angle:0deg;--cut:polygon(0 0,100% 42%,100% 58%,0 100%,16% 75%,0 50%,16% 25%);--paint:linear-gradient(45deg,var(--a) 38%,var(--bg) 40% 47%,var(--a) 49%)}
+[data-trim=jet] .bubble-trim{--w:1.25em;--h:1.1em;--y:31%;--pad:-.96em;--angle:0deg;--cut:polygon(0 0,100% 18%,100% 93%,2% 97%,85% 75%,0 51%,79% 29%)}
+[data-trim=steam] .bubble-trim{--round:100% 0;--w:.42em;--h:1.04em;--y:-1.19em;--pad:calc(50% - .7em);--paint:linear-gradient(#fff4,var(--a))}
+[data-trim=antenna] .bubble-trim{--w:.17em;--h:.9em;--pad:26%;--angle:-23deg}
+[data-trim=antenna] .bubble-trim::before,[data-trim=antenna] .bubble-trim::after{box-shadow:0 -.29em 0 .15em var(--a);--round:50%}
+[data-trim=horn] .bubble-trim{--w:1.55em;--h:1.25em;--y:-.94em;--angle:6deg;--pad:6%;--cut:polygon(0 0,42% 42%,88% 55%,100% 100%,55% 86%,20% 57%);--paint:linear-gradient(#ffca73,var(--a))}
+[data-trim=bow] .bubble-trim{--w:1.16em;--h:1.04em;--y:-.81em;--pad:calc(50% - 1.14em);--angle:0deg;--round:42% 100% 100% 42%;--paint:radial-gradient(ellipse at 115% 50%,#95224a 0 22%,transparent 24%),linear-gradient(#ff9ab8,#e63c70)}
+[data-trim=bow] .bubble-trim::before,[data-trim=bow] .bubble-trim::after{border:.1em solid #c13665}
+:is([data-trim=fin],[data-trim=fan],[data-trim=syrup],[data-trim=jelly],[data-trim=frost],[data-trim=sun],[data-trim=dome],[data-trim=spikes],[data-trim=crown],[data-trim=hat],[data-trim=rainbow],[data-trim=tower],[data-trim=unicorn],[data-trim=flags],[data-trim=candles]) .bubble-trim::after{content:none}
+[data-trim=fin] .bubble-trim{--round:100% 3% 0 0;--w:1.61em;--y:-1em;--h:1.1em;--pad:41%;--angle:0deg}
+[data-trim=fan] .bubble-trim{--w:2.87em;--h:1em;--y:-.93em;--pad:calc(50% - 1.43em);--angle:0deg;--round:100% 100% 0 0;--paint:repeating-conic-gradient(from 270deg at 50% 100%,var(--a) 0deg 18deg,var(--bg) 19deg 23deg)}
+[data-trim=syrup] .bubble-trim{--pad:11%;--y:-.19em;--w:78%;--h:.57em;--round:28% 28% 0 0;--angle:0deg;--paint:radial-gradient(ellipse 50% 85% at 50% 10%,var(--a) 94%,transparent) 0 0/.77em 100%}
+[data-trim=jelly] .bubble-trim{--w:2.5em;--pad:calc(50% - 1.25em);--round:80% 80% 0 0;--h:.74em;--y:-.75em;--angle:0deg;--paint:linear-gradient(155deg,#fff,var(--a) 55%)}
+[data-trim=frost] .bubble-trim{--w:68%;--pad:16%;--angle:0deg;--y:-.61em;--h:.7em;--paint:radial-gradient(ellipse 50% 81% at 50% 100%,#fff 70%,var(--a) 74% 92%,transparent 98%) 50% 0/20% 100%}
+[data-trim=sun] .bubble-trim{--w:55%;--pad:22.5%;--angle:0deg;--y:-1.08em;--h:1.1em;--round:100% 100% 0 0;--paint:repeating-conic-gradient(from -90deg at 50% 113%,transparent 0deg 9deg,var(--a) 10deg 14deg)}
+[data-trim=dome] .bubble-trim{--w:2.6em;--pad:calc(50% - 1.3em);--angle:0deg;--y:-1em;--h:1em;--round:90% 90% 0 0;--paint:radial-gradient(ellipse at 37% 30%,white 6%,var(--a) 19%,var(--bg) 75%)}
+[data-trim=spikes] .bubble-trim{--w:64%;--pad:18%;--angle:0deg;--y:-.81em;--h:.88em;--cut:polygon(0 100%,11% 30%,20% 90%,34% 8%,39% 87%,50% 0,58% 89%,68% 15%,77% 91%,88% 29%,100% 100%)}
+[data-trim=crown] .bubble-trim{--w:2.55em;--h:1.14em;--y:-1.15em;--pad:calc(50% - 1.27em);--angle:0deg;--cut:polygon(0 8%,30% 44%,50% 0,70% 44%,100% 8%,88% 100%,12% 100%);--paint:linear-gradient(100deg,#e59826,#ffe888 49%,#e99815)}
+[data-trim=hat] .bubble-trim{--w:2.68em;--pad:14%;--y:-1.14em;--h:1.31em;--cut:polygon(0 90%,25% 67%,62% 0,67% 37%,81% 72%,100% 95%,47% 100%);--paint:linear-gradient(#493275 55%,#ffbd51 56% 67%,#7147ab 68%)}
+[data-trim=rainbow] .bubble-trim{--w:3.5em;--pad:calc(50% - 1.75em);--y:-1.21em;--h:1.2em;--angle:0deg;--paint:radial-gradient(ellipse at 50% 110%,transparent 38%,#67c5f4 39% 48%,#68deb2 49% 57%,#ffdc67 58% 66%,#ff849b 67% 76%,transparent 77%)}
+[data-trim=tower] .bubble-trim{--pad:11%;--w:78%;--y:-.71em;--angle:0deg;--h:.71em;--paint:repeating-linear-gradient(90deg,var(--a) 0 12%,transparent 12% 22%)}
+[data-trim=unicorn] .bubble-trim{--pad:calc(50% - .48em);--w:.97em;--y:-1.3em;--angle:5deg;--h:1.3em;--cut:polygon(48% 0,100% 100%,0 100%);--paint:repeating-linear-gradient(155deg,#ffbf49 0 .21em,#f787ce .22em .34em,#83e2fc .35em .5em)}
+[data-trim=flags] .bubble-trim{--pad:9%;--w:82%;--y:-.15em;--angle:0deg;--h:.65em;--cut:polygon(0 0,10% 100%,20% 0,30% 100%,40% 0,50% 100%,60% 0,70% 100%,80% 0,90% 100%,100% 0);--paint:linear-gradient(90deg,var(--a) 20%,#66bbec 20% 40%,#eaa839 40% 60%,#3bb990 60% 80%,#f07494 80%)}
+[data-trim=candles] .bubble-trim{--pad:calc(50% - 1.2em);--w:2.4em;--y:-1.18em;--angle:0deg;--h:1.18em;--paint:radial-gradient(ellipse .11em .21em at 50% 18%,#ffb625 87%,transparent) 0 0/.8em 100%,linear-gradient(90deg,transparent 29%,var(--a) 30% 70%,transparent 71%) 0 .53em/.8em 60% repeat-x}
+
+/* These short-lived particles travel around the edge, never in the text. */
+.chibi-fx b{display:block;position:absolute;box-sizing:border-box;opacity:0}
+.chibi-fx .echo-line{inset:0;border:2px solid;border-radius:inherit}
+.chibi-fx [class^=spark-]{left:0;top:0;width:.47em;height:.47em;background:currentColor;border-radius:50%}
+.chibi-fx .spark-spark{width:.9em;height:.9em;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 62%,50% 100%,37% 62%,0 50%,37% 37%)}
+.chibi-fx .spark-glow{box-shadow:0 0 .42em .14em currentColor;background:white}
+.chibi-fx .spark-dash{height:.71em;width:.23em;border-radius:1px}
+.chibi-fx .spark-ray{height:1.02em;width:.14em;border-radius:.3em}
+.chibi-fx .spark-ring{width:.65em;height:.65em;border:.11em solid;background:radial-gradient(circle at 26% 22%,white 0 12%,transparent 16%)}
+.chibi-fx .spark-petal{width:.55em;height:.84em;border-radius:60% 50% 55% 0}
+.chibi-fx .spark-drop{height:.72em;border-radius:60% 10% 62% 48%}
+.chibi-fx .spark-leaf{height:.93em;border-radius:92% 0 92% 0}
+.chibi-fx .spark-tile{border-radius:1px}

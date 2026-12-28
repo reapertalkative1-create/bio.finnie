@@ -1,5 +1,5 @@
 import {skin,W,H} from './finnie-skin.js';
-import {initial,validStyle,designs,effects,decorate,resetEffect,animateBubble} from './bubble-styles.js';
+import {greetingText,initial,validStyle,designs,effects,decorate,resetEffect,animateBubble} from './bubble-styles.js?rev=chibi-1';
 import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-joints-2';
 (() => {
   'use strict';
@@ -212,7 +212,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     if(data.version<=seen)return;
     seen=data.version;
     style=validStyle(data.style)?data.style:initial;
-    phrases=data.phrases;
+    phrases=data.phrases.map(text=>greetingText(text)||'Xin chào!');
     saying=data.random?deck(phrases.length,'text'):()=>data.selected;
     // A slow connection may finish after the first swim starts.
     if(!stage.hidden){
@@ -372,7 +372,8 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     const above=max(24,cy-height*.33-h-14);
     const below=min(limit-h,cy+height*.32);
     const middle=cy-h/2;
-    const fits=y=>y>=top+12 && y+h<=innerHeight-box.top-12;
+    const headroom=bubble.dataset.frame?24:12;
+    const fits=y=>y>=top+headroom && y+h<=innerHeight-box.top-12;
     let side,x,y,target;
     if(fits(above)){
       side='above';
@@ -391,13 +392,13 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
       // Even on very short screens jump between fixed positions in the
       // artwork instead of pinning the label under the navigation bar.
       const step=max(1,min(64,innerHeight-box.top-top-h-24));
-      const next=Math.ceil((top+12)/step)*step;
+      const next=Math.ceil((top+headroom)/step)*step;
       y=fits(middle)?middle:min(next,box.height-h-8,visitLimit()+12);
       target=x+w/2;
     }
     bubble.dataset.side=side;
     bubble.style.setProperty('--pointer',Math.round(max(12,min(w-12,target-x)))+'px');
-    bubble.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
+    bubble.style.translate=Math.round(x)+'px '+Math.round(y)+'px';
   }
   function showGreeting(phrase,right){
     facingRight=right;

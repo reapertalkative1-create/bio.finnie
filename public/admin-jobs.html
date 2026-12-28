@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/jd-batch.css?rev=1"><link rel="stylesheet" href="/css/benefits.css?rev=2">
 <script defer src="/js/benefits.js?rev=1"></script>
-<link rel="stylesheet" href="/css/bubbles.css">
-<link rel="stylesheet" href="/css/greetings.css?rev=bubbles-1">
-<script type="module" src="/js/admin-greetings.js?rev=bubbles-1"></script>
+<link rel="stylesheet" href="/css/bubbles.css?rev=chibi-1">
+<link rel="stylesheet" href="/css/greetings.css?rev=chibi-1">
+<script type="module" src="/js/admin-greetings.js?rev=chibi-1"></script>
 <link rel="stylesheet" href="/css/support.css?rev=policy-editor-1">
 <link rel="stylesheet" href="/css/admin-support.css?rev=1">
 <script defer src="/js/admin-support.js?rev=1"></script>
@@ -266,7 +266,20 @@
     </section>
     <section id="greetShapes">
       <div class="greet-line"><strong id="greetTotal"></strong><label class="greet-auto"><input type="checkbox" id="greetRandomDesign">Đổi mẫu ngẫu nhiên</label></div>
+      <div class="greet-tools">
+        <label class="greet-search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="greetDesignSearch" aria-label="Tìm mẫu" placeholder="Tìm mẫu…" autocomplete="off">
+        </label>
+        <select id="greetDesignGroup" aria-label="Nhóm mẫu"><option value="">Tất cả nhóm</option></select>
+        <div class="greet-pages">
+          <button type="button" id="greetDesignPrev" aria-label="Trang mẫu trước"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <span id="greetDesignPage" aria-live="polite"></span>
+          <button type="button" id="greetDesignNext" aria-label="Trang mẫu sau"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
       <div class="bubble-grid" id="greetDesigns"></div>
+      <div id="greetDesignEmpty" class="greet-empty" hidden>Không tìm thấy mẫu phù hợp.<button type="button">Xóa bộ lọc</button></div>
     </section>
     <section id="greetColors" hidden>
       <div class="greet-line"><strong>Bảng màu gợi ý</strong><button type="button" id="greetReset">Dùng màu của mẫu</button></div>
@@ -277,13 +290,26 @@
       <small>Màu tùy chỉnh áp dụng cho cả các mẫu ngẫu nhiên.</small>
     </section>
     <section id="greetMotion" hidden>
-      <div class="greet-line"><strong>Chuyển động</strong><label class="greet-auto"><input type="checkbox" id="greetRandomEffect">Hiệu ứng ngẫu nhiên</label></div>
+      <div class="greet-line"><strong id="greetEffectTotal"></strong><label class="greet-auto"><input type="checkbox" id="greetRandomEffect">Hiệu ứng ngẫu nhiên</label></div>
+      <div class="greet-tools">
+        <label class="greet-search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="greetEffectSearch" aria-label="Tìm hiệu ứng" placeholder="Tìm hiệu ứng…" autocomplete="off">
+        </label>
+        <select id="greetEffectGroup" aria-label="Nhóm hiệu ứng"><option value="">Tất cả nhóm</option></select>
+        <div class="greet-pages">
+          <button type="button" id="greetEffectPrev" aria-label="Trang hiệu ứng trước"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <span id="greetEffectPage" aria-live="polite"></span>
+          <button type="button" id="greetEffectNext" aria-label="Trang hiệu ứng sau"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
       <div id="greetEffects" class="bubble-grid"></div>
+      <div id="greetEffectEmpty" class="greet-empty" hidden>Không tìm thấy hiệu ứng phù hợp.<button type="button">Xóa bộ lọc</button></div>
       <small id="greetMotionHint">Chọn hiệu ứng để xem thử khi cá heo chào.</small>
     </section>
     </div>
   </fieldset>
-  <footer><span id="greetStatus" role="status"></span><button type="button" id="greetSave" disabled><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Lưu lời chào</button></footer>
+  <footer><span id="greetSummary" hidden></span><span id="greetStatus" role="status"></span><button type="button" id="greetSave" disabled><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Lưu lời chào</button></footer>
 </dialog>
 <script src="/js/dialog.js?rev=mobile-touch"></script>
 <script src="/js/api.js?rev=mobile-touch"></script>
