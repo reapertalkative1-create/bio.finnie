@@ -176,7 +176,6 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=optional-division-1';
   }
   async function load() {
     const token = ++epoch;
-    $('refresh').disabled = true;
     $('jobError').textContent = '';
     try {
       const result = await request(api);
@@ -189,7 +188,7 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=optional-division-1';
         $('jobError').textContent = e.message;
         if(!items.length) $('jobList').textContent = '';
       }
-    } finally { if(token === epoch) $('refresh').disabled = false; }
+    }
   }
   function release() {
     $('assetPreview').replaceChildren();
@@ -336,7 +335,6 @@ import {bindCategory,createBatch} from './jd-batch.js?rev=optional-division-1';
     } finally { button.disabled = false; }
   };
   $('newJob').onclick = () => { if(!saving) compose(null); };
-  $('refresh').onclick = load;
   $('logout').onclick = async () => {
     if(!await FinnieDialog.confirm({title:'Đăng xuất',message:'Bạn muốn kết thúc phiên quản trị?',acceptText:'Đăng xuất'})) return;
     try { await request('/api/logout',{method:'POST'}); location.replace('/login.html'); }

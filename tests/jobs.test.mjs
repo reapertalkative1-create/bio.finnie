@@ -324,6 +324,7 @@ test('Telegram links use one versioned admin setting for every public page and l
     assert.equal(r.headers.get('Cache-Control'),'no-store');
     assert.equal(r.headers.get('etag'),null);
     const html=await r.text();
+    assert.doesNotMatch(html, /href="\/admin|>Admin<\/a>/, path);
     assert.equal(html.split('href="'+next.hr+'"').length-1,hr,path+' HR');
     assert.equal(html.split('href="'+next.channel+'"').length-1,channel,path+' channel');
     assert.doesNotMatch(html,/t\.me\/finnhr|@finnhr|vieclamonl_finn|href="\/go\/telegram\//i);

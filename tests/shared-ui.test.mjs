@@ -49,7 +49,7 @@ test('Shared picker preserves selection, removes duplicates and rejects unknown 
   assert.deepEqual(Array.from(picker.value), ['B', 'A']);
 });
 
-test('FINNIE header keeps account and motion controls in CV themes', () => {
+test('FINNIE header keeps logout and motion controls in CV themes', () => {
   const html = read('public/index.html');
   const css = read('public/css/christmas-motion.css');
   const js = read('public/js/christmas-motion.js');
@@ -59,7 +59,7 @@ test('FINNIE header keeps account and motion controls in CV themes', () => {
   assert.match(headers[0], /assets\/finnie-logo\.webp/);
   assert.match(headers[0], /FINNIE <b>HR<\/b>/);
   assert.match(headers[0], /aria-current="page">.*Tạo CV<\/a>/);
-  for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(headers[0].includes('id="' + id + '"'));
+  for (const id of ['christmasMotionToggle','logoutBtn']) assert.ok(headers[0].includes('id="' + id + '"'));
   assert.doesNotMatch(html, /nh103-|NH103_|noel-header\/integrate/);
   assert.doesNotMatch(worker, /renderHeaderPage/);
   assert.match(css, /\.cv-editor\.christmas-editor \.pu-header\s*\{/);
@@ -73,6 +73,7 @@ test('All public FINNIE pages use the same logo, navigation and correct active r
     const headers = html.match(/<header class="[^"]*fn-header">[\s\S]*?<\/header>/g);
     assert.equal(headers?.length,1,page);
     const bar=headers[0];
+    assert.doesNotMatch(bar,/href="\/admin|id="adminLink"|>Admin<\/a>/,page);
     assert.match(bar,/class="fn-brand" href="\/".*<img src="\/assets\/finnie-logo.webp"/);
     assert.match(html,/rel="icon" type="image\/webp" href="\/assets\/finnie-logo.webp"/);
     assert.match(html,/href="\/css\/finnie-nav.css"/);
@@ -93,7 +94,7 @@ test('All public FINNIE pages use the same logo, navigation and correct active r
       if(page==='home')assert.match(html,/class="shortcut benefit-card".*Chế độ phúc lợi/);
     } else assert.match(bar,/fn-home.*Trang chủ<\/a>/);
     assert.equal((bar.match(/id="fn-more"/g)||[]).length,1);
-    if (current==='/cv') for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(bar.includes('id="'+id+'"'));
+    if (current==='/cv') for (const id of ['christmasMotionToggle','logoutBtn']) assert.ok(bar.includes('id="'+id+'"'));
     if (current==='/typing/') {
       assert.doesNotMatch(bar,/id="motionToggle"/);
       assert.match(html,/<section class="settings"[^>]*>[^]*?id="refresh"[^]*?id="motionToggle"/);
@@ -181,4 +182,11 @@ test('Homepage uses SVG shortcut icons and an instant, dark search without a sub
   assert.equal((html.match(/<span class="shortcut-ico" aria-hidden="true"><svg/g)||[]).length,4);
   assert.match(html,/class="shield-light"/);
   assert.doesNotMatch(html,/[▤⌨⌕×✈]/);
+});
+
+test('Admin toolbars have no manual refresh button or listener', () => {
+  for (const name of ['admin', 'admin-jobs']) {
+    assert.doesNotMatch(read('public/'+name+'.html'), /id="refresh"/);
+    assert.doesNotMatch(read('public/js/'+name+'.js'), /['"]#?refresh['"]/);
+  }
 });

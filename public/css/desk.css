@@ -15,7 +15,7 @@ body.desk .desk-header{
  gap:16px;min-height:74px;background:linear-gradient(105deg,#081d34,#0d3651);
  padding:10px max(3vw,calc((100vw - 1440px)/2));box-shadow:0 4px 16px #102b4812;
 }
-.desk .desk-brand,.desk .desk-switch,.desk .desk-switch a,.desk .admin-nav,.desk .desk-actions,.desk .desk-primary,.desk .desk-actions #refresh{
+.desk .desk-brand,.desk .desk-switch,.desk .desk-switch a,.desk .admin-nav,.desk .desk-actions,.desk .desk-primary{
  display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;
 }
 .desk .desk-brand{color:white;font-size:19px;letter-spacing:-.025em;line-height:1}
@@ -34,11 +34,10 @@ body.desk .as-workspace{box-sizing:border-box;margin:0 auto;max-width:1440px;wid
 body.desk .desk-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-direction:row;background:none;padding:0;margin:0 0 23px;border:none;box-shadow:none}
 .desk .desk-title .as-kicker{display:block;color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.13em;margin-bottom:5px}
 .desk .desk-title h1{font-size:clamp(26px,3vw,34px);color:var(--ink);letter-spacing:-.035em;line-height:1.2;margin:0;font-weight:900}
-.desk .desk-actions #refresh,.desk .desk-primary,.job-pagination button,.post-actions button,#posting button{
+.desk .desk-primary,.job-pagination button,.post-actions button,#posting button{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d3e1eb;background:white;color:#174663;
  min-height:41px;border-radius:11px;padding:8px 15px;font-size:14px;font-weight:800;line-height:1.45;box-shadow:0 2px 5px #1b416508;
 }
-.desk .desk-actions #refresh{width:43px;height:43px;min-width:0;padding:0}
 .desk .desk-primary,#posting .desk-primary{border:0;background:linear-gradient(115deg,#007cbd,#0865ac);color:white;box-shadow:0 5px 14px #0f6fa527;padding:11px 20px}
 .desk .desk-actions :is(button,a):hover,#posting button:hover,.post-actions button:hover,.job-pagination button:enabled:hover{filter:brightness(.95)}
 /* Candidate library */
@@ -159,7 +158,6 @@ body:has(#jobEditor[open]){overflow:hidden}
  .desk .desk-title .as-kicker{font-size:9px;letter-spacing:.08em}
  .desk .desk-title h1{font-size:23px}
  .desk .desk-actions{gap:6px}
- .desk .desk-actions #refresh{width:36px;height:38px;min-height:0}
  .desk .desk-actions .desk-primary{padding:9px;font-size:13px;min-height:38px;gap:4px}
  .desk.admin-page .as-tabs{gap:4px;justify-content:space-between;margin-bottom:13px}
  .desk.admin-page .as-tabs button{font-size:12px;gap:4px;padding:7px 3px 10px;flex:1 1 auto}
