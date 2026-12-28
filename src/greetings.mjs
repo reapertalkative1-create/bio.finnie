@@ -1,3 +1,4 @@
+import {validStyle} from '../public/js/bubble-styles.js';
 const defaults={
   phrases:['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'],
   random:true, selected:0, version:0
@@ -26,7 +27,9 @@ export async function greetings(req,db,{error,json,bounded}){
     return line;
   });
   if(new Set(lines).size!==lines.length)throw error(400,'Hãy bỏ các lời chào trùng nhau.');
-  const settings=JSON.stringify({phrases:lines,random,selected});
+  const {style}=body;
+  if(style!==undefined && !validStyle(style))throw error(400,'Mẫu bong bóng, hiệu ứng hoặc mã màu không hợp lệ.');
+  const settings=JSON.stringify({phrases:lines,random,selected,style});
   const change=version===0
     ? db.prepare('INSERT OR IGNORE INTO site_greetings(id,settings,version) VALUES(1,?,1)').bind(settings)
     : db.prepare('UPDATE site_greetings SET settings=?,version=version+1 WHERE id=1 AND version=?').bind(settings,version);

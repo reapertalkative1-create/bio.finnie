@@ -9,8 +9,9 @@
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/jd-batch.css?rev=1"><link rel="stylesheet" href="/css/benefits.css?rev=2">
 <script defer src="/js/benefits.js?rev=1"></script>
-<link rel="stylesheet" href="/css/greetings.css?rev=2">
-<script defer src="/js/admin-greetings.js?rev=1"></script>
+<link rel="stylesheet" href="/css/bubbles.css">
+<link rel="stylesheet" href="/css/greetings.css?rev=bubbles-1">
+<script type="module" src="/js/admin-greetings.js?rev=bubbles-1"></script>
 </head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
@@ -199,21 +200,56 @@
  </form>
 </dialog>
 <dialog id="greetings" aria-labelledby="greetTitle">
-  <header><h2 id="greetTitle">Lời chào của cá heo</h2><button type="button" id="greetClose" aria-label="Đóng">×</button></header>
-  <fieldset disabled>
-    <div class="greet-sea"><span class="finnie-hello" id="greetPreview" aria-live="polite"></span></div>
-    <div class="greet-line"><label for="greetText">Danh sách lời chào</label><small id="greetCount"></small></div>
-    <textarea id="greetText" rows="5" aria-describedby="greetHint" placeholder="Nhập lời chào…"></textarea>
-    <small id="greetHint">Mỗi dòng một câu, tối đa 60 ký tự mỗi câu.</small>
-    <label for="greetPick">Câu đang xem</label>
-    <div class="greet-pick">
-      <select id="greetPick"></select>
-      <button type="button" id="greetShuffle"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg>Chọn ngẫu nhiên</button>
+  <header>
+    <svg class="greet-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13a6 6 0 0 1-6 6H9l-5 3v-5a7 7 0 0 1-2-5v-2a6 6 0 0 1 6-6h4M7 10h5m-5 4h8M19 1l1.2 3.8L24 6l-3.8 1.2L19 11l-1.2-3.8L14 6l3.8-1.2Z"/></svg>
+    <h2 id="greetTitle">Lời chào của cá heo</h2>
+    <button type="button" id="greetClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </header>
+  <fieldset disabled hidden>
+    <div class="greet-layout">
+    <div class="greet-sea">
+      <canvas id="greetMascot" width="460" height="321" aria-hidden="true"></canvas>
+      <span class="finnie-hello" data-side="above" id="greetPreview" aria-live="polite"></span>
+      <button type="button" id="greetReplay" title="Xem lại hiệu ứng" aria-label="Xem lại hiệu ứng"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
     </div>
-    <label class="greet-auto"><input type="checkbox" id="greetAuto">Tự đổi câu ngẫu nhiên mỗi lần cá xuất hiện</label>
-    <small id="greetMode"></small>
+    <div class="greet-tabs" aria-label="Tùy chỉnh lời chào">
+      <button type="button" data-panel="Shapes" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v13h-8l-5 4v-4H4zM8 9h8m-8 4h5"/></svg>Mẫu</button>
+      <button type="button" data-panel="Colors" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21.5 11q0 4-4.5 4h-2q-2 0-1.5 2.5T11 21A9.5 9.5 0 1 1 21.5 11Z"/><circle cx="7" cy="11" r=".7"/><circle cx="10" cy="7" r=".7"/><circle cx="15" cy="8" r=".7"/></svg>Màu sắc</button>
+      <button type="button" data-panel="Motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m10 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM19 1v6m-3-3h6m-2 13v5m-2.5-2.5h5"/></svg>Hiệu ứng</button>
+      <button type="button" data-panel="Words" aria-pressed="false">Lời chào</button>
+    </div>
+    <section id="greetWords">
+      <div class="greet-line"><label for="greetText">Danh sách lời chào</label><small id="greetCount"></small></div>
+      <textarea id="greetText" rows="4" aria-describedby="greetHint" placeholder="Nhập lời chào…"></textarea>
+      <small id="greetHint">Mỗi dòng một câu, tối đa 60 ký tự mỗi câu.</small>
+      <label for="greetPick">Câu đang xem</label>
+      <div class="greet-pick">
+        <select id="greetPick"></select>
+        <button type="button" id="greetShuffle" title="Chọn ngẫu nhiên" aria-label="Chọn câu ngẫu nhiên"><svg viewBox="0 0 24 24"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg></button>
+      </div>
+      <label class="greet-auto"><input type="checkbox" id="greetAuto">Đổi câu ngẫu nhiên mỗi lần chào</label>
+      <small id="greetMode"></small>
+    </section>
+    <section id="greetShapes">
+      <div class="greet-line"><strong id="greetTotal"></strong><label class="greet-auto"><input type="checkbox" id="greetRandomDesign">Đổi mẫu ngẫu nhiên</label></div>
+      <div class="bubble-grid" id="greetDesigns"></div>
+    </section>
+    <section id="greetColors" hidden>
+      <div class="greet-line"><strong>Bảng màu gợi ý</strong><button type="button" id="greetReset">Dùng màu của mẫu</button></div>
+      <div id="greetPalettes"></div>
+      <strong>Tùy chỉnh màu</strong>
+      <div id="greetCustom"></div>
+      <small id="greetContrast" role="status"></small>
+      <small>Màu tùy chỉnh áp dụng cho cả các mẫu ngẫu nhiên.</small>
+    </section>
+    <section id="greetMotion" hidden>
+      <div class="greet-line"><strong>Chuyển động</strong><label class="greet-auto"><input type="checkbox" id="greetRandomEffect">Hiệu ứng ngẫu nhiên</label></div>
+      <div id="greetEffects" class="bubble-grid"></div>
+      <small id="greetMotionHint">Chọn hiệu ứng để xem thử khi cá heo chào.</small>
+    </section>
+    </div>
   </fieldset>
-  <footer><span id="greetStatus" role="status"></span><button type="button" id="greetSave" disabled>Lưu lời chào</button></footer>
+  <footer><span id="greetStatus" role="status"></span><button type="button" id="greetSave" disabled><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Lưu lời chào</button></footer>
 </dialog>
 <script src="/js/dialog.js?rev=mobile-touch"></script>
 <script src="/js/api.js?rev=mobile-touch"></script>

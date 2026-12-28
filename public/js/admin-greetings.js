@@ -1,3 +1,5 @@
+import {skin} from './finnie-skin.js';
+import {initial,validStyle,designs,effects,colorsFor,decorate,animateBubble,resetEffect} from './bubble-styles.js';
 (() => {
   'use strict';
   const dialog=document.getElementById('greetings');
@@ -8,13 +10,161 @@
   const endpoint='/api/admin/greetings';
   let original,phrases=[],selected=0,saving=false,epoch=0;
 
+  const mobile=matchMedia('(max-width:850px)');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let style,activePanel='Shapes',sampleDesign,sampleEffect;
+  let mascot;
+  function loadMascot(){
+    if(mascot)return;
+    mascot=new Image();
+    mascot.onload=()=>{
+      const canvas=find('Mascot');
+      canvas.getContext('2d').drawImage(skin(mascot),0,0,canvas.width,canvas.height);
+    };
+    mascot.src='/assets/finnie-reference.webp';
+  }
+  const palettes=[
+    ['ffffff','12334a','008eb4'],['e0faff','00406c','0096cc'],['9bf1db','063f43','008263'],
+    ['fff3cc','62391b','ea890c'],['ffdfeb','6d1446','cf3377'],['f1e5ff','522a87','9860ea'],
+    ['081d49','e2fcff','57e3fc'],['332257','fff4fc','efa6ff'],['153b36','e5ffe3','6ae7ba'],
+    ['9f2451','fff6e6','ffc06e'],['224bad','ffffff','9ddcff'],['152634','ffffff','ffc561']
+  ];
+  const paletteNames=['Sứ trắng','Biển sáng','Bạc hà','Mật ong','Đào hồng','Tử đinh hương','Biển đêm','Thạch anh','Rừng sâu','Mâm xôi','Cô ban','Than chì'];
+  const keys=['fill','ink','accent'],labels=['Màu nền','Màu chữ','Màu nhấn'];
+  const custom=[];
+  const badColor=()=>custom.some(({hex})=>!/^#[0-9a-f]{6}$/i.test(hex.value));
+  function panel(name){
+    activePanel=name;
+    for(const btn of dialog.querySelectorAll('[data-panel]')){
+      const key=btn.dataset.panel;
+      btn.setAttribute('aria-pressed',String(key===name));
+      const section=find(key);
+      section.hidden=key!==name && (key!=='Words'||mobile.matches);
+      section.scrollTop=0;
+    }
+    dialog.querySelector('.greet-layout').scrollTop=0;
+  }
+  mobile.onchange=()=>panel(activePanel==='Words'?'Shapes':activePanel);
+  for(const btn of dialog.querySelectorAll('[data-panel]'))btn.onclick=()=>panel(btn.dataset.panel);
+  function button(parent,name,action){
+    const b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('aria-label',name);
+    b.onclick=action;
+    parent.append(b);
+    return b;
+  }
+  function choices(key,values,parent){
+    for(const [id,label] of Object.entries(values)){
+      const isDesign=key==='design';
+      const name=isDesign?label[0]:label;
+      const btn=button(parent,name,()=>{
+        style[key]=id;
+        if(isDesign){style.randomDesign=false;sampleDesign=id;}
+        else {style.randomEffect=false;sampleEffect=id;}
+        updateStyle(true);
+      });
+      btn.dataset[key]=id;
+      const chip=document.createElement('span');
+      chip.textContent=name;
+      if(isDesign){
+        chip.className='finnie-hello';
+        chip.dataset.side='above';
+        decorate(chip,{...initial,design:id});
+      }
+      btn.append(chip);
+    }
+  }
+  choices('design',designs,find('Designs'));
+  choices('effect',effects,find('Effects'));
+  find('Total').textContent=Object.keys(designs).length+' mẫu bong bóng';
+  function pickAnother(keys,previous){
+    const options=keys.filter(k=>k!==previous && k!=='none');
+    return options[Math.floor(Math.random()*options.length)];
+  }
+  function replay(){
+    if(style.randomDesign)sampleDesign=pickAnother(Object.keys(designs),sampleDesign);
+    if(style.randomEffect)sampleEffect=pickAnother(Object.keys(effects),sampleEffect);
+    updateStyle(true);
+  }
+  find('Replay').onclick=replay;
+  for(const [name,key] of [['RandomDesign','design'],['RandomEffect','effect']]){
+    find(name).onchange=()=>{
+      style['random'+(key==='design'?'Design':'Effect')]=find(name).checked;
+      if(!find(name).checked)style[key]=key==='design'?sampleDesign:sampleEffect;
+      replay();
+    };
+  }
+  for(const [i,palette] of palettes.entries()){
+    const swatch=button(find('Palettes'),paletteNames[i],()=>{
+      style.colors=Object.fromEntries(keys.map((key,index)=>[key,'#'+palette[index]]));
+      updateStyle(false);
+    });
+    swatch.title=paletteNames[i];
+    for(const color of palette){
+      const part=document.createElement('span');
+      part.style.backgroundColor='#'+color;
+      swatch.append(part);
+    }
+  }
+  find('Reset').onclick=()=>{style.colors={};updateStyle(false);};
+  for(const [i,key] of keys.entries()){
+    const name=labels[i];
+    const group=document.createElement('div');
+    const label=document.createElement('label'),color=document.createElement('input'),hex=document.createElement('input');
+    color.type='color';
+    color.id='greetColor'+key;
+    label.htmlFor=color.id;
+    label.textContent=name;
+    hex.type='text';
+    hex.spellcheck=false;
+    hex.setAttribute('aria-label','Mã HEX '+name.toLowerCase());
+    color.oninput=()=>{style.colors[key]=color.value;updateStyle(false);};
+    hex.oninput=()=>{
+      const value=hex.value.trim().replace(/^#/,'');
+      if(/^[0-9a-f]{6}$/i.test(value)){
+        style.colors[key]='#'+value.toLowerCase();
+        hex.value=style.colors[key];
+        color.value=hex.value;
+      }
+      hex.setAttribute('aria-invalid',String(!/^#[0-9a-f]{6}$/i.test(hex.value)));
+      updateStyle(false,true);
+    };
+    group.append(label,color,hex);
+    find('Custom').append(group);
+    custom.push({key,hex,color});
+  }
+  function lightness(hex){
+    const v=hex.slice(1).match(/../g).map(n=>parseInt(n,16)/255)
+      .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+    return .2126*v[0]+.7152*v[1]+.0722*v[2];
+  }
+  function updateStyle(play,editing=false){
+    const colors=colorsFor({...style,design:sampleDesign});
+    if(!editing)for(const {key,hex,color} of custom){
+      color.value=hex.value=colors[key];hex.removeAttribute('aria-invalid');
+    }
+    const low=lightness(colors.fill),high=lightness(colors.ink);
+    const ratio=(Math.max(low,high)+.05)/(Math.min(low,high)+.05);
+    find('Contrast').textContent=ratio<4.5?'Chữ có thể khó đọc. Hãy tăng độ tương phản giữa chữ và nền.':'';
+    Array.from(find('Palettes').children).forEach((btn,i)=>{
+      btn.setAttribute('aria-pressed',String(keys.every((k,j)=>colors[k]==='#'+palettes[i][j])));
+    });
+    find('RandomDesign').checked=style.randomDesign;
+    find('RandomEffect').checked=style.randomEffect;
+    for(const btn of find('Designs').children)btn.setAttribute('aria-pressed',String(btn.dataset.design===sampleDesign));
+    for(const btn of find('Effects').children)btn.setAttribute('aria-pressed',String(btn.dataset.effect===sampleEffect));
+    refresh();
+    if(play)animateBubble(preview,sampleEffect);
+  }
+
   function dirty(){
-    return original && (original.random!==auto.checked || selected!==original.selected ||
+    return original && (badColor() || JSON.stringify(original.style)!==JSON.stringify(style) || original.random!==auto.checked || selected!==original.selected ||
       original.phrases.join('\n')!==phrases.join('\n'));
   }
   function refresh(){
     const invalid=phrases.findIndex(line=>[...line].length>60);
-    const error=!phrases.length?'Hãy nhập ít nhất một câu.':
+    const error=badColor()?'Hãy nhập mã màu gồm 6 ký tự HEX.':!phrases.length?'Hãy nhập ít nhất một câu.':
       phrases.length>50?'Chỉ lưu được tối đa 50 câu.':
       invalid!==-1?'Câu thứ '+(invalid+1)+' dài quá 60 ký tự.':
       new Set(phrases).size!==phrases.length?'Hãy bỏ các câu trùng nhau.':'';
@@ -22,6 +172,8 @@
     find('Count').textContent=phrases.length+' / 50 câu';
     find('Mode').textContent=auto.checked?'Tắt tùy chọn này để giữ cố định câu đang xem.':'Trang chủ sẽ luôn hiện câu đang xem.';
     preview.textContent=phrases[selected] ? [...phrases[selected]].slice(0,60).join('') : '…';
+    preview.classList.toggle("long",preview.textContent.length>27);
+    decorate(preview,{...style,design:sampleDesign});
     selection.selectedIndex=selected;
     shuffle.disabled=phrases.length<2;
     selection.disabled=!phrases.length;
@@ -47,6 +199,8 @@
     if(dialog.open)return;
     const id=++epoch;
     original=null;
+    loadMascot();
+    find('MotionHint').textContent=reduced.matches?'Thiết bị đang bật giảm chuyển động. Hiệu ứng sẽ được lưu và hiển thị trên thiết bị cho phép chuyển động.':'Chọn hiệu ứng để xem thử khi cá heo chào.';
     editor.disabled=save.disabled=true;
     editor.hidden=true;
     status.textContent='Đang tải lời chào…';
@@ -54,13 +208,18 @@
     try{
       const data=await window.FinnieAPI.request(endpoint);
       if(id!==epoch)return;
-      original=data;
+      style=structuredClone(validStyle(data.style)?data.style:initial);
+      original={...data,style:structuredClone(style)};
+      sampleDesign=style.design;
+      sampleEffect=style.effect;
       selected=data.selected;
       phrases=data.phrases;
       input.value=phrases.join('\n');
       auto.checked=data.random;
       editor.disabled=editor.hidden=false;
       parse();
+      panel('Shapes');
+      updateStyle(true);
       dialog.scrollTop=0;
     }catch(err){if(id===epoch)status.textContent=err.message;}
   }
@@ -68,17 +227,19 @@
     if(saving)return;
     if(dirty() && !await window.FinnieDialog.confirm({title:'Bỏ thay đổi lời chào?',message:'Các chỉnh sửa chưa lưu sẽ bị mất.',acceptText:'Bỏ thay đổi'}))return;
     ++epoch;
+    resetEffect(preview);
     dialog.close();
     if(location.hash==='#loi-chao')history.replaceState(null,'',location.pathname+location.search);
   }
   save.onclick=async()=>{
     if(save.disabled||saving)return;
-    const body={phrases,selected,random:auto.checked,version:original.version};
+    const body={phrases,selected,random:auto.checked,style:structuredClone(style),version:original.version};
     saving=editor.disabled=save.disabled=true;
     status.textContent='Đang lưu…';
     try{
       const result=await window.FinnieAPI.request(endpoint,{method:'PUT',body:JSON.stringify(body)});
       original={...body,version:result.version};
+      try {localStorage.setItem('finnie.greetings.version',String(result.version));} catch {}
       status.textContent='Đã lưu lời chào trên trang chủ.';
     }catch(err){status.textContent=err.message;save.disabled=false;}
     finally{saving=editor.disabled=false;}

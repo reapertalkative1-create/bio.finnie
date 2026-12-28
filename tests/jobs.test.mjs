@@ -340,3 +340,29 @@ test('Telegram links use one versioned admin setting for every public page and l
   assert.ok((await (await get('/')).text()).includes('>https://t.me/+Example_invite-123</span>'));
   assert.equal(db.prepare('SELECT COUNT(*) n FROM site_telegram_links').get().n,1);
 });
+
+test('Dolphin bubble presets, effects, custom colors and random choices round trip safely',async t=>{
+  const {get}=fixture(t);
+  const {initial,designs,effects,validStyle,colorsFor}=await import('../public/js/bubble-styles.js');
+  assert.ok(Object.keys(designs).length>20);
+  for(const design of Object.keys(designs)){
+    for(const effect of Object.keys(effects)){
+      const s={...initial,design,effect};
+      assert.ok(validStyle(s));
+      for(const color of Object.values(colorsFor(s)))assert.match(color,/^#[0-9a-f]{6}$/i);
+    }
+  }
+  const read=async()=> (await get('/api/greetings')).json();
+  const current=await read();
+  const save=style=>get('/api/admin/greetings','admin',{'X-Finnie-Request':'1','Content-Type':'application/json'},'PUT',JSON.stringify({...current,style}));
+  for(const bad of [null,{},'a',[],{...initial,design:'__proto__'},{...initial,effect:'constructor'},
+    {...initial,colors:{ink:'url(https://bad.test)'}},{...initial,colors:{fill:'#abcdef;'}},
+    {...initial,colors:{border:'#332211'}},{...initial,randomDesign:'yes'},{...initial,randomEffect:2}]){
+    assert.equal((await save(bad)).status,400);
+  }
+  assert.deepEqual(await read(),current);
+  const style={design:'lagoon',effect:'shimmer',randomDesign:true,randomEffect:true,colors:{fill:'#112233',ink:'#FFFFFF',accent:'#bb55dd'}};
+  assert.equal((await save(style)).status,200);
+  assert.deepEqual(await read(),{...current,style,version:1});
+  assert.equal((await save(initial)).status,409);
+});

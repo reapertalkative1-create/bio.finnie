@@ -1,3 +1,5 @@
+import {skin,W,H} from './finnie-skin.js';
+import {initial,validStyle,designs,effects,decorate,resetEffect,animateBubble} from './bubble-styles.js';
 // Project the supplied Finnie artwork onto the swimming rig. At rest every
 // vertex maps to its original pixel, including the face and the mushroom cap.
 (() => {
@@ -8,36 +10,7 @@
   const clamp=x=>max(0,min(1,x));
   const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const W=1536,H=1072,frameW=1840,frameH=1392;
-  // One continuous silhouette, including the original flipper and shoulder.
-  const hull=new Path2D(`M235 524
-    Q211 514 184 482 C126 450 93 396 103 343 Q106 319 138 289
-    Q143 244 194 210 Q216 167 251 151 Q308 101 396 123
-    Q418 125 454 145 L487 134 Q523 104 579 97
-    Q620 80 660 79 Q696 69 762 93
-    C852 119 920 186 959 283 C975 314 1039 345 1053 404
-    Q1062 402 1072 447 Q1080 476 1072 491
-    C1088 572 1031 630 932 646
-    C1022 667 1112 616 1175 546
-    C1100 507 1075 417 1104 350 Q1129 292 1150 338
-    C1178 385 1246 371 1264 445
-    C1321 392 1376 415 1433 383 Q1486 351 1473 411
-    C1450 515 1367 572 1266 576 Q1244 579 1237 600
-    C1172 767 1072 866 940 924
-    C1006 1017 886 1023 757 958
-    Q488 944 344 768 C235 767 120 702 84 602
-    C59 521 136 537 223 568 Q224 542 235 524 Z`);
-  function skin(source){
-    const sheet=document.createElement('canvas');
-    sheet.width=W; sheet.height=H;
-    const c=sheet.getContext('2d');
-    c.save();
-    c.clip(hull);
-    c.drawImage(source,0,0);
-    c.restore();
-    return sheet;
-  }
-
+  const frameW=1840,frameH=1392;
   // Animate the lids and jaw on a small local texture in the same UV space
   // as the head. Never repaint the reference artwork or the static portrait.
   function expressionPainter(sheet,upload){
@@ -331,19 +304,33 @@
   const header=document.querySelector('.fn-header');
   let phrases=['Xin chào!', 'Chào bạn!', 'Finnie chào bạn!', 'Rất vui gặp bạn!'];
   let saying=deck(phrases.length,'text');
-  const settings=fetch('/api/greetings',{cache:'no-store'}).then(async response=>{
+  const shapes=Object.keys(designs), moves=Object.keys(effects).filter(key=>key!=='none');
+  const nextShape=deck(shapes.length,'shape'),nextMove=deck(moves.length,'move');
+  let style=initial, effect='none', seen=-1;
+  function pickStyle(){
+    const design=style.randomDesign?shapes[nextShape()]:style.design;
+    effect=style.randomEffect?moves[nextMove()]:style.effect;
+    decorate(bubble,{...style,design});
+  }
+  function refreshSettings(){return fetch('/api/greetings',{cache:'no-store'}).then(async response=>{
     if(!response.ok)return;
     const data=await response.json();
     if(!Array.isArray(data.phrases)||!data.phrases[data.selected])return;
+    if(data.version<=seen)return;
+    seen=data.version;
+    style=validStyle(data.style)?data.style:initial;
     phrases=data.phrases;
     saying=data.random?deck(phrases.length,'text'):()=>data.selected;
     // A slow connection may finish after the first swim starts.
-    if(!stage.hidden && (!data.random || !phrases.includes(bubble.textContent))){
-      const phrase=phrases[saying()];
+    if(!stage.hidden){
+      const phrase=data.random && phrases.includes(bubble.textContent)?bubble.textContent:phrases[saying()];
       if(active)active.phrase=phrase;
       showGreeting(phrase,facingRight);
+      if(active?.talking)animateBubble(bubble,effect);
     }
-  }).catch(()=>{}); // The original greetings still work offline.
+  }).catch(()=>{});}
+  const settings=refreshSettings();
+  window.addEventListener('storage',e=>{if(e.key==='finnie.greetings.version')refreshSettings();});
   const stage=document.createElement('div');
   stage.className='finnie-visit';
   stage.setAttribute('aria-hidden','true');
@@ -517,7 +504,9 @@
   }
   function showGreeting(phrase,right){
     facingRight=right;
+    resetEffect(bubble);
     bubble.textContent=phrase;
+    pickStyle();
     stage.hidden=false;
     placeGreeting();
   }
@@ -526,6 +515,7 @@
     nextVisit=null;
     cancelAnimationFrame(frame);
     stage.hidden=true;
+    resetEffect(bubble);
     bubble.style.visibility='';
     stage.style.visibility='';
     active=null;
@@ -548,7 +538,12 @@
     canvas.style.opacity=contrast;
     render(state);
     // Use the same arrival and departure as the swimmer, even at varied speeds.
-    bubble.style.visibility=state.greeting?'':'hidden';
+    if(state.greeting!==active.talking){
+      active.talking=state.greeting;
+      bubble.style.visibility=state.greeting?'':'hidden';
+      if(state.greeting)animateBubble(bubble,effect);
+      else resetEffect(bubble);
+    }
     // Advect small bubbles from earlier positions of the tail, so they
     // trail the swimmer rather than remaining glued to its face.
     foam.forEach((b,i)=>{

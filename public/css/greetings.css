@@ -1,70 +1,138 @@
-/* Shared by the swimming mascot and the live editor preview. */
-.finnie-hello{
-  box-sizing:border-box;display:block;z-index:2;
-  width:max-content;max-width:min(45%,22em);padding:11px 15px;
-  background:#fff;color:#142230;border-radius:4px;box-shadow:0 2px 8px #00182a22;
-  font:600 clamp(14px,1.1vw,17px)/1.4 'Nunito Sans',system-ui,sans-serif;
-  white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
-}
-.finnie-hello::after{
-  content:"";position:absolute;width:12px;height:12px;background:inherit;
-  left:var(--pointer,20px);top:0;transform:translate(-50%,-50%) rotate(45deg);
-}
-.finnie-hello[data-side="above"]::after{top:100%}
-.finnie-hello[data-side="left"]::after{left:100%;top:50%}
-.finnie-hello[data-side="right"]::after{left:0;top:50%}
-@media(max-width:650px){
-  .finnie-hello{max-width:calc(100% - 28px);padding:9px 12px;font-size:14px}
-}
 #greetings{
-  width:min(550px,94vw);padding:0;max-height:92vh;max-height:92dvh;
+  width:min(1060px,95vw);max-width:100%;padding:0;max-height:95vh;max-height:95dvh;
   border:0;border-radius:22px;color:#123552;background:#fff;
   box-shadow:0 22px 74px #00162c42;overscroll-behavior:contain;
+  --blue:#056da8;--line:#d9e5ef;
 }
-#greetings::backdrop{background:#031933a8;backdrop-filter:blur(5px)}
-#greetings :where(header,footer,.greet-line,.greet-pick,.greet-auto,button){
+#greetings[open]{display:flex;flex-direction:column}
+#greetings::backdrop{background:#031933aa;backdrop-filter:blur(5px)}
+#greetings :where(header,footer,.greet-line,.greet-pick,.greet-auto,button,.greet-tabs){
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
-#greetings :is(header,footer){padding:16px 24px}
-#greetings h2{font-size:21px;line-height:1.25;margin:0;font-weight:950}
-#greetings fieldset{min-width:0;padding:0 24px 20px;margin:0;border:0}
+#greetings :is(header,footer){padding:14px 24px;flex:none}
+#greetings header{border-bottom:1px solid var(--line)}
+#greetings h2{font-size:21px;line-height:1.25;margin:0 auto 0 0;font-weight:950}
+#greetings .greet-symbol,#greetings button>svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
+#greetings .greet-symbol{width:25px;height:25px;color:var(--blue)}
+#greetings .greet-layout{
+  min-width:0;min-height:0;overflow:auto;margin:0;border:0;padding:20px 24px;
+  display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+  grid-template-rows:44px 140px auto;gap:15px 24px;
+  grid-template-areas:"sea tabs" "sea tools" "words tools";
+}
+#greetings section{grid-area:tools;min-width:0}
+#greetings #greetWords{grid-area:words;align-self:start}
 #greetings .greet-sea{
-  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:106px;padding:26px 8px 20px;margin-bottom:18px;
-  border-radius:15px;background:radial-gradient(ellipse at 76% 0%,#1aaacaaa,transparent 62%),linear-gradient(120deg,#052752,#065688);
+  grid-area:sea;position:relative;isolation:isolate;overflow:hidden;
+  border-radius:16px;background:#005986 url(/assets/finnie-reef.webp) 69% center/cover;
 }
-.greet-sea .finnie-hello{position:relative;min-width:0;max-width:min(100%,22em);font-size:16px}
-#greetings label{display:block;font-size:14px;font-weight:850}
-#greetings small{display:block;font-size:13px;color:#526d83}
-#greetings :is(textarea,select){
-  display:block;width:100%;min-width:0;padding:10px 12px;border:1px solid #bfd3e1;
-  background:#fbfdff;border-radius:10px;font-size:15px;line-height:1.55;
+#greetMascot{position:absolute;bottom:-4%;width:49%;height:auto;max-height:64%;object-fit:contain;left:2%;transform:scaleX(-1)}
+#greetings .greet-sea .finnie-hello{position:absolute;top:25%;left:59%;transform:translate(-50%,-50%);max-width:74%;font-size:15px;--pointer:27%}
+#greetings .greet-sea .finnie-hello.long{font-size:13px;top:30%;max-width:88%;left:50%}
+#greetings label,#greetings strong{display:block;font-size:14px;font-weight:850}
+#greetings small{display:block;font-size:12.5px;line-height:1.45;color:#526d83}
+#greetings :is(textarea,select,input[type=text]){
+  display:block;width:100%;min-width:0;padding:9px 11px;border:1px solid #bfd3e1;
+  color:#133650;background:#fbfdff;border-radius:10px;font-size:15px;line-height:1.48;
 }
-#greetings textarea{margin:6px 0;resize:vertical;min-height:78px}
+#greetings textarea{margin:5px 0;resize:vertical;min-height:76px}
 #greetings :focus-visible{outline:3px solid #02acd6;outline-offset:2px}
-#greetHint{margin-bottom:16px}
-#greetings .greet-pick{margin:6px 0 16px}
+#greetHint{margin-bottom:12px}
+#greetings .greet-pick{margin:5px 0 14px;gap:7px}
 #greetings button{
   border:1px solid #b7dfed;border-radius:10px;color:#056392;background:#edfaff;
   font-size:14px;font-weight:850;padding:10px 14px;justify-content:center;gap:6px;white-space:nowrap;
 }
-#greetings #greetClose{padding:0;width:34px;height:34px;font-size:22px;background:#f1f6fa;border-color:transparent}
-#greetings .greet-auto{display:flex;justify-content:flex-start;cursor:pointer}
-#greetAuto{width:17px;height:17px;accent-color:#007db6;margin:0;flex:none}
-#greetMode{margin:4px 0 0 27px}
-#greetings footer{background:#f1f8fc;border-top:1px solid #dce9f2}
-#greetStatus{font-weight:750;color:#175576;font-size:13px}
-#greetings #greetSave{color:white;border-color:transparent;background:#0676ab}
-#greetings button:enabled:hover{filter:brightness(.94)}
-@media(min-width:791px) and (max-width:1120px){
-  .job-desk .desk-switch a{padding:9px 7px;font-size:13px;gap:4px}
+#greetings #greetClose{padding:0;width:34px;height:34px;background:#f1f6fa;color:#31546b;border-color:transparent}
+#greetings #greetReplay{position:absolute;bottom:10px;right:10px;width:33px;height:33px;padding:0;border-radius:50%;background:#012e55aa;color:white;border-color:#ffffff80}
+#greetings #greetShuffle{padding:0;width:42px;height:42px;flex:none}
+#greetings .greet-auto{display:flex;justify-content:flex-start;font-size:13px;font-weight:750;cursor:pointer;gap:7px}
+#greetings input[type=checkbox]{width:16px;height:16px;accent-color:#007db6;margin:0;flex:none}
+#greetMode{margin:4px 0 0 23px}
+#greetings .greet-tabs{grid-area:tabs;gap:3px;padding:4px;border-radius:12px;background:#edf4f9}
+#greetings .greet-tabs button{flex:1;padding:0;height:100%;background:none;border:0;color:#466078}
+#greetings .greet-tabs [aria-pressed=true]{color:#016fa9;background:white;box-shadow:0 1px 5px #0e3c621c}
+#greetings .greet-tabs [data-panel=Words]{display:none}
+#greetings .bubble-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+#greetings .bubble-grid button{
+  position:relative;min-width:0;padding:8px 2px 12px;border:1px solid var(--line);
+  height:64px;border-radius:12px;background:#f6f9fc;
 }
-@media(max-width:480px){
-  .job-desk .desk-switch{display:grid;grid-template-columns:repeat(2,1fr)}
-  .job-desk .desk-switch a{padding:8px 3px}
-  #greetings :is(header,footer){padding:13px 15px}
-  #greetings fieldset{padding:0 15px 14px}
-  #greetings .greet-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#greetings .bubble-grid button[aria-pressed=true],#greetings #greetPalettes button[aria-pressed=true]{
+  border-color:#0085c9;box-shadow:inset 0 0 0 1px #0085c9;background:#e7f7ff
+}
+#greetings .bubble-grid button[aria-pressed=true]::after{
+  content:'✓';display:grid;place-items:center;position:absolute;right:-3px;top:-4px;
+  width:17px;height:17px;color:white;background:#007db9;border:2px solid white;border-radius:50%;font:800 12px/1 system-ui;
+}
+#greetings .bubble-grid .finnie-hello{position:relative;font-size:12px;max-width:100%;white-space:nowrap;pointer-events:none}
+#greetings #greetEffects{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+#greetings #greetEffects button{padding:8px;gap:10px;color:#194461}
+#greetings #greetEffects button::before{content:'';height:13px;width:13px;border:1.6px solid #93aabe;border-radius:50%;box-shadow:inset 0 0 0 3px #fff;background:white}
+#greetings #greetEffects button[aria-pressed=true]::before{border-color:#0080bd;background:#0080bd}
+#greetings #greetReset{font-size:13px;padding:6px 10px}
+#greetPalettes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+#greetings #greetPalettes button{background:white;border:1px solid var(--line);border-radius:12px;padding:5px;gap:0;min-width:0}
+#greetPalettes span{height:43px;flex:1}
+#greetPalettes span:first-child{flex:1.7;border-radius:7px 0 0 7px}
+#greetPalettes span:last-child{border-radius:0 7px 7px 0}
+#greetCustom{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 12px}
+#greetCustom>div{min-width:0;border-radius:12px;background:#f3f8fc;padding:12px}
+#greetings #greetCustom label{font-size:13px;color:#466078}
+#greetCustom input[type=color]{display:block;height:60px;width:100%;background:transparent;cursor:pointer;border:0;padding:0;margin:6px 0 10px}
+#greetCustom input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#greetCustom input[type=color]::-webkit-color-swatch{border:1px solid #0b395420;border-radius:9px}
+#greetCustom input[type=color]::-moz-color-swatch{border:1px solid #0b395420;border-radius:9px}
+#greetings #greetCustom input[type=text]{font:600 14px/1.4 monospace;text-align:center;text-transform:uppercase}
+#greetings #greetCustom [aria-invalid=true]{border-color:#c83e2b}
+#greetings #greetContrast{color:#a8451e;font-weight:700}
+#greetings footer{background:#f7fafc;border-top:1px solid var(--line)}
+#greetStatus{font-weight:750;color:#175576;font-size:13px}
+#greetings #greetSave{color:white;border-color:transparent;background:#0676ab;padding-inline:18px}
+#greetings button:enabled:hover{filter:brightness(.96);border-color:#58b8d8}
+@media(max-width:1000px){
+  #greetings .bubble-grid .finnie-hello{font-size:10.5px}
+  #greetings .greet-layout{gap:12px 16px;padding:16px}
+}
+@media(max-width:850px){
+  #greetings{width:min(570px,96vw);max-height:96dvh;border-radius:17px}
+  #greetings :is(header,footer){padding:11px 15px}
+  #greetings h2{font-size:18px}
+  #greetings .greet-layout{grid-template-columns:100%;grid-template-rows:clamp(100px,22dvh,188px) 42px minmax(0,1fr);grid-template-areas:"sea" "tabs" "tools";padding:12px 14px 0;gap:10px;overflow:hidden}
+  #greetings section,#greetings #greetWords{grid-area:tools;overflow:auto;align-self:stretch;overscroll-behavior:contain;padding:3px 4px 15px;min-height:0}
+  #greetings .greet-tabs [data-panel=Words]{display:flex}
+  #greetings .greet-tabs button{font-size:13px;gap:4px}
+  #greetings .greet-tabs button svg{display:none}
+  #greetings .greet-sea .finnie-hello{font-size:14px;top:28%;left:57%}
+  #greetings .greet-sea .finnie-hello.long{font-size:12px;top:34%}
+  #greetings .bubble-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #greetings .bubble-grid button{height:59px}
+  #greetings .bubble-grid .finnie-hello{font-size:11px}
+  #greetings #greetEffects{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #greetings .greet-auto{font-size:12px}
   #greetings :is(textarea,select){font-size:16px}
-  #greetings .greet-sea{margin-bottom:13px;min-height:92px}
-  #greetings .finnie-hello{font-size:14px}
+  #greetPalettes{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  #greetCustom{gap:5px}
+  #greetCustom>div{padding:6px}
+  #greetings #greetCustom input[type=text]{font-size:13px;padding:6px 0}
+  #greetings #greetSave{padding:10px 12px}
+}
+@media(max-width:410px){
+  #greetings .bubble-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #greetings :is(.greet-line strong,.greet-auto){font-size:12px}
+  #greetings .greet-line{gap:4px;flex-wrap:wrap}
+  #greetings .greet-tabs button{font-size:12px}
+  #greetings :is(#greetReset,#greetEffects button){font-size:12px}
+  #greetings .greet-layout{padding-inline:9px}
+}
+@media(max-height:520px){
+  #greetings .greet-layout{display:block;overflow:auto}
+  #greetings .greet-sea{height:130px;margin-bottom:10px}
+  #greetings .greet-tabs{height:42px;position:sticky;top:0;z-index:4;margin-block:10px}
+}
+#greetings fieldset{display:contents}
+#greetings .greet-layout{flex:auto;height:555px}
+#greetings footer{position:relative;z-index:5}
+@media(max-width:850px){
+  #greetings .greet-layout{height:min(695px,78dvh)}
 }
