@@ -86,74 +86,47 @@ body{
 .sea-water{position:relative;height:clamp(500px,37.14vw,850px)}
 /* The sun sits 73.5% across the 2057 × 764 surface image. Keep the
    moving shafts anchored to it when background-size:cover crops the sides. */
+/* Keep the caustics in two bounded layers. The falloff travels with
+   the light instead of re-masking the entire moving scene every frame. */
 .sea-light{
   --sun-x:calc(70% + var(--surface-height) * .094);
-  position:absolute;inset:0;overflow:hidden;pointer-events:none;
-  mask-image:linear-gradient(90deg,transparent 29%,#0006 46%,#000 62%),
-    linear-gradient(#000 15%,#000e 47%,transparent 97%);
-  mask-composite:intersect
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0
 }
-.sea-light::before,.sea-light::after,.sea-light i{
-  content:"";position:absolute;left:var(--sun-x);top:0;width:132%;height:100%;
-  transform-origin:50% 0;transform:translateX(-50%)
+.sea-light::before,.sea-light::after{
+  content:"";position:absolute;left:var(--sun-x);top:0;
+  transform:translate3d(-50%,0,0);
+  mask-image:radial-gradient(ellipse 50% 96% at 50% 0,#000 20%,#000a 59%,transparent)
 }
-/* A diffuse fan and thinner refracted rays move at different rates. */
 .sea-light::before{
-  background:conic-gradient(at 50% -6%,transparent 137deg,
-    #a3ffff31 147deg,transparent 151deg,#85fff845 158deg,transparent 164deg,
-    #b5ffff42 170deg,transparent 175deg,#d7ffff78 183deg,#94faff22 189deg,
-    #a7fff868 195deg,transparent 201deg,#befffa91 209deg,#88ffff2e 215deg,
-    transparent 221deg,#99fff75e 228deg,transparent 233deg,
-    #a1ffff36 239deg,transparent 247deg);
-  opacity:.65
+  width:min(40%,710px);height:68%;z-index:1;
+  background:url("/assets/finnie-sunbeams.webp") center/100% 100% no-repeat;
+  mask-image:none
 }
 .sea-light::after{
-  background:conic-gradient(at 50% -11%,transparent 144deg,
+  width:min(38%,625px);height:56%;
+  background:radial-gradient(ellipse 23% 21% at 50% 0,#fffde8dc,transparent),
+    radial-gradient(ellipse 52% 73% at 50% -8%,#a4fffaa8,transparent),
+    conic-gradient(at 50% -11%,transparent 144deg,
     #eaffff60 148deg,transparent 149deg 158deg,#bdfffa77 161deg,transparent 163deg,
     #b9ffff54 165deg,transparent 166deg 173deg,#c1ffff86 175deg,transparent 179deg,
     #edffff87 181deg,transparent 182deg 186deg,#c1ffff8a 189deg,transparent 193deg,
     #cdffff6f 195deg,transparent 196deg 200deg,#e9ffff9e 203deg,transparent 205deg,
     #b6ffff66 207deg,transparent 208deg 216deg,#a0ffff80 219deg,transparent 222deg,
     #cbffff75 225deg,transparent 226deg 231deg,#cdfffc65 235deg,transparent 238deg);
-  opacity:.46
-}
-.sea-light i{
-  width:70%;height:54%;
-  background:radial-gradient(ellipse 13% 19% at 50% 0,#fffde8dc,transparent),
-    radial-gradient(ellipse 44% 73% at 50% -8%,#a4fffaa8,transparent),
-    radial-gradient(ellipse 10% 2% at 34% 17%,#efffff82,transparent),
-    radial-gradient(ellipse 7% 1.4% at 63% 26%,#f4fffc91,transparent);
-  opacity:.75
+  opacity:.58
 }
 @media(max-width:650px){
-  .sea-light{
-    --sun-x:calc(73% + var(--surface-height) * .0135);
-    height:var(--art-height);mask-image:linear-gradient(#000 8%,#000c 49%,transparent 92%)
-  }
-  .sea-light::before,.sea-light::after{width:230%}
-  .sea-light i{width:125%}
+  .sea-light{--sun-x:calc(73% + var(--surface-height) * .0135);height:var(--art-height)}
+  .sea-light::before{width:140%}
+  .sea-light::after{width:98%}
 }
 @media(prefers-reduced-motion:no-preference){
   .sea-light::before{animation:sun-fan 6.4s ease-in-out -1s infinite alternate}
-  .sea-light::after{animation:sun-rays 4.8s ease-in-out -1.4s infinite alternate}
-  .sea-light i{animation:sun-ripple 3.8s ease-in-out -1s infinite alternate}
-  .hero-sea:not(.in-view) .sea-light::before,.hero-sea:not(.in-view) .sea-light::after,
-  .hero-sea:not(.in-view) .sea-light i{animation-play-state:paused}
+  .hero-sea:not(.in-view) .sea-light::before{animation-play-state:paused}
 }
 @keyframes sun-fan{
-  from{transform:translateX(-53%) skewX(-13deg);opacity:.54}
-  54%{opacity:.87}
-  to{transform:translateX(-47%) skewX(12deg);opacity:.62}
-}
-@keyframes sun-rays{
-  from{transform:translateX(-47.8%) skewX(11deg) scaleX(.9);opacity:.68}
-  46%{opacity:.38}
-  to{transform:translateX(-52.2%) skewX(-10deg) scaleX(1.12);opacity:.74}
-}
-@keyframes sun-ripple{
-  from{transform:translateX(-56%) scale(.96,.89);opacity:.53}
-  51%{opacity:1}
-  to{transform:translateX(-44%) scale(1.07,1.12);opacity:.69}
+  from{transform:translate3d(-56%,0,0)}
+  to{transform:translate3d(-44%,0,0)}
 }
 .sea-shoal{position:absolute;height:auto;top:114px;left:60%;width:clamp(315px,27vw,500px);overflow:visible;opacity:.82}
 .has-swimmers>.sea-shoal{opacity:0;visibility:hidden}

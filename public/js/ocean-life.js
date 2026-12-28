@@ -1,5 +1,5 @@
 // Side views and banked turns rendered from articulated 3D models.
-// Each 8x8 atlas has one 32-frame swimming cycle, then a 32-frame turn.
+// Each atlas starts with a seamless tail cycle, followed by a banked turn.
 (() => {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const random = (min, max) => min + Math.random() * (max - min);
@@ -8,21 +8,22 @@
   const TAU = Math.PI * 2;
   // Representative body lengths in metres (wingspan for manta), distance
   // from the virtual camera, cruising speed in m/s and tail beats per second.
-  // A large distant animal crosses the view more slowly than a nearby fish.
+  // Strokes and banks count authored poses. Mobile sizes are per cell,
+  // preserving the sheet grid when decoded at a lower resolution.
   const animals = {
-    shark:      { metres:1.58, range:9.0, cruise:.66, beat:.77, turn:1.35 },
-    whale:      { metres:23, range:68, cruise:2.05, beat:.32, turn:2.95 },
-    dolphin:    { metres:2.65, range:13, cruise:1.37, beat:.86, turn:1.45 },
-    manta:      { metres:4.15, range:16.8, cruise:.85, beat:.42, turn:2.48 },
-    tuna:       { metres:1.10, range:9.7, cruise:1.03, beat:1.70, turn:1.15 },
-    clownfish:  { metres:.094, range:1.83, cruise:.058, beat:1.74, turn:.65 },
-    bluetang:   { metres:.23, range:3.02, cruise:.144, beat:1.36, turn:.84 },
-    yellowtang: { metres:.17, range:2.51, cruise:.096, beat:1.31, turn:.83 },
-    butterfly:  { metres:.155, range:2.46, cruise:.081, beat:1.20, turn:.94 },
-    idol:       { metres:.20, range:2.57, cruise:.094, beat:1.05, turn:1.02 },
-    regal:      { metres:.22, range:2.81, cruise:.109, beat:1.27, turn:.91 },
-    anthias:    { metres:.073, range:1.85, cruise:.086, beat:2.04, turn:.55 },
-    gramma:     { metres:.077, range:1.95, cruise:.059, beat:1.81, turn:.62 }
+    shark:      { metres:1.58, range:9.0, cruise:.66, beat:.77, turn:1.35, strokes:80, banks:96, cols:11, mobile:[120,45] },
+    whale:      { metres:23, range:68, cruise:2.05, beat:.32, turn:2.95, strokes:192, banks:192, cols:12, mobile:[210,76] },
+    dolphin:    { metres:2.65, range:13, cruise:1.37, beat:.86, turn:1.45, strokes:80, banks:96, cols:11, mobile:[136,57] },
+    manta:      { metres:4.15, range:16.8, cruise:.85, beat:.42, turn:2.48, strokes:160, banks:160, cols:16, mobile:[148,148] },
+    tuna:       { metres:1.10, range:9.7, cruise:1.03, beat:1.70, turn:1.15, strokes:56, banks:72, cols:8, mobile:[88,36] },
+    clownfish:  { metres:.094, range:1.83, cruise:.058, beat:1.74, turn:.65, strokes:48, banks:48, cols:8 },
+    bluetang:   { metres:.23, range:3.02, cruise:.144, beat:1.36, turn:.84, strokes:56, banks:56, cols:8 },
+    yellowtang: { metres:.17, range:2.51, cruise:.096, beat:1.31, turn:.83, strokes:56, banks:56, cols:8 },
+    butterfly:  { metres:.155, range:2.46, cruise:.081, beat:1.20, turn:.94, strokes:64, banks:64, cols:8 },
+    idol:       { metres:.20, range:2.57, cruise:.094, beat:1.05, turn:1.02, strokes:64, banks:64, cols:8 },
+    regal:      { metres:.22, range:2.81, cruise:.109, beat:1.27, turn:.91, strokes:56, banks:64, cols:8 },
+    anthias:    { metres:.073, range:1.85, cruise:.086, beat:2.04, turn:.55, strokes:40, banks:40, cols:8 },
+    gramma:     { metres:.077, range:1.95, cruise:.059, beat:1.81, turn:.62, strokes:48, banks:48, cols:8 }
   };
   // Species, initial X, depth lane, direction, optional mobile lane and X.
   const scenes = [
@@ -109,6 +110,18 @@
       f.length=length;
       f.node.style.width = length+'px';
       f.pace=focal*model.cruise/model.range;
+      if (!prev || prev.small!==small) {
+        // Start inside a bend when a mobile lane begins right at the edge.
+        const front=f.direction>0 ? maxX-f.x : f.x-minX;
+        const radius=Math.min((maxX-minX)*.31,f.pace*model.turn/Math.PI);
+        if (front<radius) {
+          f.x-=f.direction*(radius-front);
+          f.phase=0;
+          f.turn=Number.EPSILON;
+          f.arc=radius;
+          f.turnTime=model.turn;
+        }
+      }
     }
   }
 
@@ -117,8 +130,9 @@
       const sheet = sheets.get(name);
       if (!sheet) continue;
       const node = document.createElement('canvas');
-      node.width = sheet.width / 8;
-      node.height = sheet.height / 8;
+      const {cols,strokes,banks} = animals[name];
+      node.width = sheet.width / cols;
+      node.height = sheet.height / ((strokes+banks)/cols);
       node.className = 'swimmer swimmer-' + name;
       node.style.cssText = 'position:absolute;top:0;left:0;height:auto;pointer-events:none;transform-origin:center;opacity:0';
       const ctx = node.getContext('2d');
@@ -126,7 +140,7 @@
       scene.el.append(node);
       scene.fish.push({
         node, ctx, sheet, model:animals[name], start, lane, direction, mobileLane, mobileX,
-        phase:random(0,1), clock:random(0,8), fade:0, frame:-1, speed:1, vy:0,
+        phase:random(0,1), clock:random(0,8), fade:0, speed:1, vy:0,
         change:random(3,8), cruise:random(.88,1.12), depth:1, targetDepth:random(.94,1.05),
         seed:random(0,TAU), rhythm:random(.53,1.04), wantsTurn:false,
         heightRatio:name==='manta' ? .53 : name==='whale' ? .21 : node.height / node.width * .67,
@@ -138,6 +152,81 @@
     layout(scene);
     watch.observe(scene.el);
     if (scene.layer === '.deep-sea' && support) watch.observe(support);
+  }
+
+  // Match the two ends of a bank to the same point in the tail stroke.
+  // Reserve a turning radius, but always let the animal travel away from
+  // the last bend. Long strokes can otherwise retrigger a turn on the spot.
+  function advance(f, speed, beat, dt, burst) {
+    const {minX,maxX}=f.bounds;
+    if (!f.turn) {
+      const front=f.direction>0 ? maxX-f.x : f.x-minX;
+      const duration=f.model.turn*(burst ? .82 : 1);
+      const radius=Math.min((maxX-minX)*.31,speed*duration/Math.PI);
+      const remaining=1-f.phase;
+      const lead=Math.max(0,front-radius)/speed;
+      const lastStroke = remaining<=dt*beat && lead*beat<.45;
+      const bank=f.wantsTurn || lastStroke || lead<=remaining/beat+.075;
+
+      if (bank) {
+        // Meet the next beat by coasting into a tight bend, without
+        // reversing the tail or striking the edge and waiting there.
+        const rate=Math.min(beat*1.32,Math.max(beat,remaining/Math.max(.1,lead)));
+        const toStart=remaining/rate;
+        const approach=Math.min(speed,front/(toStart+duration/Math.PI));
+        const travel=Math.min(toStart,dt);
+        f.x+=f.direction*approach*travel;
+        f.phase+=rate*travel;
+        if (dt<toStart) return;
+        f.phase=0;
+        f.wantsTurn=false;
+        f.turnTime=duration;
+        f.arc=Math.min(radius,approach*duration/Math.PI);
+        dt-=travel;
+        f.turn=Number.EPSILON;
+      } else {
+        f.phase=(f.phase+dt*beat)%1;
+        f.x+=f.direction*speed*dt;
+        return;
+      }
+    }
+    // Carry any fraction of a display frame across both seams. The
+    // tangent decelerates to zero at the apex, then reverses continuously.
+    const next=Math.min(1,f.turn+dt/f.turnTime);
+    const dx=f.arc*(Math.sin(Math.PI*next)-Math.sin(Math.PI*f.turn));
+    f.x=clamp(f.x+f.direction*dx,minX,maxX);
+    if(next<1) {
+      f.turn=next;
+      return;
+    }
+    const rest=Math.max(0,dt-(1-f.turn)*f.turnTime);
+    f.direction*=-1;
+    f.turn=0;
+    f.phase=rest*beat;
+    // Leave at the speed of the arc, then ease back to cruising speed.
+    f.speed=Math.max(.25,Math.PI*f.arc/(f.turnTime*f.pace));
+    f.x=clamp(f.x+f.direction*f.pace*f.speed*rest,minX,maxX);
+  }
+
+  // Sample the two neighbouring 3D poses in premultiplied alpha. Add the
+  // weighted samples instead of drawing one translucent fish over another.
+  function paint(f) {
+    const {strokes,banks,cols}=f.model;
+    const pose=f.turn ? strokes+f.turn*(banks-1) : f.phase*strokes;
+    const frame=Math.floor(pose);
+    const mix=pose-frame;
+    const next=!f.turn && frame+1===strokes ? 0 : frame+1;
+    const {ctx,sheet,node:{width:w,height:h}}=f;
+    ctx.clearRect(0,0,w,h);
+    ctx.globalAlpha=1-mix;
+    ctx.drawImage(sheet,frame%cols*w,Math.floor(frame/cols)*h,w,h,0,0,w,h);
+    if (mix>0) {
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=mix;
+      ctx.drawImage(sheet,next%cols*w,Math.floor(next/cols)*h,w,h,0,0,w,h);
+      ctx.globalCompositeOperation='source-over';
+    }
+    ctx.globalAlpha=1;
   }
 
   function step(f,scene,rect,dt,visibility) {
@@ -176,32 +265,7 @@
     f.depth=ease(f.depth,f.targetDepth,.54,dt);
     const beat=model.beat*(.38+.62*f.speed)*(1-coast*(reef ? .23:.17));
     const speed=f.pace*f.speed;
-    // Phase-lock the entrance to the turn. The first and last banked poses
-    // meet frame zero, so neither the fluke nor the dorsal fin can snap.
-    const radius=Math.min((maxX-minX)*.41,speed*model.turn/Math.PI);
-    const untilBeat=(1-f.phase)/beat;
-    if(!f.turn && front <= radius + speed*(untilBeat+.08))f.wantsTurn=true;
-    if(!f.turn){
-      if(f.wantsTurn){
-        // Finish the current stroke in its original direction, even on a
-        // sudden escape. Avoid spinning up slow flukes near a boundary.
-        const lead=Math.max(.12,(front-radius)/speed);
-        const rate=clamp((1-f.phase)/lead,burst ? Math.max(beat,1.6) : beat,Math.max(beat*1.35,1.6));
-        if(f.phase+dt*rate>=1 || f.phase<.016){
-          f.phase=0;
-          f.turn=.00001;
-          f.arc=Math.max(0,Math.min(radius,front));
-          f.turnTime=model.turn*(burst ? .76:1);
-          f.wantsTurn=false;
-        }else f.phase+=dt*rate;
-      }else f.phase=(f.phase+dt*beat)%1;
-    }
-    if(f.turn){
-      const next=Math.min(1,f.turn+dt/f.turnTime);
-      f.x=clamp(f.x+f.direction*f.arc*(Math.sin(Math.PI*next)-Math.sin(Math.PI*f.turn)),minX,maxX);
-      f.turn=next;
-      if(next===1){ f.direction*=-1; f.turn=0; }
-    }else f.x=clamp(f.x+f.direction*speed*dt,minX,maxX);
+    advance(f,speed,beat,dt,burst);
     const angle=Math.PI*f.turn;
     // Anticipate a crossing, allowing the lanes to separate before noses meet.
     let offset=0;
@@ -223,13 +287,7 @@
     const climb=(target-f.y)*(burst?2.1:.86);
     f.vy=ease(f.vy,clamp(climb,-speed*.53,speed*.53),reef?3.6:2.05,dt);
     f.y+=f.vy*dt;
-    const frame=f.turn ? 32+Math.round(f.turn*31) : Math.round(f.phase*32)%32;
-    if(frame!==f.frame){
-      const {width:w,height:h}=f.node;
-      f.ctx.clearRect(0,0,w,h);
-      f.ctx.drawImage(f.sheet,frame%8*w,Math.floor(frame/8)*h,w,h,0,0,w,h);
-      f.frame=frame;
-    }
+    paint(f);
     const pitch=clamp(Math.atan2(f.vy,speed),-.29,.29)*f.direction*Math.cos(angle);
     const scale=f.depth*(1+.045*Math.sin(angle));
     let shade=1;
@@ -245,8 +303,8 @@
 
   function draw(now) {
     ticket = requestAnimationFrame(draw);
-    if (now - last < 15) return;
-    const dt = Math.min(.06, (now - last) / 1000);
+    if (now <= last) return;
+    const dt = Math.min(.042, (now - last) / 1000);
     last = now;
     // The seabed is fixed behind the other scenes. Don't scare its swimmers
     // through the surface or jobs layer before they come into view.
@@ -256,6 +314,7 @@
       const rect = rects[i];
       if (!scene.near || rect.bottom < 0 || rect.top > innerHeight) continue;
       for (const f of scene.fish) {
+        if (f.bounds && (rect.top+f.y-f.length*.6>innerHeight || rect.top+f.y+f.length*.6<0)) continue;
         const visibility = scene.layer === '.deep-sea' ? clamp((f.y + f.length * .25 - bedTop) / 80, 0, 1) : 1;
         if (!visibility) {
           if (f.node.style.opacity !== '0') f.node.style.opacity = '0';
@@ -269,14 +328,22 @@
   // section instead of loading every sprite on the first frame.
   const pending = new Map();
   async function decodeSheet(name) {
-    const url = '/assets/swim-' + name + '.webp?rev=wild-1';
+    const url = '/assets/swim-' + name + '.webp?rev=glide-1';
     // Materialize each atlas off the drawing path. Repeated drawImage calls
-    // otherwise risk decoding a full 64-frame WebP during a canvas commit.
+    // otherwise risk decoding an entire WebP during a canvas commit.
     if (typeof createImageBitmap === 'function') {
       const response = await fetch(url,{priority:'low'});
       if (!response.ok) return;
       try {
-        sheets.set(name,await createImageBitmap(await response.blob()));
+        const blob=await response.blob();
+        const {cols,strokes,banks,mobile}=animals[name];
+        const width=document.documentElement?.clientWidth;
+        const size=mobile && width && width<=650 ? {
+          resizeWidth:mobile[0]*cols,
+          resizeHeight:mobile[1]*((strokes+banks)/cols),
+          resizeQuality:'medium'
+        } : {};
+        sheets.set(name,await createImageBitmap(blob,size));
         return;
       } catch { /* Some engines support ImageBitmap but not WebP blobs. */ }
     }
@@ -314,8 +381,11 @@
     sync();
   },{rootMargin:'100px 0px'});
   function sync() {
-    cancelAnimationFrame(ticket);
-    ticket = 0;
+    const stop = motion.matches || narrowCV?.matches || document.hidden || document.querySelector('dialog[open]');
+    if (stop || !scenes.some(scene=>scene.near && scene.fish.length)) {
+      cancelAnimationFrame(ticket);
+      ticket=0;
+    }
     if (motion.matches || narrowCV?.matches) {
       watch.disconnect();
       for (const scene of scenes) {
@@ -325,13 +395,13 @@
       }
       return;
     }
-    if (document.hidden || document.querySelector('dialog[open]')) return;
+    if (stop) return;
     for (const scene of scenes) {
       if (!scene.near) continue;
       if (!scene.ready) activate(scene);
       else if (!scene.fish.length) populate(scene);
     }
-    if (!scenes.some(scene => scene.near && scene.fish.length)) return;
+    if (ticket || !scenes.some(scene => scene.near && scene.fish.length)) return;
     last = performance.now();
     ticket = requestAnimationFrame(draw);
   }

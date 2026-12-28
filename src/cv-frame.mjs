@@ -17,7 +17,7 @@ export function renderCVFrame(url) {
 <link rel="stylesheet" href="/css/cv-frame.css?rev=flow-1">
 <script defer src="/js/finnie-nav.js"></script>
 <script defer src="/js/cv-frame.js?rev=flow-1"></script>
-<script defer src="/js/ocean-life.js?rev=wild-2"></script>
+<script defer src="/js/ocean-life.js?rev=glide-1"></script>
 <script defer src="/js/telegram-links.js"></script>
 </head>
 <body>
