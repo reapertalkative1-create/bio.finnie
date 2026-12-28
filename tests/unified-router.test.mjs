@@ -33,3 +33,24 @@ test('Jobs replace CV admin while authentication and bridge remain available',as
   const event={cron:'* * * * *'};
   assert.deepEqual(app.scheduled(event,env,'ctx'),[event,env,'ctx']);
 });
+
+test('only successful static resources are reused between public pages',async()=>{
+  for (const path of ['/assets/finnie-reef.webp','/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2','/typing/assets/finnie-hr-1280.webp','/typing/assets/ocean-1920.webp']) {
+    const r=await req(path);
+    assert.equal(r.headers.get('cache-control'),'public, max-age=86400');
+    assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+  }
+  for (const path of ['/js/finnie-nav.js','/css/ocean-theme.css?rev=1','/home.js','/typing/app.js']) {
+    assert.equal((await req(path)).headers.get('cache-control'),'public, max-age=300');
+  }
+  for (const path of ['/','/typing/','/typing/index.html','/cv','/go/telegram/hr']) {
+    assert.equal((await req(path)).headers.get('cache-control'),'no-store');
+  }
+  for (const path of ['/api/jobs','/api/greetings','/api/benefits','/api/telegram-links','/admin/jobs','/js/admin-jobs.js']) {
+    assert.equal(await (await req(path)).text(),'CV GET '+path);
+  }
+  for (const response of [new Response(null,{status:404}), new Response(null,{headers:{'Set-Cookie':'test=1'}})]) {
+    const r=await app.fetch(new Request('https://bio.example/assets/finnie-test.webp'),{...env,ASSETS:{fetch:async()=>response}},{});
+    assert.equal(r.headers.has('cache-control'),false);
+  }
+});

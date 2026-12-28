@@ -101,8 +101,8 @@
       const sheet = sheets.get(name);
       if (!sheet) continue;
       const node = document.createElement('canvas');
-      node.width = sheet.naturalWidth / 8;
-      node.height = sheet.naturalHeight / 8;
+      node.width = sheet.width / 8;
+      node.height = sheet.height / 8;
       node.className = 'swimmer swimmer-' + name;
       node.style.cssText = 'position:absolute;top:0;left:0;height:auto;pointer-events:none;transform-origin:center;opacity:0';
       const ctx = node.getContext('2d');
@@ -212,7 +212,7 @@
     const rects = scenes.map(scene => scene.el.getBoundingClientRect());
     for (const [i,scene] of scenes.entries()) {
       const rect = rects[i];
-      if (rect.bottom < 0 || rect.top > innerHeight) continue;
+      if (!scene.near || rect.bottom < 0 || rect.top > innerHeight) continue;
       for (const f of scene.fish) {
         const visibility = scene.layer === '.deep-sea' ? clamp((f.y + f.length * .25 - bedTop) / 80, 0, 1) : 1;
         if (!visibility) {
@@ -223,6 +223,47 @@
       }
     }
   }
+  // A fixed seabed is only visible behind the policy section. Observe that
+  // section instead of loading every sprite on the first frame.
+  const pending = new Map();
+  async function decodeSheet(name) {
+    const url = '/assets/swim-' + name + '.webp';
+    // Materialize each atlas off the drawing path. Repeated drawImage calls
+    // otherwise risk decoding a full 64-frame WebP during a canvas commit.
+    if (typeof createImageBitmap === 'function') {
+      const response = await fetch(url,{priority:'low'});
+      if (!response.ok) return;
+      try {
+        sheets.set(name,await createImageBitmap(await response.blob()));
+        return;
+      } catch { /* Some engines support ImageBitmap but not WebP blobs. */ }
+    }
+    const img = new Image();
+    img.fetchPriority = 'low';
+    img.src = url;
+    await img.decode();
+    sheets.set(name,img);
+  }
+  function loadSheet(name) {
+    if (!pending.has(name)) {
+      pending.set(name,decodeSheet(name).catch(() => {}));
+    }
+    return pending.get(name);
+  }
+  function activate(scene) {
+    if (scene.ready || scene.loading) return;
+    scene.loading = true;
+    Promise.all(scene.paths.map(([name]) => loadSheet(name))).then(() => {
+      scene.ready = true;
+      sync();
+    });
+  }
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      for (const scene of scenes) if (scene.target === entry.target) scene.near = entry.isIntersecting;
+    }
+    sync();
+  },{rootMargin:'100px 0px'});
   function sync() {
     cancelAnimationFrame(ticket);
     ticket = 0;
@@ -235,22 +276,13 @@
       }
       return;
     }
-    if (document.hidden) return;
-    if (!sheets.size) {
-      const species = new Set(scenes.flatMap(scene => scene.paths.map(path => path[0])));
-      for (const name of species) {
-        const img = new Image();
-        img.src = '/assets/swim-' + name + '.webp';
-        sheets.set(name,img);
-      }
-      Promise.allSettled([...sheets.values()].map(img => img.decode())).then(() => {
-        for (const [name,img] of sheets) if (!img.naturalWidth) sheets.delete(name);
-        if (sheets.size) sync();
-      });
-      return;
+    if (document.hidden || document.querySelector('dialog[open]')) return;
+    for (const scene of scenes) {
+      if (!scene.near) continue;
+      if (!scene.ready) activate(scene);
+      else if (!scene.fish.length) populate(scene);
     }
-    if (![...sheets.values()].every(img => img.complete)) return;
-    for (const scene of scenes) if (!scene.fish.length) populate(scene);
+    if (!scenes.some(scene => scene.near && scene.fish.length)) return;
     last = performance.now();
     ticket = requestAnimationFrame(draw);
   }
@@ -260,7 +292,16 @@
   window.addEventListener('pointerout', e => { if (!e.relatedTarget) pointer = null; });
   window.addEventListener('blur', () => { pointer = null; });
   document.addEventListener('visibilitychange',sync);
+  document.addEventListener('toggle',event => {
+    if (event.target.tagName === 'DIALOG') sync();
+  },true);
   narrowCV?.addEventListener('change',sync);
   motion.addEventListener('change',sync);
-  sync();
+  requestAnimationFrame(async () => {
+    await window.finnieSceneReady;
+    for (const scene of scenes) {
+      scene.target = scene.layer === '.deep-sea' && support ? support : scene.el;
+      nearby.observe(scene.target);
+    }
+  });
 })();

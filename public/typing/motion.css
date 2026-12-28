@@ -1,5 +1,8 @@
 /* Animation layers are decorative only and never intercept keystrokes or clicks. */
 body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no-repeat;overflow-x:hidden}
+@media(max-width:1920px) and (max-height:1080px){
+  body{background-image:url('assets/ocean-1920.webp')}
+}
 .scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;isolation:isolate}
 .scene img{position:absolute;height:auto;object-fit:contain;pointer-events:none;user-select:none;will-change:transform,opacity}
 .shell{position:relative;z-index:1;width:min(77%,1440px)}
@@ -44,7 +47,7 @@ body{background: #0aabed url('assets/ocean-4k.webp') center top / cover fixed no
 /* FINNIE brand: gentle continuous motion; no layout reflow or input interception. */
 .brand{animation:brand-float 3.6s ease-in-out infinite;transform-origin:50% 85%;isolation:isolate}
 .brand::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  mask-image:url('assets/brand-new.svg');mask-size:100% 100%;mask-repeat:no-repeat;
+  mask-image:url('assets/finnie-hr-1280.webp');mask-size:100% 100%;mask-repeat:no-repeat;
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 49%,transparent 63%) no-repeat;
   background-size:220% 100%;animation:brand-shine 4.8s ease-in-out infinite}
 @keyframes brand-float{0%,100%{transform:translateY(0) rotate(-.35deg)}50%{transform:translateY(-5px) rotate(.35deg)}}
@@ -166,3 +169,6 @@ body.fn-practice::before{background:linear-gradient(#020c28df,#06244bce 55%,#021
 @media(min-width:1400px) and (min-height:900px) and (max-height:1000px){
   .fn-practice .passage{font-size:max(22px,var(--practice-font,22px))}
 }
+
+/* Reserve exactly the space the scaled 1280 × 420 keyboard takes. */
+.keyboard-slot:empty{aspect-ratio:1280/420}

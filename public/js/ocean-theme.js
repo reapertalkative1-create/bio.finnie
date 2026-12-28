@@ -15,6 +15,10 @@
     catch { display(root.dataset.ocean === 'night'); }
   }
   restore();
+  // Registered before the first paint, even if the mascot module arrives late.
+  window.addEventListener('pagereveal', e => {
+    window.finnieSceneReady = e.viewTransition?.finished;
+  });
   document.addEventListener('DOMContentLoaded', () => {
     toggle = document.getElementById('ocean-toggle');
     display(root.dataset.ocean === 'night');

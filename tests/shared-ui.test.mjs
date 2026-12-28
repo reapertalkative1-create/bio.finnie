@@ -190,3 +190,21 @@ test('Admin toolbars have no manual refresh button or listener', () => {
     assert.doesNotMatch(read('public/js/'+name+'.js'), /['"]#?refresh['"]/);
   }
 });
+
+test('Public navigation transitions respect motion preferences and reuse the optimized typing logo',()=>{
+  const css=read('public/css/finnie-nav.css');
+  assert.match(css,/@media\s*\(prefers-reduced-motion:no-preference\)\s*\{\s*@view-transition\s*\{\s*navigation:auto/);
+  for (const path of ['public/home.html','public/typing/index.html','src/cv-frame.mjs']) {
+    assert.match(read(path),/href="\/css\/finnie-nav.css"/);
+  }
+  const page=read('public/typing/index.html');
+  const motion=read('public/typing/motion.css');
+  assert.doesNotMatch(page+motion,/finnie-hr-2k\.svg|brand-new\.svg/);
+  assert.match(page,/src="assets\/finnie-hr-1280.webp"/);
+  assert.match(motion,/mask-image:url\('assets\/finnie-hr-1280.webp'\)/);
+  for (const file of ['finnie-hr-1280.webp','ocean-1920.webp']) {
+    const image=readFileSync(new URL('../public/typing/assets/'+file,import.meta.url));
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+    assert.ok(image.length < 256 * 1024);
+  }
+});

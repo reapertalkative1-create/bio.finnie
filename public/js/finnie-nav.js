@@ -31,3 +31,29 @@
   });
   matchMedia('(max-width: 980px)').addEventListener('change', () => setOpen(false));
 })();
+
+// Warm just the artwork on intent. Navigation stays native, including Back,
+// hash links and new tabs. Never prefetch an application or a contact URL.
+(() => {
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g/.test(connection?.effectiveType)) return;
+  const warmed = new Set();
+  function warm(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+    const path = link.pathname;
+    if (path !== '/' && path !== '/typing/') return;
+    if (warmed.has(path)) return;
+    warmed.add(path);
+    const size = matchMedia('(max-width:1920px) and (max-height:1080px)').matches ? '1920' : '4k';
+    const images = path === '/' ? ['/assets/finnie-reef.webp']
+      : ['/typing/assets/ocean-'+size+'.webp','/typing/assets/finnie-hr-1280.webp'];
+    for (const url of images) {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = url;
+    }
+  }
+  document.addEventListener('pointerover', warm, {passive:true});
+  document.addEventListener('focusin', warm);
+})();

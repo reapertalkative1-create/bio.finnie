@@ -8,13 +8,16 @@ export function renderCVFrame(url) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Tạo CV · FINNIE HR × ONTOP</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-5.BWQ3gi2K.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2">
+<link rel="preload" as="image" href="/assets/finnie-reef.webp" fetchpriority="high">
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/finnie-nav.css">
-<link rel="stylesheet" href="/css/cv-frame.css?rev=2">
+<link rel="stylesheet" href="/css/cv-frame.css?rev=flow-1">
 <script defer src="/js/finnie-nav.js"></script>
-<script defer src="/js/cv-frame.js?rev=2"></script>
-<script defer src="/js/ocean-life.js?rev=cv-1"></script>
+<script defer src="/js/cv-frame.js?rev=flow-1"></script>
+<script defer src="/js/ocean-life.js?rev=flow-1"></script>
 <script defer src="/js/telegram-links.js"></script>
 </head>
 <body>

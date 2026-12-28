@@ -31,9 +31,33 @@
     const sec=startAt===null?0:Math.max(0,Math.min(duration(),((endAt??performance.now())-startAt)/1000));
     return {right,wrong,sec,remaining:Math.max(0,Math.ceil(duration()-sec)),speed:right&&sec>0?Math.round(right*60/Math.max(1,sec)):0,accuracy:right+wrong?Math.round(right*100/(right+wrong)):0};
   }
-  function metrics(){const s=stats();$('time').textContent=s.remaining;$('speed').textContent=s.speed;$('accuracy').textContent=s.accuracy+'%';$('wordCorrect').textContent=s.right;$('wordWrong').textContent=s.wrong;return s;}
+  function metrics(){
+    const s=stats();
+    const values={time:s.remaining,speed:s.speed,accuracy:s.accuracy+'%',wordCorrect:s.right,wordWrong:s.wrong};
+    for(const [id,value] of Object.entries(values)){
+      const el=$(id);
+      if(el.textContent!==String(value))el.textContent=value;
+    }
+    return s;
+  }
+  // Leave several full screens ahead, without laying out all 600 words
+  // every time the theme, font size or active letter changes.
+  function extendPassage(index){
+    if(nodes.length===words.length || nodes.length-index>96)return;
+    const frag=document.createDocumentFragment();
+    const limit=Math.min(words.length,index+160);
+    while(nodes.length<limit){
+      const el=document.createElement('span');
+      el.className='word';
+      el.textContent=words[nodes.length];
+      nodes.push(el);
+      frag.append(el,document.createTextNode(' '));
+    }
+    passage.append(frag);
+  }
   // Keep the reference text fixed: excess input is reported separately, not appended to the sample.
   function renderWord(i){
+    extendPassage(i);
     const el=nodes[i];if(!el)return;
     const entry=done[i],active=i===done.length&&endAt===null;
     const target=graphemes(words[i]),typed=graphemes(entry?.text??(active?current:''));
@@ -61,7 +85,14 @@
     const top=c.top-p.top+passage.scrollTop;
     if(c.top<p.top-1||c.bottom>p.bottom+1)passage.scrollTop=top;
   }
-  function renderAll(){const frag=document.createDocumentFragment();nodes=words.map((w,i)=>{const el=document.createElement('span');el.className='word';el.textContent=w;frag.append(el,document.createTextNode(' '));return el;});passage.replaceChildren(frag);passage.scrollTop=0;$('notice').classList.remove('extra-notice');if(words.length)renderWord(0);metrics();}
+  function renderAll(){
+    nodes=[];
+    passage.replaceChildren();
+    passage.scrollTop=0;
+    $('notice').classList.remove('extra-notice');
+    if(words.length)renderWord(0);
+    metrics();
+  }
   // Expand only the practice text; preserve keyboard size and complete visible rows.
   const practicePanel=$('passage'), shell=document.querySelector('.shell');
   function practiceLayout(budget,maxFont,baseFont){

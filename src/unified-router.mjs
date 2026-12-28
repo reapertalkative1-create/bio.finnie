@@ -3,6 +3,10 @@ import {currentCVLink, defaultCVLink} from './cv-link.mjs';
 import {renderCVFrame} from './cv-frame.mjs';
 import {readTelegramLinks,renderTelegramLinks} from './telegram-links.mjs';
 const ontopOrigin = new URL(defaultCVLink).origin;
+// Only shipped UI files can be reused. Keep all database-backed pages,
+// API responses, uploaded media and redirects on their original paths.
+const sharedArt = /^\/assets\/(?:(?:finnie-[\w-]+|swim-[\w-]+)\.webp|fonts\/[\w.-]+\.woff2)$/;
+const sharedUI = /^\/(?:css\/(?:fonts|finnie-nav|cv-frame|ocean-theme|benefits|bubbles|home-controls|support|vacancies|jd)\.css|js\/(?:finnie-nav|cv-frame|ocean-theme|ocean-life|benefits|support|telegram-links|finnie-greeting|finnie-model|finnie-skin|bubble-styles|chibi-styles|greeting-effects|jd-reader)\.js)$/;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -35,6 +39,12 @@ async function asset(req, env, path) {
     return new Response(req.method==='HEAD' ? null : renderTelegramLinks(renderSupport(await res.text(),policies?.data),links), {headers});
   }
   if (path.endsWith('.html')) headers.set('Cache-Control','no-cache');
+  else if ((res.status === 200 || res.status === 304) && !headers.has('Set-Cookie')) {
+    if (sharedArt.test(path) || /^\/typing\/assets\/[\w./-]+\.(webp|png|svg)$/.test(path))
+      headers.set('Cache-Control','public, max-age=86400');
+    else if (/\.(js|css)$/.test(path))
+      headers.set('Cache-Control','public, max-age=300');
+  }
   return new Response(req.method === 'HEAD' ? null : res.body, {status:res.status,headers});
 }
 export function createUnifiedWorker(cv) {
@@ -50,7 +60,8 @@ export function createUnifiedWorker(cv) {
         if (!links) return new Response(req.method==='HEAD'?null:'Chưa thể tải liên kết Telegram. Vui lòng thử lại.',{status:503,headers});
         return new Response(null,{status:302,headers:{...headers,Location:p.endsWith('/hr')?links.hr:links.channel}});
       }
-      if (p === '/home.css' || p === '/home.js' || p === '/home-hero.webp') return asset(req,env,p);
+      if (p === '/home.css' || p === '/home.js' || p === '/home-hero.webp' || sharedArt.test(p) || sharedUI.test(p))
+        return asset(req,env,p);
       if (['/cv','/cv/','/cv-default.html','/cv-christmas.html','/cv-tet.html'].includes(p)) {
         if (!['GET','HEAD'].includes(req.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
         const headers={...SECURITY,'Cache-Control':'no-store'};

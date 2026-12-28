@@ -30,10 +30,10 @@ body .fn-header{background:linear-gradient(105deg,#031934,#052943 68%,#043658)}
 #ocean-toggle .sky-night,#ocean-toggle .sky-moon{opacity:0}
 #ocean-toggle .sky-sun{filter:drop-shadow(0 0 3px #ffd657)}
 #ocean-toggle .sky-moon{filter:drop-shadow(0 0 3px #bcefff)}
-#ocean-toggle[aria-checked=true]::after,
-#ocean-toggle[aria-checked=true] :is(.sky-moon,.sky-night){opacity:1}
-#ocean-toggle[aria-checked=true] :is(.sky-sun,.sky-day){opacity:0}
-#ocean-toggle[aria-checked=true] .sky-orb{transform:translateX(32px)}
+[data-ocean=night] #ocean-toggle::after,
+[data-ocean=night] #ocean-toggle :is(.sky-moon,.sky-night){opacity:1}
+[data-ocean=night] #ocean-toggle :is(.sky-sun,.sky-day){opacity:0}
+[data-ocean=night] #ocean-toggle .sky-orb{transform:translateX(32px)}
 @media(min-width:981px){
   .fn-header #ocean-toggle{order:1;margin-left:auto}
   .fn-header .fn-actions{order:2;margin-left:4px}
@@ -130,3 +130,6 @@ body::before{
   from{transform:translate3d(-5px,18px,0);opacity:.32}
   to{transform:translate3d(10px,-17px,0);opacity:.95}
 }
+
+/* Reserve the switch slot during parsing, before its listener is attached. */
+html[data-ocean] .fn-header #ocean-toggle[hidden]{display:grid!important;visibility:hidden}

@@ -1,10 +1,13 @@
 (() => {
   const loading = document.querySelector('.loading');
-  const hide = () => { loading.hidden = true; };
-  loading.hidden = false;
-  const timer = setTimeout(hide, 5000);
-  window.addEventListener('load', () => {
+  const form = document.querySelector('.form iframe');
+  // A slow decorative image must never keep the form covered.
+  function reveal() {
     clearTimeout(timer);
-    hide();
-  }, {once: true});
+    loading.classList.add('ready');
+  }
+  loading.hidden = false;
+  const timer = setTimeout(reveal, 5000);
+  form.addEventListener('load', reveal, {once:true});
+  window.addEventListener('load', reveal, {once:true});
 })();

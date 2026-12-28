@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#061a31">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-5.BWQ3gi2K.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2">
+  <link rel="preload" as="image" href="/typing/assets/ocean-1920.webp" media="(max-width:1920px) and (max-height:1080px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/typing/assets/ocean-4k.webp" media="not all and (max-width:1920px) and (max-height:1080px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/typing/assets/finnie-hr-1280.webp" fetchpriority="high">
   <script src="/js/ocean-theme.js"></script>
   <title>Finnie HR | Test đánh máy</title>
   <link rel="stylesheet" href="style.css?v=word-score-2">
   <link rel="stylesheet" href="keyboard.css">
-  <link rel="stylesheet" href="motion.css?rev=synced-light-1">
+  <link rel="stylesheet" href="motion.css?rev=flow-1">
   <script defer src="keyboard.js"></script>
-  <script defer src="app.js?rev=shared-bar-1"></script>
+  <script defer src="app.js?rev=flow-1"></script>
   <style>
     /* FINNIE recruitment: balanced floating glass capsules beneath the practice panel. */
     .finnie-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;width:calc(100% - 4cm);padding:9px 0 10px;margin:10px auto 0;font-size:clamp(14px,1.35vw,23px);color:#07368b}
@@ -117,7 +122,7 @@
 </div>
 
   <div class="shell">
-    <header class="brand"><h1 class="sr-only">Finnie HR – Test đánh máy</h1><img src="assets/finnie-hr-2k.svg" alt="Finnie HR – Test Đánh Máy" width="2560" height="853"></header>
+    <header class="brand"><h1 class="sr-only">Finnie HR – Test đánh máy</h1><img src="assets/finnie-hr-1280.webp" decoding="async" alt="Finnie HR – Test Đánh Máy" width="1280" height="427"></header>
     <main class="panel">
       <section class="stats" aria-label="Thống kê đánh máy">
         <div class="metric"><img class="ui-icon" src="assets/icons/time.svg" alt="" aria-hidden="true" width="64" height="64"><div><span>Thời gian</span><div class="value"><strong id="time">60</strong> <small>giây</small></div></div></div>
@@ -182,7 +187,7 @@
   </div>
   <dialog id="dialog" aria-labelledby="resultTitle">
     <div class="result-water-burst" aria-hidden="true"><i style="--x:4%;--y:29%;--dx:12px;--dy:-82px;--size:12px;--delay:0ms"></i><i style="--x:9%;--y:75%;--dx:-8px;--dy:-100px;--size:19px;--delay:30ms"></i><i style="--x:3%;--y:62%;--dx:14px;--dy:-65px;--size:8px;--delay:65ms"></i><i style="--x:91%;--y:36%;--dx:-10px;--dy:-74px;--size:16px;--delay:20ms"></i><i style="--x:95%;--y:73%;--dx:-11px;--dy:-105px;--size:11px;--delay:0ms"></i><i style="--x:88%;--y:88%;--dx:9px;--dy:-85px;--size:8px;--delay:80ms"></i><b class="result-splash left"></b><b class="result-splash right"></b></div>
-    <div class="result-header"><img src="assets/brand-mark.svg" alt=""><div><h2 id="resultTitle">KẾT QUẢ ĐÁNH MÁY</h2><p id="resultStatus"></p></div><button id="close" aria-label="Đóng kết quả" type="button"><img class="ui-icon" src="assets/icons/close.svg" alt="" aria-hidden="true" width="64" height="64"></button></div>
+    <div class="result-header"><img src="assets/brand-mark.svg" loading="lazy" decoding="async" alt=""><div><h2 id="resultTitle">KẾT QUẢ ĐÁNH MÁY</h2><p id="resultStatus"></p></div><button id="close" aria-label="Đóng kết quả" type="button"><img class="ui-icon" src="assets/icons/close.svg" alt="" aria-hidden="true" width="64" height="64"></button></div>
     <div class="result-hero"><span><img class="ui-icon" src="assets/icons/speed.svg" alt="" aria-hidden="true" width="64" height="64"> Tốc độ đánh máy</span><strong id="rSpeed">0</strong><span>từ/phút</span></div>
     <div class="result-grid">
       <div><span><img class="ui-icon" src="assets/icons/accuracy.svg" alt="" aria-hidden="true" width="64" height="64"> Độ chính xác</span><strong id="rAccuracy">0%</strong></div><div><span><img class="ui-icon" src="assets/icons/time.svg" alt="" aria-hidden="true" width="64" height="64"> Thời gian</span><strong id="rTime">0 giây</strong></div>

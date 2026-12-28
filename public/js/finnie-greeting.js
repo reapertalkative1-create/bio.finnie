@@ -133,7 +133,8 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
       c.setTransform(canvas.width/frameW,0,0,canvas.height/frameH,0,0);
       c.clearRect(0,0,frameW,frameH);
       c.translate((frameW-W)/2,(frameH-H)/2);
-      c.imageSmoothingQuality='high';
+      // The software fallback resamples the same cutout on every frame.
+      c.imageSmoothingQuality='low';
       const stroke=state.swim[0];
       const reach=stroke*(stroke>0 ? .19 : -.18);
       for(const {clip,start,lift,slope} of bands){
@@ -345,12 +346,13 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     const h=small?artHeight(width):hero.clientHeight-32;
     const w=small?min(width*1.066,h*1.39):min(width*(width<1120 ? .53:.596),h*1.46);
     const height=w*frameH/frameW;
-    const ratio=min(three?1.45:2,window.devicePixelRatio||1,frameW/w);
+    const ratio=min(three?1.45:surface===portrait?2:1.25,window.devicePixelRatio||1,frameW/w);
     // A safety margin lets the flukes swing above and below the cap.
     const pad=three&&surface===canvas?padding:1;
     dim={w,height,cx:width*(small ? .49:width<1120 ? .746:.719),cy:small?h*.45:h*.483,small,width};
-    surface.width=Math.round(w*ratio*pad);
-    surface.height=Math.round(height*ratio*pad);
+    const pixelsX=Math.round(w*ratio*pad),pixelsY=Math.round(height*ratio*pad);
+    if(surface.width!==pixelsX)surface.width=pixelsX;
+    if(surface.height!==pixelsY)surface.height=pixelsY;
     surface.style.width=w+'px';
     surface.style.height=height+'px';
     placeGreeting();
@@ -418,13 +420,26 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     stage.style.visibility='';
     active=null;
   }
+  // Freeze the current stroke while a dialog covers the hero. Resuming
+  // should not advance the greeting clock by the time spent reading.
+  let covered=document.querySelector('dialog[open]')!==null, pausedAt=0;
+  document.addEventListener('toggle',event=>{
+    if(event.target.tagName!=='DIALOG')return;
+    covered=document.querySelector('dialog[open]')!==null;
+    if(!covered && active && pausedAt){
+      if(began)began+=performance.now()-pausedAt;
+      pausedAt=0;
+      frame=requestAnimationFrame(tick);
+    }
+  },true);
   function tick(now) {
     if (!active) return;
+    if(covered){pausedAt=now;return;}
     if (!began) began=now;
     const t=(now-began)*.001*active.speed;
     if (t>6.24) {stop();position();return;}
     frame=requestAnimationFrame(tick);
-    if(now-last<1000/42) return;
+    if(now-last<(three ? 15 : 30)) return;
     last=now;
     const state=poseAt(t,active,dim);
     const {w,height,cx,cy,small,width}=dim;
@@ -469,7 +484,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     // Keep the text measurable for placement without flashing on the first frame.
     bubble.style.visibility='hidden';
     showGreeting(active.phrase,active.entrance==='left'||active.exit==='right');
-    began=last=0;
+    began=last=pausedAt=0;
     frame=requestAnimationFrame(tick);
   }
   function visitLimit(){
@@ -506,6 +521,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     portrait.style.transform='translate('+(dim.cx-dim.w/2)+'px,'+(dim.cy-dim.height/2+dim.offset)+'px)';
     const c=portrait.getContext('2d');
     c.setTransform(portrait.width/frameW,0,0,portrait.height/frameH,0,0);
+    c.clearRect(0,0,frameW,frameH);
     c.drawImage(sheet,(frameW-W)/2,(frameH-H)/2);
   }
   function initialise(){
@@ -529,6 +545,8 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
       const source=new Image();
       source.src='/assets/finnie-reference.webp';
       await source.decode();
+      await new Promise(requestAnimationFrame);
+      await window.finnieSceneReady;
       sheet=skin(source);
       // Reuse the masked mascot once. The footer doesn't run another renderer.
       const stamp=document.querySelector('.foot-mascot canvas');
@@ -562,7 +580,13 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     else armed=true;
     window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
   });
-  window.addEventListener('scroll',position,{passive:true});
+  let scrollFrame=0;
+  window.addEventListener('scroll',()=>{
+    if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{
+      scrollFrame=0;
+      position();
+    });
+  },{passive:true});
   window.addEventListener('pageshow',e=>{if(e.persisted){armed=true;position();}});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) {if(active)armed=true;if(!motion.matches)stop();}

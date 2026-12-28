@@ -70,3 +70,34 @@
   .fn-brand span{font-size:16px}
 }
 @media print{.fn-header{display:none!important}}
+
+/* Let the browser keep the previous frame until the new document can paint.
+   Only fade the incoming frame. The identical parts of the bar stay still. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto }
+  ::view-transition { pointer-events:none }
+  ::view-transition-group(root) { animation-duration:260ms }
+  ::view-transition-old(root) { animation:none;mix-blend-mode:normal }
+  ::view-transition-new(root) { animation:fn-reveal 260ms cubic-bezier(.3,0,.2,1) both;mix-blend-mode:normal }
+  @keyframes fn-reveal { from {opacity:0} to {opacity:1} }
+  @keyframes fn-arrive { from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:none} }
+  @supports not (view-transition-name:root) {
+    .hero-content,.fn-practice:not(.motion-off) .shell,.water ~ main {animation:fn-reveal 180ms ease-out}
+  }
+  .fn-expanded .fn-more {animation:fn-arrive 150ms ease-out}
+  body:not(.motion-off) :is(#benefits,#job-dialog)[open] {animation:fn-arrive 190ms ease-out}
+  body:not(.motion-off) :is(#benefits,#job-dialog,#policy-reader)[open]::backdrop {animation:fn-reveal 170ms ease-out}
+  body:not(.motion-off) #benefits [data-mode] {transition:background-color 150ms,color 150ms}
+  body:not(.motion-off) #benefits .benefit-content > * {animation:fn-arrive 170ms ease-out}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  body #policy-reader[open] {animation:none}
+}
+/* Reserve the final dialog height during the API request as well. */
+body #benefits[open] {height:var(--benefit-height)}
+body :is(#benefits,#job-dialog,#policy-reader)::backdrop {backdrop-filter:none;background:#02162bc9}
+body:has(dialog[open]) :is(.sea-scene,.scene,.finnie-visit,.finnie-contact) *,
+body:has(dialog[open]) .sea-light::before,body:has(dialog[open]) .sea-light::after {
+  animation-play-state:paused!important
+}
