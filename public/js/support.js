@@ -65,11 +65,16 @@
     const trigger = topic.querySelector('summary');
     trigger.setAttribute('aria-haspopup','dialog');
     trigger.setAttribute('aria-expanded','false');
-    trigger.addEventListener('click', event => {
+    function openTopic(event) {
       event.preventDefault();
-      returnFocus = trigger;
+      returnFocus = event.currentTarget;
       history.pushState(null, '', '#' + topic.id);
       display(topic);
+    }
+    trigger.addEventListener('click', openTopic);
+    const shortcut = document.querySelector('#footer a[href="#' + topic.id + '"]');
+    shortcut?.addEventListener('click', event => {
+      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) openTopic(event);
     });
     const toggle = article.querySelector('.toc-top button');
     toggle.hidden = false;
@@ -103,11 +108,12 @@
   reader.addEventListener('close', () => {
     if (reader.open) return;
     releaseArticle();
+    const origin = returnFocus?.closest('#footer') ? '#footer' : '#chinh-sach';
     if (destinations.has(location.hash.slice(1))) {
-      history.replaceState(null, '', '#chinh-sach');
+      history.replaceState(null, '', origin);
       if (!returnFocus) section.scrollIntoView({block:'start'});
     }
-    if (returnFocus && location.hash === '#chinh-sach') returnFocus.focus({preventScroll:true});
+    if (returnFocus && location.hash === origin) returnFocus.focus({preventScroll:true});
     returnFocus = null;
   });
   body.addEventListener('scroll', updateProgress, {passive:true});

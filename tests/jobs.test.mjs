@@ -316,7 +316,7 @@ test('Telegram links use one versioned admin setting for every public page and l
   assert.deepEqual(await saved(),next);
   assert.equal((await update(data)).status,409);
   for(const [path,hr,channel] of [
-    ['/',15,4],['/index.html',15,4],['/home.html',15,4],['/typing/',2,1],['/typing/index.html',2,1],
+    ['/',16,5],['/index.html',16,5],['/home.html',16,5],['/typing/',2,1],['/typing/index.html',2,1],
     ['/cv',1,0],['/cv/',1,0],['/cv-christmas.html',1,0],['/cv-tet.html',1,0],['/cv-default.html',1,0]
   ]) {
     const r=await get(path);
@@ -328,6 +328,10 @@ test('Telegram links use one versioned admin setting for every public page and l
     assert.equal(html.split('href="'+next.channel+'"').length-1,channel,path+' channel');
     assert.doesNotMatch(html,/t\.me\/finnhr|@finnhr|vieclamonl_finn|href="\/go\/telegram\//i);
     if(path==='/') {
+      const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+      for (const url of [next.hr, next.channel]) {
+        assert.ok(footer?.includes('href="' + url + '"'), 'Footer follows Admin Telegram settings');
+      }
       assert.match(html,/>@Finnie_New<\/span>/);
       assert.match(html,/>@Career_New<\/span>/);
       assert.match(html,/>https:\/\/t.me\/Finnie_New<\/span>/);

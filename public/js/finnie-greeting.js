@@ -529,6 +529,15 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
       source.src='/assets/finnie-reference.webp';
       await source.decode();
       sheet=skin(source);
+      // Reuse the masked mascot once. The footer doesn't run another renderer.
+      const stamp=document.querySelector('.foot-mascot canvas');
+      const brush=stamp?.getContext('2d');
+      if(brush){
+        brush.imageSmoothingQuality='high';
+        brush.drawImage(sheet,0,0,stamp.width,stamp.height);
+        stamp.hidden=false;
+        stamp.previousElementSibling.hidden=true;
+      }
     }
     try{render=createDolphin(canvas,sheet,expressionPainter);}catch(e){
       // A canvas whose shader failed may already be locked to WebGL.

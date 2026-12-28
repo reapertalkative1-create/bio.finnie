@@ -126,6 +126,22 @@ test('Home groups the four FINNIE support topics and retains the HR contact link
   }
 });
 
+test('Homepage footer keeps recruitment, support and contact shortcuts connected', () => {
+  const html = read('public/home.html');
+  const block = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(block);
+  const links = [...block.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(links, ['/', '#jobs', '/cv', '/typing/', '#huong-dan', '#phuc-loi',
+    '#chinh-sach', '/go/telegram/hr', '/go/telegram/channel', '#home']);
+  for (const route of links.filter(link => link.startsWith('#') && link !== '#phuc-loi')) {
+    assert.ok(html.includes('id="' + route.slice(1) + '"'), route);
+  }
+  assert.equal((block.match(/aria-haspopup="dialog"/g) || []).length, 2);
+  assert.match(block, /id="foot-openings" hidden/);
+  assert.match(block, /id="foot-copy"/);
+  assert.match(block, /id="foot-manual" hidden/);
+});
+
 test('Full homepage articles have working local contents links and keep all four outlines', () => {
   const html = read('public/home.html');
   const articles = [...html.matchAll(/<article class="guide-copy" data-topic="([^"]+)"[\s\S]*?<\/article>/g)];

@@ -172,6 +172,11 @@
       const response = await fetch('/api/jobs',{cache:'no-store'});
       if(!response.ok) throw Error();
       jobs = (await response.json()).items;
+      const openings = $('foot-openings');
+      if (openings) {
+        openings.textContent = jobs.length;
+        openings.hidden = !jobs.length;
+      }
       const available = new Set(jobs.map(j=>j.division).filter(Boolean));
       $('divisions').hidden = !available.size;
       for(const button of divisions) {
@@ -214,7 +219,15 @@
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   dialog.addEventListener('close',()=> $('job-body').replaceChildren());
-  loadJobs();
+  const initialJobs = loadJobs();
+  // Late job cards can push a direct footer link below the viewport.
+  if (location.hash === '#footer') {
+    Promise.all([initialJobs, document.fonts.ready]).then(() => {
+      if (location.hash === '#footer' && !navigator.userActivation?.hasBeenActive) {
+        $('footer')?.scrollIntoView({behavior:'instant', block:'start'});
+      }
+    });
+  }
 })();
 
 // Each scene has its own current. Pause the layers that have scrolled off screen.
@@ -240,4 +253,45 @@
     if (observer) observer.observe(air);
     else scene.classList.add('in-view');
   }
+})();
+
+// Share the canonical recruitment page, never a temporary reader hash or query.
+(() => {
+  const footer = document.querySelector('#footer');
+  if (!footer) return;
+  const copy = footer.querySelector('#foot-copy');
+  const label = copy.querySelector('span');
+  const manual = footer.querySelector('#foot-manual');
+  const input = manual.querySelector('input');
+  const url = new URL('/', location.href).href;
+  const idle = label.textContent;
+  let timer;
+  footer.querySelector('#foot-year').textContent = new Date().getFullYear();
+  // Follow titles edited in Admin without making another request.
+  for (const [id,source] of [['huong-dan','#huong-dan summary'],['chinh-sach','#support-title']]) {
+    const text = document.querySelector(source)?.textContent.trim();
+    if (text) footer.querySelector('a[href="#'+id+'"] span').textContent = text;
+  }
+  copy.hidden = false;
+  copy.addEventListener('click',async () => {
+    clearTimeout(timer);
+    manual.hidden = true;
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Đã sao chép';
+      copy.classList.add('copied');
+      timer = setTimeout(() => {
+        label.textContent = idle;
+        copy.classList.remove('copied');
+      },2400);
+    } catch {
+      label.textContent = idle;
+      copy.classList.remove('copied');
+      input.value = url;
+      manual.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
+  input.addEventListener('blur',() => {manual.hidden = true});
 })();
