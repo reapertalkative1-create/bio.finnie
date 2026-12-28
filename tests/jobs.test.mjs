@@ -366,3 +366,87 @@ test('Dolphin bubble presets, effects, custom colors and random choices round tr
   assert.deepEqual(await read(),{...current,style,version:1});
   assert.equal((await save(initial)).status,409);
 });
+
+test('Support editor loads the complete homepage, previews privately and saves atomically',async t=>{
+  const {db,get}=fixture(t), api='/api/admin/support';
+  const home=async(path='/')=>(await get(path)).text();
+  const read=async()=>(await get(api,'admin')).json();
+  const headers={'X-Finnie-Request':'1','Content-Type':'application/json'};
+  const write=(body,role='admin',preview=false)=>get(api+(preview?'/preview':''),role,headers,
+    preview?'POST':'PUT',JSON.stringify(body));
+  const original=await home();
+  const first=await read();
+  assert.equal(first.version,0);
+  assert.deepEqual(Object.values(first.data.topics).map(v=>v.sections.length),[14,8,8,6]);
+  assert.equal((await get(api)).status,401);
+  assert.equal((await get(api,'staff')).status,403);
+  assert.equal((await write(first,'staff')).status,403);
+  assert.equal((await write(first,'guest',true)).status,401);
+  assert.equal((await get(api,'admin',{},'PUT',JSON.stringify(first))).status,403);
+  assert.equal((await get(api,'admin',headers,'POST',JSON.stringify(first))).status,405);
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='site_support'").get().n,0);
+  assert.equal((await write(first)).status,200);
+  assert.equal(await home(),original,'saving the defaults must preserve all rendered content and links');
+  const changed=await read();
+  const {data}=changed;
+  data.heading='Quy định & Trợ giúp';
+  data.brand='Đội ngũ HR';
+  data.noteTitle='Cẩn thận';
+  data.note='Không chia sẻ mã đăng nhập.';
+  const guide=data.topics['huong-dan'];
+  guide.label='Cách ứng tuyển';
+  guide.title='Nộp hồ sơ';
+  guide.sections[0].title='Bước mở đầu';
+  guide.sections[0].text='**Gửi hồ sơ**\n- [Mở CV](cv)\n- [{{hr}}](hr)\n> Hãy kiểm tra trước khi gửi.';
+  guide.sections.push({title:'Bước cuối',id:'huong-dan-last',level:4,text:'Nhận lịch.'});
+  guide.buttons[0]='Viết hồ sơ';
+  data.topics['ung-vien'].intro='Đọc trước khi ứng tuyển.';
+  data.topics['nhan-vien'].label='Quyền riêng tư';
+  data.topics.contact.title='Gặp HR';
+  const preview=await (await write(changed,'admin',true)).json();
+  assert.match(preview.html,/Cách ứng tuyển/);
+  assert.equal(await home(),original);
+  assert.equal((await write(changed)).status,200);
+  assert.equal((await write(changed)).status,409);
+  const live=await home();
+  assert.ok(live.includes(preview.html));
+  assert.equal(await home('/home.html'),live);
+  assert.equal(await home('/index.html'),live);
+  assert.deepEqual(await read(),{version:2,data});
+  for(const value of ['Quy định <span>&amp; Trợ giúp</span>','Cẩn thận','Không chia sẻ mã đăng nhập.',
+    'Đội ngũ HR · 9 bước','<strong>Gửi hồ sơ</strong>','<li><a href="/cv">Mở CV</a></li>',
+    'href="#huong-dan-gui-cv">Bước mở đầu','id="huong-dan-last"','Viết hồ sơ',
+    'Đọc trước khi ứng tuyển.','Quyền riêng tư','Gặp HR']) assert.ok(live.includes(value),value);
+  const tg={hr:'@UpdatedHR',channel:'@UpdatedChannel',version:0};
+  assert.equal((await get('/api/admin/telegram-links','admin',headers,'PUT',JSON.stringify(tg))).status,200);
+  const refreshed=await home();
+  for(const value of ['>@UpdatedHR<','>@UpdatedChannel<','href="https://t.me/UpdatedHR"','href="https://t.me/UpdatedChannel"'])
+    assert.ok(refreshed.includes(value));
+  assert.doesNotMatch(refreshed,/t\.me\/finnhr|@finnhr/i);
+});
+
+test('Support article validation, safe text rendering and stable anchors',async t=>{
+  const {get}=fixture(t), api='/api/admin/support';
+  const original=await (await get(api,'admin')).json();
+  const write=body=>get(api,'admin',{'X-Finnie-Request':'1'},'PUT',JSON.stringify(body));
+  for(const edit of [
+    obj=>obj.version=-1,obj=>obj.data.note=' ',obj=>delete obj.data.topics.contact,
+    obj=>obj.data.topics.contact.label='x'.repeat(91),
+    obj=>obj.data.topics.contact.sections[0].level=5,
+    obj=>obj.data.topics.contact.sections[1].id='contact-title',
+    obj=>obj.data.topics.contact.sections[1].id='contact-" onclick="alert(1)',
+    obj=>obj.data.topics.contact.sections.push(obj.data.topics.contact.sections[0])
+  ]) {
+    const bad=structuredClone(original);edit(bad);
+    assert.equal((await write(bad)).status,400);
+  }
+  const topic=original.data.topics.contact;
+  topic.label='"</summary><img src=x>';
+  topic.sections[0].text='[test](javascript:alert(1))\n**<script>bad()</script>**\n$& <svg onload=bad()>';
+  topic.buttons[0]='</a><img src=x>';
+  assert.equal((await write(original)).status,200);
+  const html=await (await get('/')).text();
+  assert.doesNotMatch(html,/<img src=x>|<script>bad|<svg onload|href="javascript:/i);
+  assert.match(html,/<strong>&lt;script&gt;bad\(\)&lt;\/script&gt;<\/strong>/);
+  assert.match(html,/\$&amp; &lt;svg onload=bad\(\)&gt;/);
+});

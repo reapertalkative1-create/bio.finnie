@@ -161,3 +161,8 @@ html:has(#policy-reader[open]){overflow:hidden}
   .guide-copy .reading-toc a{padding-block:8px}
   .guide-copy blockquote{padding:12px 14px}
 }
+
+/* Admin-authored titles must fit small screens and leave the reader controls visible. */
+.guide :is(.eyebrow,h2,summary),.reef-note,.reader-bar strong,.guide-copy .contact-actions .button{overflow-wrap:anywhere;min-width:0}
+.reader-bar strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.guide-copy .contact-actions .button{white-space:normal;text-align:center}

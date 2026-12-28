@@ -1,4 +1,5 @@
 import {greetings} from './greetings.mjs';
+import {support} from './support.mjs';
 import {benefits} from './benefits.mjs';
 import {editCVLink} from './cv-link.mjs';
 import {telegramLinks} from './telegram-links.mjs';
@@ -126,6 +127,10 @@ async function route(req,e,ctx){const u=new URL(req.url),p=u.pathname,m=req.meth
    if(p==='/api/admin/greetings')await auth(req,e,true);
    else if(m!=='GET')throw error(405,'Thao tác không hợp lệ.');
    return greetings(req,e.DB,{error,json,bounded});
+ }
+ if(p==='/api/admin/support'||p==='/api/admin/support/preview'){
+   await auth(req,e,true);
+   return support(req,e,{error,json,bounded},p.endsWith('/preview'));
  }
  if(p==='/api/benefits' || p==='/api/admin/benefits'){
    if(p==='/api/admin/benefits')await auth(req,e,true);

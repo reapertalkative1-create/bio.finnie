@@ -12,12 +12,16 @@
 <link rel="stylesheet" href="/css/bubbles.css">
 <link rel="stylesheet" href="/css/greetings.css?rev=bubbles-1">
 <script type="module" src="/js/admin-greetings.js?rev=bubbles-1"></script>
+<link rel="stylesheet" href="/css/support.css?rev=policy-editor-1">
+<link rel="stylesheet" href="/css/admin-support.css?rev=1">
+<script defer src="/js/admin-support.js?rev=1"></script>
 </head>
 <body class="desk job-desk"><header class="admin-header desk-header">
   <a href="/" class="desk-brand" aria-label="FINNIE HR · Trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="38" height="43"><strong>FINNIE <b>HR</b></strong></a>
   <nav class="desk-switch" aria-label="Không gian quản trị">
     <a href="/admin/jobs" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 5 18 0M12 13v3"/></svg>Quản lý việc làm</a>
     <a id="benefitsNav" href="#phuc-loi" aria-haspopup="dialog" aria-label="Chế độ phúc lợi"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C12 5 10 2 7.5 2a3 3 0 0 0 0 6H12Zm0 0c0-3 2-6 4.5-6a3 3 0 0 1 0 6H12Z"/></svg>Phúc lợi</a>
+    <a id="supportNav" href="#chinh-sach" aria-haspopup="dialog" aria-label="Chính sách &amp; hỗ trợ"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></svg>Chính sách</a>
     <a id="greetingsNav" href="#loi-chao" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18l-5 3V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5zM8 9h8m-8 4h5"/></svg>Lời chào</a>
     <a id="telegramNav" href="#telegramLinks" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 3-7 18-4.1-7.4L3 9.5 21.5 3Zm0 0L10.4 13.6"/></svg>Telegram</a>
     <a href="#cvLink" id="cvLinkNav"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 15l6-6m-5-3 2-2a5 5 0 1 1 7 7l-3 3m-2 4-2 2a5 5 0 1 1-7-7l3-3"/></svg>Link tạo CV</a>
@@ -198,6 +202,36 @@
   </div>
   <footer><p id="postError" role="alert"></p><button type="submit" value="draft" id="draft">Lưu nháp</button><button type="submit" value="published" class="desk-primary" id="publish">Đăng tin</button></footer>
  </form>
+</dialog>
+<dialog id="supportEditor" aria-labelledby="policyTitle">
+  <header class="policy-head">
+    <div class="policy-symbol"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></svg></div>
+    <h2 id="policyTitle">Chính sách &amp; hỗ trợ</h2>
+    <button id="policyClose" aria-label="Đóng trình sửa" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </header>
+  <div class="policy-work">
+    <nav class="policy-list" aria-label="Nội dung chỉnh sửa">
+      <strong>Bài viết trên trang chủ</strong>
+      <button data-page="ung-vien"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></svg><span>Bảo mật thông tin ứng viên</span></button>
+      <button data-page="nhan-vien"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3h6v4H9zM6 18c0-3.5 7-3.5 7 0m2-7h3m-3 4h3"/><circle cx="9.5" cy="12" r="2"/></svg><span>Bảo mật thông tin nhân viên</span></button>
+      <button data-page="huong-dan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14M6 10l2 .5m8 0 2-.5"/></svg><span>Hướng dẫn ứng tuyển</span></button>
+      <button data-page="contact"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v6q0 4-6 4h-2"/><rect x="2" y="11" width="5" height="7" rx="2"/><rect x="17" y="11" width="5" height="7" rx="2"/></svg><span>Liên hệ FINNIE HR</span></button>
+      <button data-page="general"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg><span>Tiêu đề và lưu ý</span></button>
+      <a href="/#chinh-sach" target="_blank" rel="noopener">Mở trang chủ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
+    </nav>
+    <select id="policyPick" aria-label="Chọn nội dung chỉnh sửa"><option value="ung-vien">Bảo mật thông tin ứng viên</option><option value="nhan-vien">Bảo mật thông tin nhân viên</option><option value="huong-dan">Hướng dẫn ứng tuyển</option><option value="contact">Liên hệ FINNIE HR</option><option value="general">Tiêu đề và lưu ý</option></select>
+    <div class="policy-scroll" id="policyBody"></div>
+  </div>
+  <footer class="policy-foot">
+    <button id="policyUndo" disabled>Hoàn tác</button>
+    <span id="policyStatus" role="status"></span>
+    <button id="policyPreview" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c6-11 14-11 20 0-6 11-14 11-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>Xem trước</button>
+    <button id="policySave" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 3v6h9V3M7 21v-8h10v8"/></svg>Lưu thay đổi</button>
+  </footer>
+</dialog>
+<dialog id="supportPreview" aria-labelledby="previewTitle">
+  <div class="reader-bar"><strong id="previewTitle">Xem trước</strong><button id="backToPolicy" autofocus>Quay lại sửa</button></div>
+  <div class="reader-body" tabindex="0"></div>
 </dialog>
 <dialog id="greetings" aria-labelledby="greetTitle">
   <header>

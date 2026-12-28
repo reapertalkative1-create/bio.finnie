@@ -1,3 +1,4 @@
+import {readSupport,renderSupport} from './support.mjs';
 import {currentCVLink, defaultCVLink} from './cv-link.mjs';
 import {renderCVFrame} from './cv-frame.mjs';
 import {readTelegramLinks,renderTelegramLinks} from './telegram-links.mjs';
@@ -20,9 +21,10 @@ async function asset(req, env, path) {
   const contacts = path==='/home.html' || path==='/typing/index.html';
   // Do not reuse an asset ETag or a partial response for database-backed HTML.
   const request = new Request(target, {method:req.method, headers:contacts ? {} : req.headers});
-  const [res,links] = await Promise.all([
+  const [res,links,policies] = await Promise.all([
     env.ASSETS.fetch(request),
-    contacts && req.method==='GET' ? readTelegramLinks(env.DB).catch(()=>null) : null
+    contacts && req.method==='GET' ? readTelegramLinks(env.DB).catch(()=>null) : null,
+    path==='/home.html' && req.method==='GET' ? readSupport(env.DB).catch(()=>null) : null
   ]);
   const headers = new Headers(res.headers);
   for (const [key,value] of Object.entries(SECURITY)) headers.set(key,value);
@@ -30,7 +32,7 @@ async function asset(req, env, path) {
     headers.set('Cache-Control','no-store');
     for (const key of ['etag','last-modified','content-encoding','content-length','accept-ranges'])
       headers.delete(key);
-    return new Response(req.method==='HEAD' ? null : renderTelegramLinks(await res.text(),links), {headers});
+    return new Response(req.method==='HEAD' ? null : renderTelegramLinks(renderSupport(await res.text(),policies?.data),links), {headers});
   }
   if (path.endsWith('.html')) headers.set('Cache-Control','no-cache');
   return new Response(req.method === 'HEAD' ? null : res.body, {status:res.status,headers});
