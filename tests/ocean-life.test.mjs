@@ -18,8 +18,9 @@ async function sceneAt(width, reduced = false) {
     getBoundingClientRect: () => ({top:0, bottom:560, left:0}),
     append: node => nodes.add(node)
   };
+  const layers = {'.hero-sea':{...scene}, '.sea-water':{...scene}, '.deep-sea':{...scene}};
   const document = {
-    querySelector: q => ['.hero-sea','.sea-water','.deep-sea'].includes(q) ? scene : null,
+    querySelector: q => layers[q] ?? null,
     addEventListener(type, fn) { events[type] = fn; },
     createElement() {
       const node = {style:{}, poses:new Set(), remove:() => nodes.delete(node)};
@@ -42,7 +43,7 @@ async function sceneAt(width, reduced = false) {
     cancelAnimationFrame(fn){ frames.delete(fn); },
     ResizeObserver:class {observe(){} disconnect(){}},
     IntersectionObserver:class {
-      constructor(fn) { this.emit = fn; }
+      constructor(fn) { this.emit = fn; events.leaveBed = () => fn([{target:layers['.deep-sea'], isIntersecting:false}]); }
       observe(target) { this.emit([{target, isIntersecting:true}]); }
     },
     async fetch(url) {
@@ -66,7 +67,7 @@ async function sceneAt(width, reduced = false) {
 }
 
 test('All 13 marine species have valid poses, can bank and keep their relative scale', async () => {
-  const {sheets, nodes, tick} = await sceneAt(1366);
+  const {sheets, nodes, tick, events} = await sceneAt(1366);
   assert.equal(sheets.size,13);
   assert.equal(nodes.size,20);
   for (let i=0;i<900;i++) tick();
@@ -81,6 +82,9 @@ test('All 13 marine species have valid poses, can bank and keep their relative s
     ['shark','tuna'],['tuna','regal'],['regal','clownfish'],['clownfish','gramma']]) {
     assert.ok(widths[big]>widths[small], big);
   }
+  events.leaveBed();
+  tick();
+  assert.equal([...nodes].filter(n=>n.style.opacity === '0').length, 6);
 });
 
 test('Reduced motion prevents downloads and hidden tabs stop the swimming loop', async () => {

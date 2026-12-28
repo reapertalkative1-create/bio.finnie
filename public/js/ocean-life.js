@@ -302,7 +302,14 @@
   }
   const nearby = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      for (const scene of scenes) if (scene.target === entry.target) scene.near = entry.isIntersecting;
+      for (const scene of scenes) {
+        if (scene.target !== entry.target) continue;
+        scene.near = entry.isIntersecting;
+        // An instant jump to the top can skip the final fade on the fixed layer.
+        if (!scene.near && scene.layer === '.deep-sea') {
+          for (const f of scene.fish) f.node.style.opacity = '0';
+        }
+      }
     }
     sync();
   },{rootMargin:'100px 0px'});
