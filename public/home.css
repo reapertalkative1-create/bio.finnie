@@ -61,9 +61,9 @@ body{
 }
 .sea-scene{overflow:hidden;pointer-events:none;user-select:none;z-index:-1}
 .deep-sea{position:fixed;inset:0}
-.deep-sea .sea-shoal{top:21%;left:54%;width:clamp(250px,22vw,460px);filter:brightness(1.6)}
+.deep-sea .sea-shoal{top:21%;left:54%;width:clamp(250px,22vw,460px);}
 .hero-sea{position:absolute;inset:0;z-index:1}
-.hero-sea .sea-shoal{top:7%;left:39%;width:clamp(165px,18vw,315px);filter:brightness(1.6)}
+.hero-sea .sea-shoal{top:7%;left:39%;width:clamp(165px,18vw,315px);}
 .hero .hero-content :is(h1,p,.eyebrow,.under-note),.support .guide :is(h2,.eyebrow){text-shadow:0 2px 9px #00132c}
 .hero .hero-content p,.hero .under-note{color:#d7edff}
 .support .guide .eyebrow{color:#95fbff}
@@ -157,7 +157,8 @@ body{
   51%{opacity:1}
   to{transform:translateX(-44%) scale(1.07,1.12);opacity:.69}
 }
-.sea-shoal{position:absolute;top:114px;left:60%;width:clamp(315px,27vw,500px);overflow:visible;opacity:.82}
+.sea-shoal{position:absolute;height:auto;top:114px;left:60%;width:clamp(315px,27vw,500px);overflow:visible;opacity:.82}
+.has-swimmers>.sea-shoal{opacity:0;visibility:hidden}
 .sea-air{position:absolute;inset:0;overflow:hidden;container-type:size}
 .sea-air i{
   position:absolute;top:0;left:var(--x);width:var(--d);aspect-ratio:1;
@@ -178,20 +179,10 @@ body{
   .sea-shoal{top:34px;left:60%;width:44%}
 }
 @media(prefers-reduced-motion:no-preference){
-  .sea-shoal{animation:sea-swim 41s linear -12s infinite}
-  .shoal-near{animation:sea-current 5s ease-in-out infinite alternate}
-  .shoal-far{animation:sea-current 7s ease-in-out -5s infinite alternate-reverse}
+  .sea-shoal{transition:opacity .36s ease,visibility .36s}
   .sea-air i{animation:sea-up var(--time) linear var(--start) infinite}
-  .hero-sea .sea-shoal{animation-duration:46s;animation-delay:-20s}
-  .deep-sea .sea-shoal{animation-duration:55s;animation-delay:-17s}
   .sea-scene:not(.in-view) :is(.sea-shoal,.sea-air i){animation-play-state:paused}
 }
-@keyframes sea-swim{
-  from{transform:translateX(45vw);opacity:0}
-  18%,60%{opacity:.85}
-  to{transform:translateX(-45vw);opacity:0}
-}
-@keyframes sea-current{from{transform:translate(-7px,-5px)}to{transform:translate(10px,9px)}}
 @keyframes sea-up{
   0%{transform:translate(0,100cqh);opacity:0}
   18%{opacity:.55}
@@ -225,7 +216,7 @@ body{
   radial-gradient(ellipse 42% 130% at 7% 48%,#058d9e43,transparent 75%),
   radial-gradient(ellipse 36% 140% at 96% 84%,#027eab38,transparent 76%),
   linear-gradient(transparent,#01152c85)}
-.foot-sea .sea-shoal{top:76%;left:11%;width:78px;opacity:.32;filter:brightness(1.75)}
+.foot-sea .sea-shoal{top:76%;left:11%;width:78px;opacity:.32;}
 .foot-sea .sea-air{opacity:.32}
 [data-ocean=night] .foot-current{color:#020a18}
 [data-ocean=night] .foot-sea{opacity:.49}
