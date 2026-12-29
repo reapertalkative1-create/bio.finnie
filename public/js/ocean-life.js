@@ -328,7 +328,8 @@
   // section instead of loading every sprite on the first frame.
   const pending = new Map();
   async function decodeSheet(name) {
-    const url = '/assets/swim-' + name + '.webp?rev=glide-1';
+    const revision = ['whale', 'dolphin', 'shark'].includes(name) ? 'anatomy-1' : 'glide-1';
+    const url = '/assets/swim-' + name + '.webp?rev=' + revision;
     // Materialize each atlas off the drawing path. Repeated drawImage calls
     // otherwise risk decoding an entire WebP during a canvas commit.
     if (typeof createImageBitmap === 'function') {
