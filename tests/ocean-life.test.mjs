@@ -40,7 +40,7 @@ async function sceneAt(width, reduced = false, waitForSheet = async () => {}) {
   };
   runInNewContext(source, {
     Math:math, document, window:{addEventListener(){}}, innerHeight:810,
-    matchMedia: () => motion, performance:{now:() => now},
+    matchMedia: q => q.includes("max-width: 650px") ? {matches:width<=650} : motion, performance:{now:() => now},
     requestAnimationFrame(fn){ frames.add(fn); return fn; },
     cancelAnimationFrame(fn){ frames.delete(fn); },
     ResizeObserver:class {observe(){} disconnect(){}},
@@ -188,5 +188,31 @@ test('First-paint canvases match the opening poses and the real atlases', () => 
       assert.equal(+w*cols,atlas.readUIntLE(24,3)+1);
       assert.equal(+h*(strokes+banks)/cols,atlas.readUIntLE(27,3)+1);
     });
+  }
+});
+
+test('Phones fetch smaller sheets with the full stroke and bank counts', async () => {
+  const phone = await sceneAt(390), desktop = await sceneAt(1440);
+  assert.equal(phone.sheets.size,13);
+  assert.equal(desktop.sheets.size,13);
+  const animals=runInNewContext('('+source.split('const animals = ')[1].split(';')[0]+')');
+  let full=0, compact=0;
+  for(const [url,size] of phone.sheets) {
+    const path=url.split('?')[0];
+    assert.match(path,/-mobile\.webp$/);
+    const name=path.slice('/assets/swim-'.length,-'-mobile.webp'.length);
+    const {cols,strokes,banks,mobile:[w,h]}=animals[name];
+    assert.equal(size.width,cols*w,name);
+    assert.equal(size.height,(strokes+banks)/cols*h,name);
+    const original=path.replace('-mobile.webp','.webp');
+    assert.ok([...desktop.sheets.keys()].some(u=>u.split('?')[0]===original));
+    full+=readFileSync(new URL('../public'+original,import.meta.url)).length;
+    compact+=readFileSync(new URL('../public'+path,import.meta.url)).length;
+  }
+  assert.ok(compact<full*.60);
+  for (let i=0;i<360;i++) phone.tick(1000/60);
+  for (const fish of phone.nodes) {
+    assert.doesNotMatch(fish.style.transform,/NaN|Infinity/);
+    assert.ok(fish.poses.size>20);
   }
 });

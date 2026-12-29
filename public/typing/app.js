@@ -2,6 +2,28 @@
 (() => {
   const $=id=>document.getElementById(id);
   const input=$('typing'), passage=$('passageRows'), dialog=$('dialog');
+  // Follow the visible portion of the screen when the soft keyboard opens.
+  // Don't move the page while typing, scrolling the sample or using a mouse.
+  const viewport=window.visualViewport;
+  if(viewport && matchMedia('(pointer: coarse)').matches){
+    let check;
+    function revealPractice(){
+      clearTimeout(check);
+      if(document.activeElement!==input) return;
+      check=setTimeout(()=>{
+        if(document.activeElement!==input || dialog.open || innerWidth>980) return;
+        const header=document.querySelector('.fn-header').getBoundingClientRect();
+        const top=Math.max(viewport.offsetTop,header.bottom)+10;
+        const bottom=viewport.offsetTop+viewport.height-12;
+        const start=$('passage').getBoundingClientRect().top;
+        const end=input.getBoundingClientRect().bottom;
+        const shift=end>bottom ? end-bottom : Math.min(0,Math.max(start-top,end-bottom));
+        if(Math.abs(shift)>1) window.scrollBy({top:shift,behavior:'instant'});
+      },100);
+    }
+    input.addEventListener('focus',revealPractice);
+    viewport.addEventListener('resize',revealPractice);
+  }
   const keyboard=new FinnieKeyboard($('keyboard'),{target:input,telexFallback:true,flashMs:75});
   const motion=$('motionToggle'); const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let motionEnabled=!reduced.matches;

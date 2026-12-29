@@ -11,19 +11,19 @@
   // Strokes and banks count authored poses. Mobile sizes are per cell,
   // preserving the sheet grid when decoded at a lower resolution.
   const animals = {
-    shark:      { metres:1.58, range:9.0, cruise:.66, beat:.77, turn:1.35, strokes:80, banks:96, cols:11, mobile:[120,45] },
-    whale:      { metres:23, range:68, cruise:2.05, beat:.32, turn:2.95, strokes:192, banks:192, cols:12, mobile:[210,76] },
-    dolphin:    { metres:2.65, range:13, cruise:1.37, beat:.86, turn:1.45, strokes:80, banks:96, cols:11, mobile:[136,57] },
-    manta:      { metres:4.15, range:16.8, cruise:.85, beat:.42, turn:2.48, strokes:160, banks:160, cols:16, mobile:[148,148] },
-    tuna:       { metres:1.10, range:9.7, cruise:1.03, beat:1.70, turn:1.15, strokes:56, banks:72, cols:8, mobile:[88,36] },
-    clownfish:  { metres:.094, range:1.83, cruise:.058, beat:1.74, turn:.65, strokes:48, banks:48, cols:8 },
-    bluetang:   { metres:.23, range:3.02, cruise:.144, beat:1.36, turn:.84, strokes:56, banks:56, cols:8 },
-    yellowtang: { metres:.17, range:2.51, cruise:.096, beat:1.31, turn:.83, strokes:56, banks:56, cols:8 },
-    butterfly:  { metres:.155, range:2.46, cruise:.081, beat:1.20, turn:.94, strokes:64, banks:64, cols:8 },
-    idol:       { metres:.20, range:2.57, cruise:.094, beat:1.05, turn:1.02, strokes:64, banks:64, cols:8 },
-    regal:      { metres:.22, range:2.81, cruise:.109, beat:1.27, turn:.91, strokes:56, banks:64, cols:8 },
-    anthias:    { metres:.073, range:1.85, cruise:.086, beat:2.04, turn:.55, strokes:40, banks:40, cols:8 },
-    gramma:     { metres:.077, range:1.95, cruise:.059, beat:1.81, turn:.62, strokes:48, banks:48, cols:8 }
+    shark:      { metres:1.58, range:9.0, cruise:.66, beat:.77, turn:1.35, strokes:80, banks:96, cols:11, mobile:[116,44] },
+    whale:      { metres:23, range:68, cruise:2.05, beat:.32, turn:2.95, strokes:192, banks:192, cols:12, mobile:[208,76] },
+    dolphin:    { metres:2.65, range:13, cruise:1.37, beat:.86, turn:1.45, strokes:80, banks:96, cols:11, mobile:[132,55] },
+    manta:      { metres:4.15, range:16.8, cruise:.85, beat:.42, turn:2.48, strokes:160, banks:160, cols:16, mobile:[144,144] },
+    tuna:       { metres:1.10, range:9.7, cruise:1.03, beat:1.70, turn:1.15, strokes:56, banks:72, cols:8, mobile:[76,31] },
+    clownfish:  { metres:.094, range:1.83, cruise:.058, beat:1.74, turn:.65, strokes:48, banks:48, cols:8, mobile:[44,29] },
+    bluetang:   { metres:.23, range:3.02, cruise:.144, beat:1.36, turn:.84, strokes:56, banks:56, cols:8, mobile:[56,33] },
+    yellowtang: { metres:.17, range:2.51, cruise:.096, beat:1.31, turn:.83, strokes:56, banks:56, cols:8, mobile:[52,34] },
+    butterfly:  { metres:.155, range:2.46, cruise:.081, beat:1.20, turn:.94, strokes:64, banks:64, cols:8, mobile:[48,34] },
+    idol:       { metres:.20, range:2.57, cruise:.094, beat:1.05, turn:1.02, strokes:64, banks:64, cols:8, mobile:[56,40] },
+    regal:      { metres:.22, range:2.81, cruise:.109, beat:1.27, turn:.91, strokes:56, banks:64, cols:8, mobile:[56,34] },
+    anthias:    { metres:.073, range:1.85, cruise:.086, beat:2.04, turn:.55, strokes:40, banks:40, cols:8, mobile:[36,23] },
+    gramma:     { metres:.077, range:1.95, cruise:.059, beat:1.81, turn:.62, strokes:48, banks:48, cols:8, mobile:[36,23] }
   };
   // Species, initial X, depth lane, direction, optional mobile lane and X.
   const scenes = [
@@ -73,7 +73,7 @@
       ? Math.max(60, h - support.offsetHeight - (footer?.offsetHeight || 0) + 25) : 0;
     const top = jobs ? (small ? 22 : 60) : bedStart;
     const range = jobs ? (small ? 154 : 195) : deep ? h - bedStart - 16 :
-      hero && small ? clamp(w * .85,340,420) : h;
+      hero && small ? clamp(w * .76,288,398) * .80 : h;
     const focal = 930 * clamp(w/1360,.53,1.26);
     for (const f of scene.fish) {
       const {model} = f;
@@ -335,7 +335,7 @@
     last = now;
     // The seabed is fixed behind the other scenes. Don't scare its swimmers
     // through the surface or jobs layer before they come into view.
-    const bedTop = support ? support.getBoundingClientRect().top : 0;
+    const bedTop = support && scenes.some(s => s.near && s.layer === ".deep-sea") ? support.getBoundingClientRect().top : 0;
     const rects = scenes.map(scene => scene.near ? scene.el.getBoundingClientRect() : null);
     for (const [i,scene] of scenes.entries()) {
       const rect = rects[i];
@@ -354,26 +354,20 @@
   // A fixed seabed is only visible behind the policy section. Observe that
   // section instead of loading every sprite on the first frame.
   const pending = new Map();
+  const phone = matchMedia('(max-width: 650px), (max-width: 980px) and (pointer: coarse)');
   async function decodeSheet(name) {
     const revision = ['whale', 'dolphin', 'shark'].includes(name) ? 'anatomy-1' : 'glide-1';
-    const url = '/assets/swim-' + name + '.webp?rev=' + revision;
-    // Materialize each atlas off the drawing path. Repeated drawImage calls
-    // otherwise risk decoding an entire WebP during a canvas commit.
+    const path = '/assets/swim-' + name;
+    // Size once on first use. Keep the same poses and stroke clock on rotation.
+    const compact = phone.matches && animals[name].mobile;
+    const url = compact ? path+'-mobile.webp?rev=phone-1' : path+'.webp?rev='+revision;
     if (typeof createImageBitmap === 'function') {
       const response = await fetch(url,{priority:'low'});
       if (!response.ok) return;
       try {
-        const blob=await response.blob();
-        const {cols,strokes,banks,mobile}=animals[name];
-        const width=document.documentElement?.clientWidth;
-        const size=mobile && width && width<=650 ? {
-          resizeWidth:mobile[0]*cols,
-          resizeHeight:mobile[1]*((strokes+banks)/cols),
-          resizeQuality:'medium'
-        } : {};
-        sheets.set(name,await createImageBitmap(blob,size));
+        sheets.set(name, await createImageBitmap(await response.blob()));
         return;
-      } catch { /* Some engines support ImageBitmap but not WebP blobs. */ }
+      } catch { /* Use the native image decoder on older mobile browsers. */ }
     }
     const img = new Image();
     img.fetchPriority = 'low';

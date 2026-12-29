@@ -40,7 +40,7 @@ test('only successful static resources are reused between public pages',async()=
     assert.equal(r.headers.get('cache-control'),'public, max-age=86400');
     assert.equal(r.headers.get('x-content-type-options'),'nosniff');
   }
-  for (const path of ['/js/finnie-nav.js','/css/ocean-theme.css?rev=1','/css/ocean-poses.css?rev=entry-1','/home.js','/typing/app.js']) {
+  for (const path of ['/js/finnie-nav.js','/css/ocean-theme.css?rev=1','/css/ocean-poses.css?rev=phone-1','/home.js','/typing/app.js']) {
     assert.equal((await req(path)).headers.get('cache-control'),'public, max-age=300');
   }
   for (const path of ['/','/typing/','/typing/index.html','/cv','/go/telegram/hr']) {

@@ -18,7 +18,11 @@
     left:calc(var(--mx) * 100%);
     opacity:calc(var(--clarity) * var(--mshade,1));
   }
-  .hero-sea>.ocean-pose{top:calc(var(--my) * clamp(340px,85cqw,420px))}
+  .hero-sea>.ocean-pose{
+    --range:calc(clamp(288px,76cqw,398px) * .80);
+    --edge:min(calc(var(--length) * .22),calc(var(--range) * .17));
+    top:clamp(var(--edge),calc(var(--my) * var(--range)),var(--range) - var(--edge))
+  }
   .sea-water>.ocean-pose{top:calc(22px + var(--my) * 154px)}
 }
 @media(max-width:989px){.cv-sea>.ocean-pose{display:none}}

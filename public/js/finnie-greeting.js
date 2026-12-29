@@ -340,7 +340,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
   }
   let three=false,render,active,frame=0,began=0,last=0,armed=true,dim;
   let nextVisit=null,facingRight=false;
-  const artHeight=width=>min(420,max(340,width*.85));
+  const artHeight=width=>min(398,max(288,width*.76));
   function measure(surface=canvas){
     const width=hero.clientWidth,small=width<=650;
     const h=small?artHeight(width):hero.clientHeight-32;

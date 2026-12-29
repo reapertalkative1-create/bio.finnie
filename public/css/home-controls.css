@@ -62,3 +62,57 @@
  .hero-actions .ui-icon{width:16px;height:16px}
 }
 @media(max-width:360px){.hero-actions .button{padding-inline:7px;font-size:12px}}
+
+/* Compact phone layout with full-size tap targets. */
+@media(max-width:650px){
+  .hero .hero-content{max-width:none}
+  .hero .eyebrow{font-size:11px;letter-spacing:.12em}
+  .hero h1{font-size:clamp(36px,10.9vw,52px);margin:8px 0 12px;line-height:1.07}
+  .hero p{margin-bottom:15px;line-height:1.48;text-wrap:pretty}
+  .hero-actions{display:grid;grid-template-columns:1.28fr 1fr;gap:9px}
+  .hero-actions .button{min-height:48px;padding:9px 4px;font-size:clamp(13px,3.65vw,16px);gap:6px}
+  .under-note{margin:12px 0 0;line-height:1.4}
+  .hero-inner{padding-bottom:46px}
+  main .wrap.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .shortcuts .shortcut{
+    position:relative;display:grid;align-content:center;align-items:center;justify-items:start;gap:7px;
+    padding:12px 14px;min-height:88px;border-radius:16px;
+    background:linear-gradient(122deg,color-mix(in srgb,var(--wash) 30%,#0e2d47),#09263e 84%);
+    border-color:color-mix(in srgb,var(--tint) 25%,#122e45);box-shadow:0 6px 14px #03182c38
+  }
+  .shortcut .shortcut-ico{width:34px;height:34px;border-radius:11px}
+  .shortcut .arrow{position:absolute;top:15px;right:12px;color:var(--tint)}
+  .shortcut .arrow svg{width:16px;height:16px}
+  .shortcut strong{font-size:clamp(13px,3.7vw,16px);font-weight:850;line-height:1.3}
+  .shortcut small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .fn-header .fn-hr,#job-dialog .close,#policy-reader .reader-close,
+  body:not(.job-desk) #benefits .benefit-close,#filters #clear-query,.foot-base :is(button,a),.foot-base #foot-copy{
+    min-width:44px;min-height:44px
+  }
+  .foot-contact a,.foot-links a,#job-pages button,#divisions button,.job-bottom .details{min-height:44px}
+  .jobs{padding-top:40px}
+  #job-dialog{padding:16px;max-height:calc(100dvh - 32px)}
+  #job-dialog .dialog-top{top:-16px}
+  .fn-header,.shortcut,.button,.jobs button,.footer a{touch-action:manipulation}
+  .hero-sea .sea-air i:nth-child(3n),.sea-water .sea-air i:nth-child(2n),.deep-sea .sea-air i:nth-child(2n){display:none}
+  .hero-sea .sea-air{height:var(--art-height);mask-image:linear-gradient(#000 60%,transparent 89%)}
+}
+@media(max-width:360px){
+  .shortcuts .shortcut{padding:10px;min-height:80px;gap:6px}
+  .hero-actions .button{font-size:12px}
+  .under-note{font-size:11px;gap:5px}
+}
+@media(pointer:coarse){
+  .shortcuts .shortcut:hover,.hero-actions .button:hover{transform:none}
+  .shortcuts .shortcut:active,.hero-actions .button:active{transform:scale(.98)}
+}
+@media(max-width:650px){
+  .job-sea{mask-image:linear-gradient(transparent,#000 74px,#000 220px,transparent 380px)}
+  .sea-water{mask-image:linear-gradient(90deg,#0002 30%,#0004 60%,#000 96%)}
+  #job-grid.compact .job-card{min-height:14rem}
+  #job-grid.compact h3{min-height:auto}
+  .support.arrive .guide details,.support.arrive details{animation:none}
+}
+@media(max-width:980px){
+  .fn-header button.fn-menu{min-height:44px;width:44px}
+}
