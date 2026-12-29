@@ -121,7 +121,7 @@
   window.addEventListener('hashchange', goToHash);
   goToHash();
 
-  if ('IntersectionObserver' in window) {
+  if (typeof IntersectionObserver === 'function') {
     const observer = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) return;
       section.classList.add('arrive');

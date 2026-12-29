@@ -11,8 +11,9 @@ export function renderCVFrame(url) {
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-5.BWQ3gi2K.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2">
 <link rel="preload" as="image" href="/assets/finnie-reef.webp" fetchpriority="high">
-<link rel="stylesheet" href="/css/ocean-poses.css?rev=phone-1">
-<script defer src="/js/ocean-life.js?rev=phone-1"></script>
+<link rel="stylesheet" href="/css/ocean-poses.css?rev=compat-1">
+<script defer src="/js/ocean-life.js?rev=compat-1"></script>
+<script defer src="/js/ocean-lite.js?rev=compat-1"></script>
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/finnie-nav.css">

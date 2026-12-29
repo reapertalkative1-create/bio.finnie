@@ -208,7 +208,10 @@
     division = button.dataset.division;
     resetPage();
   };
-  for(const breakpoint of [mobile,tablet]) breakpoint.addEventListener('change',resetPage);
+  for(const breakpoint of [mobile,tablet]) {
+    if (breakpoint.addEventListener) breakpoint.addEventListener('change',resetPage);
+    else if (breakpoint.addListener) breakpoint.addListener(resetPage);
+  }
   $('clear-query').onclick = () => {
     q.value = '';
     q.focus({preventScroll:true});
@@ -232,7 +235,7 @@
 
 // Each scene has its own current. Pause the layers that have scrolled off screen.
 (() => {
-  const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  const observer = typeof IntersectionObserver === 'function' && new IntersectionObserver(entries => {
     for (const entry of entries) {
       entry.target.closest('.sea-scene').classList.toggle('in-view', entry.isIntersecting);
     }

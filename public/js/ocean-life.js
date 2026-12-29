@@ -1,6 +1,12 @@
 // Side views and banked turns rendered from articulated 3D models.
 // Each atlas starts with a seamless tail cycle, followed by a banked turn.
 (() => {
+  // The independent ES5 script also works if this file cannot be parsed.
+  if (typeof ResizeObserver !== 'function' || typeof IntersectionObserver !== 'function' ||
+      typeof matchMedia !== 'function' || typeof requestAnimationFrame !== 'function' ||
+      typeof cancelAnimationFrame !== 'function' || typeof Map !== 'function' ||
+      (window.CSS && !window.CSS.supports?.('width','1cqw')) ||
+      (window.navigator && window.navigator.deviceMemory <= 2)) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const random = (min, max) => min + Math.random() * (max - min);
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -53,11 +59,25 @@
   if (!scenes.length) return;
   const narrowCV = scenes[0].layer === '.cv-sea' ? matchMedia('(max-width: 989px)') : null;
 
+  if (document.querySelector('canvas[data-fish]') && !document.createElement('canvas').getContext('2d')) return;
+  let retired = false;
+  function useLite() {
+    if (retired) return;
+    retired = true;
+    cancelAnimationFrame(ticket);
+    nearby.disconnect();
+    watch.disconnect();
+    for (const sheet of sheets.values()) sheet.close?.();
+    sheets.clear();
+    window.finnieOceanReady = false;
+    window.startFinnieLite?.();
+  }
   const support = document.querySelector('#chinh-sach');
   const footer = document.querySelector('.footer');
   const sheets = new Map();
   let pointer, ticket = 0, last = 0;
   const watch = new ResizeObserver(entries => {
+    if (retired) return;
     for (const {target} of entries) {
       const scene = scenes.find(s => target === s.el || (target === support && s.layer === '.deep-sea'));
       if (scene) layout(scene);
@@ -130,7 +150,7 @@
       const poster = scene.el.querySelector?.('canvas[data-fish="' + name + '"]');
       const node = poster || document.createElement('canvas');
       const ctx = node.getContext('2d');
-      if (!ctx) continue;
+      if (!ctx) { useLite(); return; }
       if (!poster) {
         node.width = 300;
         node.height = 150;
@@ -152,6 +172,7 @@
       scene.fish.push(f);
       loadSheet(name);
     }
+    if (retired) return;
     layout(scene);
     watch.observe(scene.el);
     if (scene.layer === '.deep-sea' && support) watch.observe(support);
@@ -310,7 +331,7 @@
     const climb=(target-f.y)*(burst?2.1:.86);
     f.vy=ease(f.vy,clamp(climb,-speed*.53,speed*.53),reef?3.6:2.05,dt);
     f.y+=f.vy*dt;
-    paint(f);
+    try { paint(f); } catch (error) { useLite(); return; }
     if (!f.placed) {
       f.node.style.left = f.node.style.top = '0';
       f.placed = true;
@@ -348,6 +369,7 @@
           continue;
         }
         step(f, scene, rect, dt, visibility);
+        if (retired) return;
       }
     }
   }
@@ -362,26 +384,32 @@
     const compact = phone.matches && animals[name].mobile;
     const url = compact ? path+'-mobile.webp?rev=phone-1' : path+'.webp?rev='+revision;
     if (typeof createImageBitmap === 'function') {
-      const response = await fetch(url,{priority:'low'});
-      if (!response.ok) return;
       try {
-        sheets.set(name, await createImageBitmap(await response.blob()));
+        const response = await fetch(url,{priority:'low'});
+        if (!response.ok) throw Error('Image unavailable');
+        const bitmap = await createImageBitmap(await response.blob());
+        if (retired) bitmap.close?.();
+        else sheets.set(name,bitmap);
         return;
       } catch { /* Use the native image decoder on older mobile browsers. */ }
     }
     const img = new Image();
     img.fetchPriority = 'low';
-    img.src = url;
-    await img.decode();
-    sheets.set(name,img);
+    await new Promise((resolve,reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    if (!retired) sheets.set(name,img);
   }
   function loadSheet(name) {
     if (!pending.has(name)) {
-      pending.set(name,decodeSheet(name).catch(() => {}));
+      pending.set(name,decodeSheet(name).catch(useLite));
     }
     return pending.get(name);
   }
   const nearby = new IntersectionObserver(entries => {
+    if (retired) return;
     for (const entry of entries) {
       for (const scene of scenes) {
         if (scene.target !== entry.target) continue;
@@ -395,6 +423,7 @@
     sync();
   },{rootMargin:'100px 0px'});
   function sync() {
+    if (retired) return;
     const stop = motion.matches || narrowCV?.matches || document.hidden || document.querySelector('dialog[open]');
     if (stop || !scenes.some(scene=>scene.near && scene.fish.length)) {
       cancelAnimationFrame(ticket);
@@ -415,10 +444,11 @@
     }
     if (stop) return;
     for (const scene of scenes) {
+      if (retired) return;
       if (!scene.near) continue;
       if (!scene.fish.length) populate(scene);
     }
-    if (ticket || !scenes.some(scene => scene.near && scene.fish.length)) return;
+    if (retired || ticket || !scenes.some(scene => scene.near && scene.fish.length)) return;
     last = performance.now();
     ticket = requestAnimationFrame(draw);
   }
@@ -431,11 +461,15 @@
   document.addEventListener('toggle',event => {
     if (event.target.tagName === 'DIALOG') sync();
   },true);
-  narrowCV?.addEventListener('change',sync);
-  motion.addEventListener('change',sync);
+  for (const query of [narrowCV, motion]) {
+    if (query?.addEventListener) query.addEventListener('change',sync);
+    else query?.addListener?.(sync);
+  }
   // Observe as soon as the DOM exists. A page transition may overlap I/O.
   for (const scene of scenes) {
     scene.target = scene.layer === '.deep-sea' && support ? support : scene.el;
     nearby.observe(scene.target);
   }
+  window.finnieOceanReady = !retired;
+  window.finnieRetireOcean = useLite;
 })();

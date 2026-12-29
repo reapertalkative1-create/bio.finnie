@@ -29,7 +29,9 @@
       button.focus();
     }
   });
-  matchMedia('(max-width: 980px)').addEventListener('change', () => setOpen(false));
+  const breakpoint = matchMedia('(max-width: 980px)');
+  if (breakpoint.addEventListener) breakpoint.addEventListener('change', () => setOpen(false));
+  else if (breakpoint.addListener) breakpoint.addListener(() => setOpen(false));
 })();
 
 // Warm just the artwork on intent. Navigation stays native, including Back,

@@ -4,7 +4,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
 (() => {
   'use strict';
   const hero=document.querySelector('.hero');
-  if(!hero) return;
+  if(!hero || typeof matchMedia !== 'function' || typeof requestAnimationFrame !== 'function') return;
   const {sin,cos,PI,max,min}=Math, tau=PI*2;
   const clamp=x=>max(0,min(1,x));
   const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
@@ -528,6 +528,7 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     stop();
     if(!render)return;
     hero.classList.remove('finnie-still');
+    hero.classList.add('finnie-ready');
     if(motion.matches){
       hero.append(portrait);
       hero.classList.add('finnie-rest');
@@ -543,8 +544,11 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
   async function loadRenderer(){
     if(!sheet){
       const source=new Image();
-      source.src='/assets/finnie-reference.webp';
-      await source.decode();
+      await new Promise((resolve,reject)=>{
+        source.onload=resolve;
+        source.onerror=reject;
+        source.src='/assets/finnie-reference.webp';
+      });
       await new Promise(requestAnimationFrame);
       await window.finnieSceneReady;
       sheet=skin(source);
@@ -596,13 +600,18 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     e.preventDefault();stop();render=null;hero.classList.add('finnie-still');
   });
   canvas.addEventListener('webglcontextrestored',()=>loadRenderer().then(initialise));
-  motion.addEventListener('change',initialise);
-  new ResizeObserver(placeGreeting).observe(bubble);
-  window.addEventListener('resize',placeGreeting);
-  new ResizeObserver(()=>{
+  if(motion.addEventListener)motion.addEventListener('change',initialise);
+  else if(motion.addListener)motion.addListener(initialise);
+  function resizeVisit(){
     if(active)measure();
     else if(render&&motion.matches)rest();
-  }).observe(hero);
+    placeGreeting();
+  }
+  if(typeof ResizeObserver==='function'){
+    new ResizeObserver(placeGreeting).observe(bubble);
+    new ResizeObserver(resizeVisit).observe(hero);
+  }
+  window.addEventListener('resize',resizeVisit);
   stage.hidden=true;
   // A swim has its own entrance. Load the greeting during that approach.
   // A still portrait displays the text immediately, so keep its settings gate.

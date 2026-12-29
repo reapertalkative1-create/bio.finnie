@@ -5,8 +5,8 @@ import {readTelegramLinks,renderTelegramLinks} from './telegram-links.mjs';
 const ontopOrigin = new URL(defaultCVLink).origin;
 // Only shipped UI files can be reused. Keep all database-backed pages,
 // API responses, uploaded media and redirects on their original paths.
-const sharedArt = /^\/assets\/(?:(?:finnie-[\w-]+|swim-[\w-]+)\.webp|fonts\/[\w.-]+\.woff2)$/;
-const sharedUI = /^\/(?:css\/(?:fonts|finnie-nav|cv-frame|ocean-theme|ocean-poses|benefits|bubbles|home-controls|support|vacancies|jd)\.css|js\/(?:finnie-nav|cv-frame|ocean-theme|ocean-life|benefits|support|telegram-links|finnie-greeting|finnie-model|finnie-skin|bubble-styles|chibi-styles|greeting-effects|jd-reader)\.js)$/;
+const sharedArt = /^\/assets\/(?:(?:finnie-[\w-]+|swim-[\w-]+)\.webp|(?:swim|swim-school|finnie|finnie-logo|finnie-shield)-lite\.png|finnie-(?:reef|seabed)-lite\.jpg|fonts\/[\w.-]+\.woff2)$/;
+const sharedUI = /^\/(?:css\/(?:fonts|finnie-nav|cv-frame|ocean-theme|ocean-poses|benefits|bubbles|home-controls|support|vacancies|jd)\.css|js\/(?:finnie-nav|cv-frame|ocean-theme|ocean-life|ocean-lite|benefits|support|telegram-links|finnie-greeting|finnie-model|finnie-skin|bubble-styles|chibi-styles|greeting-effects|jd-reader)\.js)$/;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
