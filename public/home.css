@@ -62,7 +62,6 @@ body{
 .sea-scene{overflow:hidden;pointer-events:none;user-select:none;z-index:-1}
 .deep-sea{position:fixed;inset:0}
 .hero-sea{position:absolute;inset:0;z-index:1}
-.hero-sea .sea-shoal{top:7%;left:39%;width:clamp(165px,18vw,315px);}
 .hero .hero-content :is(h1,p,.eyebrow,.under-note),.support .guide :is(h2,.eyebrow){text-shadow:0 2px 9px #00132c}
 .hero .hero-content p,.hero .under-note{color:#d7edff}
 .support .guide .eyebrow{color:#95fbff}
@@ -76,7 +75,6 @@ body{
     --shade:linear-gradient(transparent 16%,#05244377 39%,#04213ccf 68%)
   }
   main::after{background-position:84% bottom}
-  .hero-sea .sea-shoal{top:calc(var(--art-height) * .7);left:44%;width:38%}
 }
 .jobs{position:relative;isolation:isolate}
 .job-sea{
@@ -128,9 +126,34 @@ body{
   from{transform:translate3d(-56%,0,0)}
   to{transform:translate3d(-44%,0,0)}
 }
-.sea-shoal{position:absolute;height:auto;top:114px;left:60%;width:clamp(315px,27vw,500px);overflow:visible;opacity:.82}
-.has-swimmers>.sea-shoal{opacity:0;visibility:hidden}
 .sea-air{position:absolute;inset:0;overflow:hidden;container-type:size}
+/* Bubble positions are ready for the first paint, even before the observer runs. */
+.sea-air i:nth-child(1){--x:2%;--d:4px;--drift:-10px;--time:13s;--start:0s}
+.sea-air i:nth-child(2){--x:39%;--d:11px;--drift:14px;--time:15s;--start:-3.73s}
+.sea-air i:nth-child(3){--x:76%;--d:18px;--drift:-18px;--time:17s;--start:-7.46s}
+.sea-air i:nth-child(4){--x:16%;--d:7px;--drift:22px;--time:19s;--start:-11.19s}
+.sea-air i:nth-child(5){--x:53%;--d:14px;--drift:-26px;--time:21s;--start:-14.92s}
+.sea-air i:nth-child(6){--x:90%;--d:21px;--drift:30px;--time:23s;--start:-18.65s}
+.sea-air i:nth-child(7){--x:30%;--d:10px;--drift:-10px;--time:25s;--start:-22.38s}
+.sea-air i:nth-child(8){--x:67%;--d:17px;--drift:14px;--time:13s;--start:-0.11s}
+.sea-air i:nth-child(9){--x:7%;--d:6px;--drift:-18px;--time:15s;--start:-14.84s}
+.sea-air i:nth-child(10){--x:44%;--d:13px;--drift:22px;--time:17s;--start:-16.57s}
+.sea-air i:nth-child(11){--x:81%;--d:20px;--drift:-26px;--time:19s;--start:-18.3s}
+.sea-air i:nth-child(12){--x:21%;--d:9px;--drift:30px;--time:21s;--start:-20.03s}
+.sea-air i:nth-child(13){--x:58%;--d:16px;--drift:-10px;--time:23s;--start:-21.76s}
+.sea-air i:nth-child(14){--x:95%;--d:5px;--drift:14px;--time:25s;--start:-23.49s}
+.sea-air i:nth-child(15){--x:35%;--d:12px;--drift:-18px;--time:13s;--start:-0.22s}
+.sea-air i:nth-child(16){--x:72%;--d:19px;--drift:22px;--time:15s;--start:-10.95s}
+.sea-air i:nth-child(17){--x:12%;--d:8px;--drift:-26px;--time:17s;--start:-8.68s}
+.sea-air i:nth-child(18){--x:49%;--d:15px;--drift:30px;--time:19s;--start:-6.41s}
+.sea-air i:nth-child(19){--x:86%;--d:4px;--drift:-10px;--time:21s;--start:-4.14s}
+.sea-air i:nth-child(20){--x:26%;--d:11px;--drift:14px;--time:23s;--start:-1.87s}
+.sea-air i:nth-child(21){--x:63%;--d:18px;--drift:-18px;--time:25s;--start:-24.6s}
+.sea-air i:nth-child(22){--x:3%;--d:7px;--drift:22px;--time:13s;--start:-0.33s}
+.sea-air i:nth-child(23){--x:40%;--d:14px;--drift:-26px;--time:15s;--start:-7.06s}
+.sea-air i:nth-child(24){--x:77%;--d:21px;--drift:30px;--time:17s;--start:-0.79s}
+.sea-air i:nth-child(25){--x:17%;--d:10px;--drift:-10px;--time:19s;--start:-13.52s}
+.sea-air i:nth-child(26){--x:54%;--d:17px;--drift:14px;--time:21s;--start:-9.25s}
 .sea-air i{
   position:absolute;top:0;left:var(--x);width:var(--d);aspect-ratio:1;
   border-radius:50%;border:1px solid #bcfaff70;
@@ -141,16 +164,11 @@ body{
 }
 .jobs .section-top{color:#fff;text-shadow:0 2px 10px #03152c}
 .jobs .section-top p,.jobs .count{color:#d1e7f6;text-shadow:0 1px 5px #03152c}
-@media(max-width:980px){
-  .sea-shoal{width:34%;left:63%;top:122px}
-}
 @media(max-width:650px){
   .job-sea{top:-25px}
   .sea-water{height:420px}
-  .sea-shoal{top:34px;left:60%;width:44%}
 }
 @media(prefers-reduced-motion:no-preference){
-  .sea-shoal{transition:opacity .36s ease,visibility .36s}
   .sea-air i{animation:sea-up var(--time) linear var(--start) infinite}
   .sea-scene:not(.in-view) :is(.sea-shoal,.sea-air i){animation-play-state:paused}
 }
@@ -165,7 +183,7 @@ body{
 .finnie-visit{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none;user-select:none}
 .finnie-visit>*{position:absolute;left:0;top:0;pointer-events:none}
 .finnie-visit canvas{max-width:none;max-height:none;transform-origin:center}
-.finnie-visit i{width:14px;height:14px;border-radius:50%;box-shadow:inset 1px 1px 3px #cfffff90,0 0 8px #a5ffff4f;border:1px solid #cfffffb0;background:radial-gradient(circle at 28% 22%,white 0 4%,transparent 22%)}
+.finnie-visit i{opacity:0;width:14px;height:14px;border-radius:50%;box-shadow:inset 1px 1px 3px #cfffff90,0 0 8px #a5ffff4f;border:1px solid #cfffffb0;background:radial-gradient(circle at 28% 22%,white 0 4%,transparent 22%)}
 .finnie-rest .finnie-visit :is(canvas,i){display:none}
 .finnie-rest .finnie-visit{z-index:2}
 @media(max-width:650px){
@@ -187,7 +205,7 @@ body{
   radial-gradient(ellipse 42% 130% at 7% 48%,#058d9e43,transparent 75%),
   radial-gradient(ellipse 36% 140% at 96% 84%,#027eab38,transparent 76%),
   linear-gradient(transparent,#01152c85)}
-.foot-sea .sea-shoal{top:76%;left:11%;width:78px;opacity:.32;}
+.foot-sea .sea-shoal{position:absolute;height:auto;top:76%;left:11%;width:78px;opacity:.32;}
 .foot-sea .sea-air{opacity:.32}
 [data-ocean=night] .foot-current{color:#020a18}
 [data-ocean=night] .foot-sea{opacity:.49}

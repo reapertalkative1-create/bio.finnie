@@ -11,17 +11,27 @@ export function renderCVFrame(url) {
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-5.BWQ3gi2K.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2">
 <link rel="preload" as="image" href="/assets/finnie-reef.webp" fetchpriority="high">
+<link rel="stylesheet" href="/css/ocean-poses.css?rev=entry-1">
+<script defer src="/js/ocean-life.js?rev=entry-1"></script>
 <link rel="icon" href="/assets/finnie-logo.webp">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/finnie-nav.css">
 <link rel="stylesheet" href="/css/cv-frame.css?rev=flow-1">
 <script defer src="/js/finnie-nav.js"></script>
 <script defer src="/js/cv-frame.js?rev=flow-1"></script>
-<script defer src="/js/ocean-life.js?rev=anatomy-1"></script>
 <script defer src="/js/telegram-links.js"></script>
 </head>
 <body>
-<div class="water" aria-hidden="true"><div class="shoal cv-sea"></div></div>
+<div class="water" aria-hidden="true"><div class="shoal cv-sea">
+    <canvas class="ocean-pose" data-fish="shark" width="208" height="78" style="--x:0.075;--y:0.18;--face:-1"></canvas>
+    <canvas class="ocean-pose" data-fish="dolphin" width="224" height="94" style="--x:0.913;--y:0.28;--face:1"></canvas>
+    <canvas class="ocean-pose" data-fish="manta" width="178" height="178" style="--x:0.91;--y:0.62;--face:1"></canvas>
+    <canvas class="ocean-pose" data-fish="clownfish" width="78" height="52" style="--x:0.069;--y:0.81;--face:-1"></canvas>
+    <canvas class="ocean-pose" data-fish="bluetang" width="104" height="62" style="--x:0.94;--y:0.89;--face:1"></canvas>
+    <canvas class="ocean-pose" data-fish="butterfly" width="96" height="68" style="--x:0.09;--y:0.38;--face:1"></canvas>
+    <canvas class="ocean-pose" data-fish="anthias" width="68" height="44" style="--x:0.034;--y:0.52;--face:-1"></canvas>
+    <canvas class="ocean-pose" data-fish="yellowtang" width="96" height="62" style="--x:0.9;--y:0.105;--face:1"></canvas>
+  </div></div>
 <header class="fn-header">
   <div class="fn-bar">
     <a class="fn-brand" href="/" aria-label="FINNIE HR · Về trang chủ"><img src="/assets/finnie-logo.webp" alt="" width="44" height="50"><span>FINNIE <b>HR</b></span></a>

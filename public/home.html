@@ -7,7 +7,11 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/Nunito_Sans-200-3.BhFYcaJr.woff2">
 <link rel="preload" as="image" href="/assets/finnie-reef.webp" fetchpriority="high">
 <script src="/js/ocean-theme.js"></script>
-<link rel="stylesheet" href="/home.css?rev=glide-1">
+<link rel="stylesheet" href="/css/ocean-poses.css?rev=entry-1">
+<script defer src="/js/ocean-life.js?rev=entry-1"></script>
+<link rel="preload" as="image" href="/assets/finnie-reference.webp">
+<link rel="modulepreload" href="/js/finnie-greeting.js?rev=entry-1">
+<link rel="stylesheet" href="/home.css?rev=entry-1">
 <link rel="stylesheet" href="/css/vacancies.css?rev=optional-division-1">
 <link rel="stylesheet" href="/css/jd.css?rev=1">
 <link rel="stylesheet" href="/css/fonts.css?rev=mobile-touch">
@@ -34,7 +38,13 @@
   <symbol id="ui-play" viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5Z"/></symbol>
 </svg>
 <div class="deep-sea sea-scene" aria-hidden="true">
-  <div class="sea-air"></div>
+  <div class="sea-air"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <canvas class="ocean-pose" data-fish="shark" width="208" height="78"></canvas>
+    <canvas class="ocean-pose" data-fish="dolphin" width="224" height="94"></canvas>
+    <canvas class="ocean-pose" data-fish="clownfish" width="78" height="52"></canvas>
+    <canvas class="ocean-pose" data-fish="idol" width="96" height="68"></canvas>
+    <canvas class="ocean-pose" data-fish="bluetang" width="104" height="62"></canvas>
+    <canvas class="ocean-pose" data-fish="anthias" width="68" height="44"></canvas>
 </div>
 <header class="fn-header">
   <div class="fn-bar">
@@ -78,8 +88,15 @@
   <div class="hero-sea sea-scene" aria-hidden="true">
     <div class="sea-light"></div>
     <div class="night-water"><i></i><i></i></div>
-    <img class="sea-shoal" alt="" src="/assets/swim-school.webp" width="500" height="140" decoding="async">
-    <div class="sea-air"></div>
+    <div class="sea-air"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <canvas class="ocean-pose" data-fish="whale" width="320" height="116" style="--x:0.39;--y:0.135;--face:1;--mx:0.36;--my:0.123"></canvas>
+    <canvas class="ocean-pose" data-fish="shark" width="208" height="78" style="--x:0.158;--y:0.064;--face:-1;--mx:0.8;--my:0.25"></canvas>
+    <canvas class="ocean-pose" data-fish="dolphin" width="224" height="94" style="--x:0.35;--y:0.77;--face:-1;--mx:0.32;--my:0.805;--shade:0.6"></canvas>
+    <canvas class="ocean-pose" data-fish="manta" width="178" height="178" style="--x:0.49;--y:0.38;--face:1;--mx:0.8;--my:0.46"></canvas>
+    <canvas class="ocean-pose" data-fish="clownfish" width="78" height="52" style="--x:0.39;--y:0.62;--face:1;--mx:0.09;--my:0.57;--shade:0.8"></canvas>
+    <canvas class="ocean-pose" data-fish="bluetang" width="104" height="62" style="--x:0.47;--y:0.68;--face:-1;--mx:0.87;--my:0.7"></canvas>
+    <canvas class="ocean-pose" data-fish="butterfly" width="96" height="68" style="--x:0.32;--y:0.849;--face:-1;--mx:0.82;--my:0.91;--shade:0.45"></canvas>
+    <canvas class="ocean-pose" data-fish="anthias" width="68" height="44" style="--x:0.433;--y:0.52;--face:-1;--mx:0.135;--my:0.37"></canvas>
   </div>
   <div class="wrap hero-inner"><div class="hero-content"><div class="eyebrow">FINNIE HR · Kết nối cơ hội</div><h1>Việc làm mới.<span>Hành trình mới.</span></h1><p>Cùng Finnie khám phá cơ hội nghề nghiệp, chuẩn bị CV và tự tin chinh phục công việc phù hợp với bạn.</p><div class="hero-actions"><a class="button primary" href="#jobs">Khám phá việc làm <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-right"/></svg></a><a class="button secondary" href="/go/telegram/hr" data-link="hr" target="_blank" rel="noopener"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-send"/></svg>Gặp HR ngay</a></div><div class="under-note"><span>✦</span> Đồng hành cùng bạn trên mỗi chặng đường nghề nghiệp.</div></div></div></section>
 <div class="wrap shortcuts" aria-label="Công cụ tuyển dụng"><a class="shortcut" href="/cv" data-link="cv"><span class="shortcut-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" fill-opacity=".13" d="M8 3.5h11l6 6V26a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 26V6A2.5 2.5 0 0 1 8 3.5Z"/><path d="M18.5 4v4a2 2 0 0 0 2 2h4"/><circle cx="12" cy="11.5" r="2.2"/><path d="M8.8 17.1c.7-3.1 5.8-3.1 6.5 0M10 21h11m-11 3.5h7"/></svg></span><div><strong>Finnie CV</strong><small>Tạo hồ sơ chuyên nghiệp</small></div><span class="arrow"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-up-right"/></svg></span></a>
@@ -89,8 +106,13 @@
 <section class="wrap jobs" id="jobs">
   <div class="job-sea sea-scene" aria-hidden="true">
     <div class="sea-water">
-      <img class="sea-shoal" alt="" src="/assets/swim-school.webp" width="500" height="140" decoding="async">
-      <div class="sea-air"></div>
+      <div class="sea-air"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <canvas class="ocean-pose" data-fish="whale" width="320" height="116" style="--x:0.51;--y:0.41;--face:-1;--mx:0.52;--my:0.29"></canvas>
+      <canvas class="ocean-pose" data-fish="dolphin" width="224" height="94" style="--x:0.802;--y:0.66;--face:1;--mx:0.75;--my:0.74"></canvas>
+      <canvas class="ocean-pose" data-fish="regal" width="104" height="64" style="--x:0.414;--y:0.79;--face:-1;--mx:0.34;--my:0.62"></canvas>
+      <canvas class="ocean-pose" data-fish="gramma" width="68" height="44" style="--x:0.644;--y:0.85;--face:1;--mx:0.9;--my:0.4"></canvas>
+      <canvas class="ocean-pose" data-fish="yellowtang" width="96" height="62" style="--x:0.91;--y:0.34;--face:1;--mx:0.46;--my:0.94"></canvas>
+      <canvas class="ocean-pose" data-fish="tuna" width="156" height="64" style="--x:0.715;--y:0.2;--face:-1;--mx:0.82;--my:0.13"></canvas>
     </div>
   </div>
 <div class="section-top"><div><div class="eyebrow">Cơ hội nghề nghiệp</div><h2>Việc làm nổi bật</h2><p>Tìm vị trí phù hợp với kỹ năng và định hướng của bạn.</p></div><span class="demo" id="jobBadge" hidden>Danh sách minh họa</span></div>
@@ -417,8 +439,8 @@
     <path d="M0 28C211 -6 316 51 550 29S866 8 1090 30S1400 0 1600 19" fill="none" stroke="url(#foot-tide)" stroke-width="1.8" opacity=".68"/>
   </svg>
   <div class="foot-sea sea-scene" aria-hidden="true">
-    <div class="sea-air"></div>
-    <img class="sea-shoal" alt="" src="/assets/swim-school.webp" width="500" height="140" decoding="async">
+    <div class="sea-air"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <img class="sea-shoal" loading="lazy" alt="" src="/assets/swim-school.webp" width="500" height="140" decoding="async">
   </div>
   <div class="wrap">
     <div class="foot-main">
@@ -464,6 +486,5 @@
 </footer>
 <dialog id="job-dialog" aria-labelledby="job-title"><div class="dialog-top"><span class="eyebrow" id="jobKind">Vị trí minh họa</span><button class="close" aria-label="Đóng"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-close"/></svg></button></div><h2 id="job-title"></h2><div class="dialog-body" id="job-body"></div><div class="dialog-actions"><a class="button primary" href="/go/telegram/hr" data-link="hr" target="_blank" rel="noopener">Hỏi HR về vị trí</a><a class="button secondary" href="/cv" data-link="cv">Tạo CV<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-up-right"/></svg></a></div></dialog>
 <script src="/js/jd-reader.js?rev=1" defer></script>
-<script defer src="/js/ocean-life.js?rev=anatomy-1"></script>
-<script type="module" async src="/js/finnie-greeting.js?rev=flow-1"></script>
-<script src="/home.js?rev=reef-footer-1" defer></script></body></html>
+<script type="module" async src="/js/finnie-greeting.js?rev=entry-1"></script>
+<script src="/home.js?rev=entry-1" defer></script></body></html>

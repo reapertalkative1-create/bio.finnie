@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const source = readFileSync(new URL('../public/js/ocean-life.js', import.meta.url), 'utf8');
 
 // Exercise the real animation loop with a deterministic clock and canvas spy.
-async function sceneAt(width, reduced = false) {
+async function sceneAt(width, reduced = false, waitForSheet = async () => {}) {
   const frames = new Set(), nodes = new Set(), sheets = new Map();
   const events = {};
   let now = 0, seed = 3691;
@@ -55,6 +55,7 @@ async function sceneAt(width, reduced = false) {
       const size = {width:file.readUIntLE(24,3)+1,height:file.readUIntLE(27,3)+1};
       assert.ok(size.width<=4096 && size.height<=4096);
       sheets.set(url, size);
+      await waitForSheet(url);
       return {ok:true, blob:()=>size};
     },
     createImageBitmap: async size => size
@@ -135,4 +136,57 @@ test('Whale and manta sample every refresh and leave each turn before banking ag
     }
   }
   for (const s of state) assert.ok(s.turns>0);
+});
+
+test('The initial fish glide at full opacity even with an outstanding atlas', async () => {
+  let release;
+  const pending = new Promise(resolve => {release=resolve});
+  const {nodes, tick} = await sceneAt(1440, false, url => url.includes('swim-whale') ? pending : undefined);
+  const whale = [...nodes].find(n => n.className.includes('swimmer-whale'));
+  const shark = [...nodes].find(n => n.className.includes('swimmer-shark'));
+  tick(16);
+  assert.equal(whale.style.opacity,'0.73');
+  assert.equal(whale.poses.size,0);
+  const start=whale.style.transform;
+  for (let i=0;i<60;i++) tick(16);
+  assert.notEqual(whale.style.transform,start);
+  assert.ok(shark.poses.size>12,'other species should animate independently');
+  const before=parseFloat(whale.style.transform.split('(')[1]);
+  release();
+  await new Promise(resolve=>setImmediate(resolve));
+  tick(16);
+  assert.ok(whale.poses.size>0);
+  assert.ok(Math.abs(parseFloat(whale.style.transform.split('(')[1])-before)<2);
+  assert.ok(+whale.style.opacity>.68);
+});
+
+test('First-paint canvases match the opening poses and the real atlases', () => {
+  const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
+  const home = read('public/home.html'), cv = read('src/cv-frame.mjs');
+  const css = read('public/css/ocean-poses.css');
+  const animals=runInNewContext('('+source.split('const animals = ')[1].split(';')[0]+')');
+  const scenes=runInNewContext(source.split('const scenes = ')[1].split('].map(scene')[0]+']');
+  assert.equal(home.split('<footer')[0].includes('swim-school.webp'),false);
+  for(const {layer,paths} of scenes){
+    const page=layer==='.cv-sea'?cv:home;
+    assert.ok(page.includes('/css/ocean-poses.css?rev='));
+    const fragment=page.split(layer.slice(1)+'"')[1] || page.split(layer.slice(1)+' sea-scene"')[1];
+    const tags=[...fragment.matchAll(/<canvas class="ocean-pose" data-fish="([^"]+)" width="(\d+)" height="(\d+)"[^>]*>/g)].slice(0,paths.length);
+    assert.equal(tags.length,paths.length);
+    paths.forEach(([name,x,y,dir,my=y,mx=x],i)=>{
+      const [tag,species,w,h]=tags[i];
+      assert.equal(species,name);
+      if(layer!=='.deep-sea')assert.ok(tag.includes('--x:'+x+';--y:'+y+';--face:'+(-dir)));
+      if(layer==='.hero-sea'||layer==='.sea-water')assert.ok(tag.includes('--mx:'+mx+';--my:'+my));
+      const data=css.split('.ocean-pose[data-fish="'+name+'"]{')[1].split('base64,')[1].split('"')[0];
+      const pose=Buffer.from(data,'base64');
+      assert.equal(pose.toString('ascii',8,16),'WEBPVP8X');
+      assert.equal(+w,pose.readUIntLE(24,3)+1);
+      assert.equal(+h,pose.readUIntLE(27,3)+1);
+      const atlas=readFileSync(new URL('../public/assets/swim-'+name+'.webp',import.meta.url));
+      const {cols,strokes,banks}=animals[name];
+      assert.equal(+w*cols,atlas.readUIntLE(24,3)+1);
+      assert.equal(+h*(strokes+banks)/cols,atlas.readUIntLE(27,3)+1);
+    });
+  }
 });

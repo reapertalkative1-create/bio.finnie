@@ -28,13 +28,13 @@
   // Species, initial X, depth lane, direction, optional mobile lane and X.
   const scenes = [
     { layer: '.cv-sea', paths: [
-      ['shark', .075, .18, 1], ['dolphin', .913, .28, -1], ['manta', .93, .62, -1],
+      ['shark', .075, .18, 1], ['dolphin', .913, .28, -1], ['manta', .91, .62, -1],
       ['clownfish', .069, .81, 1], ['bluetang', .94, .89, -1],
       ['butterfly', .09, .38, -1], ['anthias', .034, .52, 1], ['yellowtang', .90, .105, -1]
     ] },
     { layer: '.hero-sea', paths: [
-      ['whale', .39, .135, -1, .123, .36], ['shark', .158, .064, 1, .25, .85],
-      ['dolphin', .35, .77, 1, .805, .32], ['manta', .51, .38, -1, .46, .80],
+      ['whale', .39, .135, -1, .123, .36], ['shark', .158, .064, 1, .25, .80],
+      ['dolphin', .35, .77, 1, .805, .32], ['manta', .49, .38, -1, .46, .80],
       ['clownfish', .39, .62, -1, .57, .09], ['bluetang', .47, .68, 1, .70, .87],
       ['butterfly', .32, .849, 1, .91, .82], ['anthias', .433, .52, 1, .37, .135]
     ] },
@@ -127,28 +127,31 @@
 
   function populate(scene) {
     for (const [name, start, lane, direction, mobileLane = lane, mobileX = start] of scene.paths) {
-      const sheet = sheets.get(name);
-      if (!sheet) continue;
-      const node = document.createElement('canvas');
-      const {cols,strokes,banks} = animals[name];
-      node.width = sheet.width / cols;
-      node.height = sheet.height / ((strokes+banks)/cols);
-      node.className = 'swimmer swimmer-' + name;
-      node.style.cssText = 'position:absolute;top:0;left:0;height:auto;pointer-events:none;transform-origin:center;opacity:0';
+      const poster = scene.el.querySelector?.('canvas[data-fish="' + name + '"]');
+      const node = poster || document.createElement('canvas');
       const ctx = node.getContext('2d');
       if (!ctx) continue;
-      scene.el.append(node);
-      scene.fish.push({
-        node, ctx, sheet, model:animals[name], start, lane, direction, mobileLane, mobileX,
-        phase:random(0,1), clock:random(0,8), fade:0, speed:1, vy:0,
+      if (!poster) {
+        node.width = 300;
+        node.height = 150;
+        scene.el.append(node);
+      }
+      node.className = 'swimmer swimmer-' + name + (poster ? ' ocean-pose' : '');
+      if (!poster || scene.layer === '.deep-sea') node.style.opacity = '0';
+      node.style.position = 'absolute';
+      node.style.pointerEvents = 'none';
+      node.style.height = 'auto';
+      const f = {
+        name, node, ctx, poster, model:animals[name], start, lane, direction, mobileLane, mobileX,
+        phase:0, clock:random(0,8), speed:1, vy:0,
         change:random(3,8), cruise:random(.88,1.12), depth:1, targetDepth:random(.94,1.05),
         seed:random(0,TAU), rhythm:random(.53,1.04), wantsTurn:false,
         heightRatio:name==='manta' ? .53 : name==='whale' ? .21 : node.height / node.width * .67,
         turn:0, escape:0, cooldown:0, drift:0
-      });
+      };
+      scene.fish.push(f);
+      loadSheet(name);
     }
-    // Crossfade from the static school only when the animated fish are ready.
-    if (scene.fish.length) scene.el.classList.add('has-swimmers');
     layout(scene);
     watch.observe(scene.el);
     if (scene.layer === '.deep-sea' && support) watch.observe(support);
@@ -211,12 +214,14 @@
   // Sample the two neighbouring 3D poses in premultiplied alpha. Add the
   // weighted samples instead of drawing one translucent fish over another.
   function paint(f) {
+    if (!f.sheet) return;
     const {strokes,banks,cols}=f.model;
     const pose=f.turn ? strokes+f.turn*(banks-1) : f.phase*strokes;
     const frame=Math.floor(pose);
     const mix=pose-frame;
     const next=!f.turn && frame+1===strokes ? 0 : frame+1;
-    const {ctx,sheet,node:{width:w,height:h}}=f;
+    const {ctx,sheet,node}=f;
+    const {width:w,height:h}=node;
     ctx.clearRect(0,0,w,h);
     ctx.globalAlpha=1-mix;
     ctx.drawImage(sheet,frame%cols*w,Math.floor(frame/cols)*h,w,h,0,0,w,h);
@@ -227,14 +232,26 @@
       ctx.globalCompositeOperation='source-over';
     }
     ctx.globalAlpha=1;
+    // Only retire the background once this exact canvas has real pixels.
+    if (f.poster && !f.painted) {
+      node.classList.remove('ocean-pose');
+      f.painted = true;
+    }
   }
 
   function step(f,scene,rect,dt,visibility) {
     if (!f.bounds) return;
     const {width,small,minX,maxX,homeY,span,top,bottom}=f.bounds;
     const {length,model}=f, reef=model.metres<.5;
+    if (!f.sheet && sheets.has(f.name)) {
+      f.sheet = sheets.get(f.name);
+      const {cols,strokes,banks} = model;
+      const w = f.sheet.width / cols, h = f.sheet.height / ((strokes+banks)/cols);
+      if (f.node.width !== w) f.node.width = w;
+      if (f.node.height !== h) f.node.height = h;
+      if (f.name !== 'manta' && f.name !== 'whale') f.heightRatio = h / w * .67;
+    }
     f.clock+=dt;
-    f.fade=Math.min(1,f.fade+dt*2.5);
     f.cooldown-=dt;
     f.change-=dt;
     f.escape=Math.max(0,f.escape-dt);
@@ -265,7 +282,13 @@
     f.depth=ease(f.depth,f.targetDepth,.54,dt);
     const beat=model.beat*(.38+.62*f.speed)*(1-coast*(reef ? .23:.17));
     const speed=f.pace*f.speed;
-    advance(f,speed,beat,dt,burst);
+    // Glide with pose zero while the atlas is in flight. Leave enough room
+    // to bank so even a failed or delayed download cannot cause a flip.
+    if (f.sheet) advance(f,speed,beat,dt,burst);
+    else {
+      const room = Math.max(0, front - speed * model.turn / Math.PI);
+      f.x += f.direction * Math.min(speed, room * 2) * dt;
+    }
     const angle=Math.PI*f.turn;
     // Anticipate a crossing, allowing the lanes to separate before noses meet.
     let offset=0;
@@ -288,6 +311,10 @@
     f.vy=ease(f.vy,clamp(climb,-speed*.53,speed*.53),reef?3.6:2.05,dt);
     f.y+=f.vy*dt;
     paint(f);
+    if (!f.placed) {
+      f.node.style.left = f.node.style.top = '0';
+      f.placed = true;
+    }
     const pitch=clamp(Math.atan2(f.vy,speed),-.29,.29)*f.direction*Math.cos(angle);
     const scale=f.depth*(1+.045*Math.sin(angle));
     let shade=1;
@@ -296,7 +323,7 @@
       if(small && f.mobileLane>.86)shade=clamp((f.x/width-.35)*4,.25,1);
     }
     const clarity=1/(1+model.range*.0055);
-    f.node.style.opacity=(clarity*shade*visibility*f.fade*Math.min(1,f.depth)).toFixed(2);
+    f.node.style.opacity=(clarity*shade*visibility*Math.min(1,f.depth)).toFixed(2);
     f.node.style.transform='translate3d('+(f.x-length/2)+'px,'+(f.y-length*f.node.height/(2*f.node.width))+
       'px,0) rotate('+pitch+'rad) scale('+(-f.direction*scale)+','+scale+')';
   }
@@ -360,14 +387,6 @@
     }
     return pending.get(name);
   }
-  function activate(scene) {
-    if (scene.ready || scene.loading) return;
-    scene.loading = true;
-    Promise.all(scene.paths.map(([name]) => loadSheet(name))).then(() => {
-      scene.ready = true;
-      sync();
-    });
-  }
   const nearby = new IntersectionObserver(entries => {
     for (const entry of entries) {
       for (const scene of scenes) {
@@ -390,17 +409,20 @@
     if (motion.matches || narrowCV?.matches) {
       watch.disconnect();
       for (const scene of scenes) {
-        for (const f of scene.fish) f.node.remove();
+        for (const {node,poster,ctx} of scene.fish) {
+          if (!poster) { node.remove(); continue; }
+          ctx.clearRect(0,0,node.width,node.height);
+          node.className = 'ocean-pose';
+          for (const key of ['width','top','left','opacity','transform']) node.style.removeProperty(key);
+        }
         scene.fish.length = 0;
-        scene.el.classList.remove('has-swimmers');
       }
       return;
     }
     if (stop) return;
     for (const scene of scenes) {
       if (!scene.near) continue;
-      if (!scene.ready) activate(scene);
-      else if (!scene.fish.length) populate(scene);
+      if (!scene.fish.length) populate(scene);
     }
     if (ticket || !scenes.some(scene => scene.near && scene.fish.length)) return;
     last = performance.now();
@@ -417,11 +439,9 @@
   },true);
   narrowCV?.addEventListener('change',sync);
   motion.addEventListener('change',sync);
-  requestAnimationFrame(async () => {
-    await window.finnieSceneReady;
-    for (const scene of scenes) {
-      scene.target = scene.layer === '.deep-sea' && support ? support : scene.el;
-      nearby.observe(scene.target);
-    }
-  });
+  // Observe as soon as the DOM exists. A page transition may overlap I/O.
+  for (const scene of scenes) {
+    scene.target = scene.layer === '.deep-sea' && support ? support : scene.el;
+    nearby.observe(scene.target);
+  }
 })();

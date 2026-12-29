@@ -239,17 +239,6 @@
   });
   for (const scene of document.querySelectorAll('.sea-scene')) {
     const air = scene.querySelector('.sea-air');
-    const count = scene.classList.contains('job-sea') ? 26 : 18;
-    for (let i = 0; i < count; i++) {
-      const bubble = document.createElement('i');
-      const duration = 13 + i % 7 * 2;
-      bubble.style.setProperty('--x', (2 + (i * 37) % 97) + '%');
-      bubble.style.setProperty('--d', (4 + (i * 7) % 18) + 'px');
-      bubble.style.setProperty('--drift', (i % 2 ? 1 : -1) * (10 + i % 6 * 4) + 'px');
-      bubble.style.setProperty('--time', duration + 's');
-      bubble.style.setProperty('--start', -(i * 3.73 % duration) + 's');
-      air.append(bubble);
-    }
     if (observer) observer.observe(air);
     else scene.classList.add('in-view');
   }

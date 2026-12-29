@@ -604,6 +604,10 @@ import {createDolphin,swim3D,tailPoint,padding} from './finnie-model.js?rev=fin-
     else if(render&&motion.matches)rest();
   }).observe(hero);
   stage.hidden=true;
-  Promise.all([loadRenderer(),Promise.race([settings,new Promise(resolve=>setTimeout(resolve,1200))])])
-    .then(initialise).catch(()=>hero.classList.add('finnie-still'));
+  // A swim has its own entrance. Load the greeting during that approach.
+  // A still portrait displays the text immediately, so keep its settings gate.
+  loadRenderer().then(async () => {
+    if (motion.matches) await Promise.race([settings,new Promise(resolve=>setTimeout(resolve,1200))]);
+    initialise();
+  }).catch(()=>hero.classList.add('finnie-still'));
 })();
